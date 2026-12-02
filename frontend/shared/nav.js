@@ -85,6 +85,17 @@
     return overlay;
   }
 
+  const GUEST_DRAWER_ITEMS = (base) => [
+    { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
+    { key: 'explore', icon: 'explore', label: 'Explore Programmes', href: `${base}/member1-discovery/explore.html` },
+    { key: 'rafiq', icon: 'neurology', label: 'BUDI / RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'Guest' },
+    { key: 'partner', icon: 'handshake', label: 'Partner with MULA', href: `${base}/member3-admin-ngo/partner.html` },
+    { divider: true },
+    { key: 'auth', icon: 'login', label: 'Log In', href: `${base}/member2-account/auth.html` },
+    { key: 'signup', icon: 'person_add', label: 'Create Volunteer Account', href: `${base}/member2-account/auth.html?mode=signup` },
+    { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
+  ];
+
   const PUBLIC_DRAWER_ITEMS = (base) => [
     { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
     { key: 'rafiq', icon: 'neurology', label: 'BUDI / RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
@@ -160,8 +171,10 @@
     const drawerUser = user ? {
       fullName: user.fullName,
       email: user.email
-    } : { fullName: 'Guest Visitor', email: 'Not signed in' };
-    buildDrawer(activeKey, PUBLIC_DRAWER_ITEMS(base), drawerUser);
+    } : null;
+    // Guest vs Volunteer drawer links (role-adaptive)
+    const drawerItems = user ? PUBLIC_DRAWER_ITEMS(base) : GUEST_DRAWER_ITEMS(base);
+    buildDrawer(activeKey, drawerItems, drawerUser);
   }
 
   function renderVolunteerShell(activeKey = 'explore') {
@@ -402,10 +415,24 @@
     if (titleEl) titleEl.textContent = pageTitle;
   }
 
+  // ===== Pending booking intent: preserve guest's selected programme across login/signup =====
+  function setPendingProgramme(programmeId) {
+    try { localStorage.setItem('mula_pending_programme', programmeId || ''); } catch {}
+  }
+  function getPendingProgramme() {
+    try { return localStorage.getItem('mula_pending_programme') || ''; } catch { return ''; }
+  }
+  function clearPendingProgramme() {
+    try { localStorage.removeItem('mula_pending_programme'); } catch {}
+  }
+
   window.MulaNav = {
     MULA_LOGO_MARK,
     renderPublicHeader,
     renderVolunteerShell,
-    renderAdminShell
+    renderAdminShell,
+    setPendingProgramme,
+    getPendingProgramme,
+    clearPendingProgramme
   };
 })();

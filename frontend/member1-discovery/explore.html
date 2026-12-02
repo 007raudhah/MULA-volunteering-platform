@@ -7,64 +7,135 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen relative overflow-x-hidden">
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD]">
   <div class="fixed -top-20 right-0 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
   <div class="fixed bottom-0 left-0 w-96 h-96 fluid-glow-lavender pointer-events-none"></div>
 
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- RAFIQ AI Top Match Banner -->
-    <section id="rafiq-banner" class="glass-card-navy squircle p-6 sm:p-8 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-      <div class="space-y-2 max-w-2xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#AFC8FF]/20 text-[#AFC8FF] text-xs font-bold">
-          <span class="material-symbols-outlined text-sm">auto_awesome</span>
-          RAFIQ AI Personalized Matches
-        </div>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold" id="banner-title">Loading your top AI programme match...</h1>
-        <p class="text-sm text-white/75" id="banner-sub">Calculated from your interests, Klang Valley transit hub, and weekend availability.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <a id="banner-cta" href="./rafiq.html" class="px-5 py-3 rounded-full bg-[#BCEBD8] text-[#25283B] text-sm font-extrabold hover:opacity-90 transition inline-flex items-center gap-2">
-          <span class="material-symbols-outlined text-lg">bolt</span>Auto-Fill via RAFIQ
-        </a>
-      </div>
-    </section>
+  <main class="relative z-10 space-y-16 pb-0">
 
-    <!-- Smart Filter Bar -->
-    <section class="glass-card squircle p-5 space-y-4">
-      <div class="grid md:grid-cols-12 gap-3">
-        <div class="md:col-span-6 relative">
-          <span class="material-symbols-outlined absolute left-3.5 top-3 text-[#777B8C]">search</span>
-          <input id="search-input" type="text" placeholder="Search beach cleanup, Subang Jaya, tree planting, Reef Check..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+    <!-- ============ HERO: headline + search bar + trending chips ============ -->
+    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 text-center space-y-7">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-[#3B6758] animate-pulse"></span>
+        <span id="hero-count-badge">8 Verified Community Programmes Active Across Malaysia</span>
+      </span>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B] leading-tight">Find Your Next Opportunity<br />to Make a Difference.</h1>
+      <p class="text-sm sm:text-base text-[#777B8C] max-w-xl mx-auto">Explore high-impact volunteering, discover causes aligned with your values, and contribute directly to communities in need.</p>
+
+      <!-- Search bar: keyword + location + Explore button -->
+      <form id="search-form" class="flex flex-col sm:flex-row items-stretch gap-2 max-w-2xl mx-auto p-2 rounded-full bg-white shadow-lg border border-slate-100">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777B8C]">search</span>
+          <input id="search-input" type="text" placeholder="Search programme, NGO name, skill or keyword..."
+                 class="w-full pl-11 pr-3 py-2.5 rounded-full bg-transparent text-sm focus:outline-none" />
         </div>
-        <div class="md:col-span-3">
-          <select id="hub-filter" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]">
-            <option value="ALL">All Klang Valley Hubs</option>
+        <div class="relative sm:w-44">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#455E8E] pointer-events-none">location_on</span>
+          <select id="hub-filter" class="w-full pl-9 pr-3 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none cursor-pointer">
+            <option value="ALL">All Malaysia</option>
             <option value="Subang Jaya">Subang Jaya</option>
             <option value="Kuala Lumpur">Kuala Lumpur</option>
             <option value="Petaling Jaya">Petaling Jaya</option>
           </select>
         </div>
-        <div class="md:col-span-3 flex items-center justify-end gap-2">
-          <button id="bookmark-only-btn" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-[#25283B] hover:bg-[#F3C5DB]/30 transition cursor-pointer flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-base">bookmark</span>Saved Only
-          </button>
-        </div>
-      </div>
+        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer">
+          Explore <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+      </form>
 
-      <div id="category-tabs" class="flex flex-wrap gap-2">
-        <button data-cat="ALL" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer">All Causes</button>
-        <button data-cat="Conservation" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white text-[#25283B] border border-slate-200 cursor-pointer">Conservation</button>
-        <button data-cat="Community Care" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white text-[#25283B] border border-slate-200 cursor-pointer">Community Care</button>
-        <button data-cat="Animal Welfare" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white text-[#25283B] border border-slate-200 cursor-pointer">Animal Welfare</button>
-        <button data-cat="Tutoring" class="cat-tab px-4 py-1.5 rounded-full text-xs font-bold bg-white text-[#25283B] border border-slate-200 cursor-pointer">Tutoring</button>
+      <!-- Trending quick-filter chips -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#777B8C] mr-1">Trending:</span>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="beach cleanup">Beach Cleanup</button>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="marine">Marine Conservation</button>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="tree">Tree Planting</button>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="animal">Animal Welfare</button>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="tutor">Youth Literacy</button>
+        <button class="trend-chip px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#25283B] hover:bg-[#AFC8FF]/30 transition cursor-pointer" data-q="food">Food Rescue</button>
       </div>
     </section>
 
-    <!-- Programme Cards Grid -->
-    <section id="programmes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mula-stagger"></section>
+    <!-- ============ RAFIQ AI CALLOUT BANNER ============ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="squircle p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center gap-6 border border-white/80 shadow-sm"
+           style="background: linear-gradient(100deg, #F3C5DB33 0%, #CBB8F22e 40%, #BCEBD838 100%);">
+        <span class="w-12 h-12 rounded-2xl bg-[#25283B] text-[#BCEBD8] flex items-center justify-center shrink-0 shadow-md">
+          <span class="material-symbols-outlined text-xl">auto_awesome</span>
+        </span>
+        <div class="flex-1 space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[#25283B] text-[11px] font-bold shadow-sm">
+            <span class="material-symbols-outlined text-sm text-[#455E8E]">smart_toy</span>Meet RAFIQ — Your Volunteering AI Assistant
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#25283B]">Not sure where to start?</h2>
+          <p class="text-sm text-[#777B8C] max-w-lg">RAFIQ pairs you with volunteering initiatives that match your passions, university course credits, and free schedule in seconds.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <a href="./rafiq.html" class="px-6 py-3 rounded-full bg-[#25283B] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95 transition">Discover RAFIQ <span class="material-symbols-outlined text-base">arrow_forward</span></a>
+          <span class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#455E8E]"><span class="material-symbols-outlined text-base">lock</span>Sign in to unlock AI matching</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURED PROGRAMMES (2-column editorial cards) ============ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="space-y-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold"><span class="material-symbols-outlined text-sm">push_pin</span>Curated Initiatives</span>
+        <h2 class="font-display text-3xl font-extrabold text-[#25283B]">Featured Programmes</h2>
+        <p class="text-sm text-[#777B8C]">Handpicked high-impact volunteering opportunities verified by MULA.</p>
+      </div>
+      <div id="featured-grid" class="grid md:grid-cols-2 gap-6 mula-stagger"></div>
+    </section>
+
+    <!-- ============ ALL PROGRAMMES (3-column grid) ============ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="font-display text-3xl font-extrabold text-[#25283B]">All Programmes</h2>
+          <p class="text-sm text-[#777B8C]" id="all-count-sub">Showing verified programmes</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#234e41]"><span class="material-symbols-outlined text-base text-[#3B6758]">verified</span>100% NGO Safeguarded &amp; Verified</span>
+      </div>
+      <div id="programmes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mula-stagger"></div>
+    </section>
+
+    <!-- ============ JOIN CTA ============ -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+      <div class="relative overflow-hidden squircle p-10 sm:p-14 text-center space-y-5"
+           style="background: linear-gradient(115deg, #AFC8FF2e 0%, #CBB8F226 45%, #BCEBD833 100%); border: 1px solid #ffffffcc;">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 text-[#25283B] text-xs font-bold shadow-sm">
+          <span class="material-symbols-outlined text-sm text-[#455E8E]">diversity_3</span>Join 4,200+ Malaysian Youth Volunteers
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-[#25283B] leading-tight">Found Something That Matters<br />to You?</h2>
+        <p class="text-sm text-[#777B8C] max-w-md mx-auto">Create your free volunteer profile to register for programmes, manage your activities, earn university-recognised credits, and get recommendations from RAFIQ.</p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <a href="../member2-account/auth.html?mode=signup" class="px-7 py-3 rounded-full bg-[#25283B] text-white text-sm font-bold shadow-lg hover:opacity-95 transition">Get Started Free</a>
+          <a href="../member2-account/auth.html" class="px-7 py-3 rounded-full bg-white text-[#25283B] text-sm font-bold border border-slate-200 hover:bg-white/80 transition">Log In</a>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 pt-2 text-[11px] font-semibold text-[#777B8C]">
+          <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#3B6758]">check_circle</span>Zero paperwork</span>
+          <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#3B6758]">check_circle</span>Verified NGOs only</span>
+          <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#3B6758]">check_circle</span>Verified university credit hours</span>
+          <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#3B6758]">check_circle</span>100% Free for volunteers</span>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Guest sign-in prompt modal (preserves selected programme) -->
+  <div id="guest-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#25283B]/50 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-md w-full p-7 space-y-5 shadow-2xl text-center">
+      <span class="inline-flex w-12 h-12 rounded-2xl bg-[#AFC8FF]/50 items-center justify-center"><span class="material-symbols-outlined text-2xl text-[#25283B]">lock_person</span></span>
+      <h2 class="font-display text-xl font-extrabold text-[#25283B]">Sign in to continue</h2>
+      <p class="text-sm text-[#777B8C]">Create a free MULA account or log in to register for <strong class="text-[#25283B]" id="guest-modal-prog">this programme</strong>. Your selection will be waiting for you right after.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <a id="guest-modal-login" href="../member2-account/auth.html" class="py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold">Log In</a>
+        <a id="guest-modal-signup" href="../member2-account/auth.html?mode=signup" class="py-2.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">Create Account</a>
+      </div>
+      <button id="guest-modal-close" class="text-xs font-semibold text-[#777B8C] hover:text-[#25283B] cursor-pointer">Maybe later</button>
+    </div>
+  </div>
 
   <script src="../shared/api.js"></script>
   <script src="../shared/nav.js"></script>
@@ -72,77 +143,154 @@
     let selectedCategory = 'ALL';
     let savedOnly = false;
     let activeUser = null;
+    let allProgrammes = [];
+
+    const CATEGORY_PILL = {
+      'Conservation': 'bg-[#BCEBD8]/70 text-[#234e41]',
+      'Community Care': 'bg-[#AFC8FF]/50 text-[#25283B]',
+      'Animal Welfare': 'bg-[#CBB8F2]/50 text-[#25283B]',
+      'Tutoring': 'bg-[#F3C5DB]/60 text-[#7a2e4e]',
+      'Education': 'bg-[#F3C5DB]/60 text-[#7a2e4e]',
+      'Environment & Climate': 'bg-[#BCEBD8]/70 text-[#234e41]'
+    };
+
+    function actionButtons(p) {
+      if (activeUser) {
+        return `
+          <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition">View Details</a>
+          <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}&register=1" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition ring-2 ring-[#AFC8FF]/60">Register Now</a>`;
+      }
+      return `
+        <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-[#25283B] text-xs font-bold text-center hover:bg-[#AFC8FF]/20 transition">View Details</a>
+        <button onclick="guestRegister('${p.programmeId}')" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition cursor-pointer">Log In to Register</button>`;
+    }
 
     async function loadProgrammes() {
       const q = document.getElementById('search-input').value.trim();
       const hub = document.getElementById('hub-filter').value;
       const list = await window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(activeUser?.userId || '')}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(selectedCategory)}&hub=${encodeURIComponent(hub)}`);
+      allProgrammes = list;
+
+      document.getElementById('hero-count-badge').textContent = `${list.length} Verified Community Programmes Active Across Malaysia`;
+      document.getElementById('all-count-sub').textContent = `Showing ${list.length} Verified Programmes`;
 
       const bookmarks = activeUser?.bookmarks || [];
       const filtered = savedOnly ? list.filter(p => bookmarks.includes(p.programmeId)) : list;
 
-      if (list.length > 0) {
-        const top = list[0];
-        document.getElementById('banner-title').textContent = `${top.matchScore}% Affinity: ${top.title}`;
-        document.getElementById('banner-sub').textContent = `${top.ngoName} • ${top.date} (${top.timeRange}) • ${top.shuttleInfo}`;
-        document.getElementById('banner-cta').href = `./programme-details.html?id=${encodeURIComponent(top.programmeId)}`;
-      }
+      renderFeatured(filtered, bookmarks);
+      renderAll(filtered, bookmarks);
+    }
 
-      const grid = document.getElementById('programmes-grid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-card squircle p-10 text-center text-[#777B8C]">No verified programmes match your filters right now. Try clearing filters or asking RAFIQ AI.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(p => {
+    function renderFeatured(list, bookmarks) {
+      const grid = document.getElementById('featured-grid');
+      const featured = list.slice(0, 2);
+      if (featured.length === 0) { grid.innerHTML = ''; return; }
+      grid.innerHTML = featured.map(p => {
         const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
-        const isSaved = bookmarks.includes(p.programmeId);
         const isFull = p.status === 'FULL' || p.registeredCount >= p.quota;
+        const almostFull = !isFull && p.slotsRemaining <= 5;
         return `
-          <article class="glass-card squircle p-6 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/35 text-[#25283B] text-xs font-bold">${window.MulaAPI.escapeHtml(p.category)}</span>
-                  <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">${p.matchScore}% Match</span>
-                </div>
-                <button onclick="toggleSave('${p.programmeId}')" class="w-9 h-9 rounded-full ${isSaved ? 'bg-[#F3C5DB] text-[#25283B]' : 'bg-white text-[#777B8C]'} border border-slate-200 flex items-center justify-center cursor-pointer transition" title="Bookmark programme">
-                  <span class="material-symbols-outlined text-lg">${isSaved ? 'bookmark_added' : 'bookmark_border'}</span>
-                </button>
+          <article class="glass-card mula-hover-lift squircle overflow-hidden flex flex-col">
+            <div class="relative h-44 bg-gradient-to-br from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]">
+              <div class="absolute inset-0" style="background: radial-gradient(circle at 30% 40%, #AFC8FFcc 0 22%, transparent 24%), radial-gradient(circle at 70% 35%, #BCEBD8bb 0 26%, transparent 28%), radial-gradient(circle at 55% 75%, #F3C5DBbb 0 24%, transparent 26%);"></div>
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)}</span>
+                ${isFull
+                  ? '<span class="px-2.5 py-1 rounded-full bg-[#F3C5DB] text-[#7a2e4e] text-[10px] font-bold shadow-sm">● Full — waitlist open</span>'
+                  : `<span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-bold shadow-sm">● Available (${p.slotsRemaining} slots left)</span>`}
               </div>
-              <h2 class="font-display font-bold text-lg text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h2>
-              <div class="flex items-center gap-1.5 text-xs font-bold text-[#455E8E]">
-                <span class="material-symbols-outlined text-sm text-[#3B6758]">verified</span>
-                ${window.MulaAPI.escapeHtml(p.ngoName)} • Verified NGO
-              </div>
-              <p class="text-xs text-[#777B8C] line-clamp-2">${window.MulaAPI.escapeHtml(p.description)}</p>
-              <div class="text-xs text-[#25283B]/80 space-y-1 pt-1">
-                <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">calendar_today</span>${p.date} • ${p.timeRange}</div>
-                <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">directions_transit</span>${window.MulaAPI.escapeHtml(p.shuttleInfo)}</div>
+              <div class="absolute bottom-3 inset-x-3 flex items-center justify-between text-white">
+                <span class="px-2.5 py-1 rounded-full bg-[#25283B]/70 backdrop-blur text-[10px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-xs">calendar_month</span>${p.date} • ${p.timeRange.split(' - ')[0]}</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/25 backdrop-blur text-[10px] font-bold">${Math.max(3, Math.round(p.quota * 0.12))} Credit Hours</span>
               </div>
             </div>
-
-            <div class="space-y-3 pt-3 border-t border-slate-100">
-              <div>
-                <div class="flex justify-between text-[11px] font-bold mb-1">
-                  <span class="text-[#25283B]">${p.registeredCount} of ${p.quota} Registered</span>
-                  <span class="${isFull ? 'text-red-600' : 'text-[#3B6758]'}">${isFull ? 'Waitlist / Full' : `${p.slotsRemaining} slots left`}</span>
-                </div>
-                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div class="h-full rounded-full mula-progress-fill ${isFull ? 'bg-red-400' : 'bg-[#455E8E]'}" style="width:${pct}%"></div>
-                </div>
+            <div class="p-6 space-y-3 flex-1 flex flex-col">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-[#455E8E]">
+                <span>${window.MulaAPI.escapeHtml(p.ngoName)}</span>
+                <span class="material-symbols-outlined text-sm text-[#3B6758]">verified</span>
+                <span class="text-[#777B8C] font-semibold">• ${window.MulaAPI.escapeHtml(p.hub)}</span>
               </div>
-              <div class="flex gap-2">
-                <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="flex-1 py-2.5 rounded-xl bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition">Details & Register</a>
-                <a href="./rafiq.html?ask=${encodeURIComponent('Help me register for ' + p.title)}" class="px-3.5 py-2.5 rounded-xl bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/70 transition">Ask RAFIQ</a>
+              <h3 class="font-display font-extrabold text-lg text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
+              <p class="text-xs text-[#777B8C] leading-relaxed line-clamp-2 flex-1">${window.MulaAPI.escapeHtml(p.description)}</p>
+              <div class="flex items-center gap-3 pt-2">
+                <div>
+                  <div class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Registration Capacity</div>
+                  <div class="text-xs font-extrabold text-[#25283B]">${p.registeredCount} of ${p.quota} Registered</div>
+                </div>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden min-w-[64px]">
+                  <div class="h-full rounded-full ${isFull ? 'bg-red-400' : 'bg-[#455E8E]'} mula-progress-fill" style="width:${pct}%"></div>
+                </div>
+                <div class="flex gap-2">${actionButtons(p)}</div>
               </div>
             </div>
           </article>`;
       }).join('');
     }
 
+    function renderAll(list, bookmarks) {
+      const grid = document.getElementById('programmes-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card squircle p-10 text-center text-[#777B8C]">No verified programmes match your filters right now. Try clearing filters or asking RAFIQ AI.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
+        const isSaved = bookmarks.includes(p.programmeId);
+        const isFull = p.status === 'FULL' || p.registeredCount >= p.quota;
+        const pill = CATEGORY_PILL[p.category] || 'bg-[#AFC8FF]/40 text-[#25283B]';
+        return `
+          <article class="glass-card mula-hover-lift squircle overflow-hidden flex flex-col">
+            <div class="relative h-32 bg-gradient-to-br from-[#CBB8F2] via-[#AFC8FF] to-[#BCEBD8]">
+              <div class="absolute inset-0" style="background: radial-gradient(circle at 25% 55%, #F3C5DBaa 0 20%, transparent 22%), radial-gradient(circle at 75% 40%, #BCEBD8aa 0 24%, transparent 26%);"></div>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm ${pill} border border-white/60">${window.MulaAPI.escapeHtml(p.category)}</span>
+              <button onclick="toggleSave('${p.programmeId}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full ${isSaved ? 'bg-[#F3C5DB] text-[#25283B]' : 'bg-white/90 text-[#777B8C]'} flex items-center justify-center cursor-pointer shadow-sm transition" title="Bookmark programme">
+                <span class="material-symbols-outlined text-base">${isSaved ? 'bookmark_added' : 'bookmark_border'}</span>
+              </button>
+            </div>
+            <div class="p-5 space-y-2.5 flex-1 flex flex-col">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#455E8E]">
+                <span class="material-symbols-outlined text-sm">apartment</span>${window.MulaAPI.escapeHtml(p.ngoName)}
+                <span class="material-symbols-outlined text-sm text-[#3B6758]">verified</span>
+              </div>
+              <h3 class="font-display font-bold text-base text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
+              <p class="text-xs text-[#777B8C] leading-relaxed line-clamp-2 flex-1">${window.MulaAPI.escapeHtml(p.description)}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${isFull
+                  ? '<span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[10px] font-bold">● Full</span>'
+                  : `<span class="px-2.5 py-1 rounded-full bg-[#F3C5DB]/60 text-[#7a2e4e] text-[10px] font-bold">${p.slotsRemaining} slots left</span>`}
+                <span class="px-2.5 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-bold">${window.MulaAPI.escapeHtml(p.hub)}</span>
+              </div>
+              <div class="text-[11px] text-[#777B8C] flex items-center gap-1.5 pt-1 border-t border-slate-100 mt-1">
+                <span class="material-symbols-outlined text-sm text-[#455E8E]">calendar_today</span>${p.date} • ${p.timeRange}
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <span class="w-2 h-2 rounded-full bg-[#3B6758]"></span>
+                <span class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide flex-1">${window.MulaAPI.escapeHtml(p.timeRange)}</span>
+                ${activeUser
+                  ? `<a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}&register=1" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold hover:opacity-90 transition">Register Now</a>`
+                  : `<button onclick="guestRegister('${p.programmeId}')" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold hover:opacity-90 transition cursor-pointer">Log In to Register</button>`}
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // Guest flow: preserve the selected programme, prompt sign-in
+    function guestRegister(programmeId) {
+      const p = allProgrammes.find(x => x.programmeId === programmeId);
+      document.getElementById('guest-modal-prog').textContent = p ? p.title : 'this programme';
+      document.getElementById('guest-modal-login').href = `../member2-account/auth.html?next=${encodeURIComponent('./programme-details.html?id=' + programmeId + '&register=1')}`;
+      document.getElementById('guest-modal-signup').href = `../member2-account/auth.html?mode=signup&next=${encodeURIComponent('./programme-details.html?id=' + programmeId + '&register=1')}`;
+      window.MulaNav.setPendingProgramme(programmeId);
+      window.MulaAPI.openModal('guest-modal');
+    }
+    document.getElementById('guest-modal-close').addEventListener('click', () => window.MulaAPI.closeModal('guest-modal'));
+
     async function toggleSave(programmeId) {
-      if (!activeUser) return;
+      if (!activeUser) {
+        guestRegister(programmeId);
+        return;
+      }
       try {
         const res = await window.MulaAPI.request('/bookmarks/toggle', {
           method: 'POST',
@@ -156,6 +304,15 @@
         window.MulaAPI.showToast(e.message, 'error');
       }
     }
+
+    // Trending chips fill the search box and re-query the backend
+    document.querySelectorAll('.trend-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.getElementById('search-input').value = chip.dataset.q;
+        loadProgrammes();
+      });
+    });
+    document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); loadProgrammes(); });
 
     document.querySelectorAll('.cat-tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -171,15 +328,16 @@
 
     document.getElementById('search-input').addEventListener('input', loadProgrammes);
     document.getElementById('hub-filter').addEventListener('change', loadProgrammes);
-    document.getElementById('bookmark-only-btn').addEventListener('click', (e) => {
+    document.getElementById('bookmark-only-btn')?.addEventListener('click', (e) => {
       savedOnly = !savedOnly;
       e.currentTarget.classList.toggle('bg-[#F3C5DB]/50', savedOnly);
       loadProgrammes();
     });
 
     (async function init() {
-      activeUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
-      window.MulaNav.renderVolunteerShell('explore');
+      // Guest view: do NOT auto-login a demo persona; only use a stored session
+      activeUser = window.MulaAPI.getCurrentUser();
+      window.MulaNav.renderPublicHeader('explore');
       await loadProgrammes();
     })();
   </script>

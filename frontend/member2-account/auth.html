@@ -111,7 +111,17 @@
     }
 
     document.querySelectorAll('.auth-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    if (new URLSearchParams(window.location.search).get('mode') === 'signup') switchTab('signup');
+    const authParams = new URLSearchParams(window.location.search);
+    if (authParams.get('mode') === 'signup') switchTab('signup');
+
+    // Resume a guest's preserved booking intent (set from explore/details "Log In to Register")
+    function resolvePostAuthRoute(fallbackRoute) {
+      const pending = window.MulaNav ? window.MulaNav.getPendingProgramme() : '';
+      const next = authParams.get('next');
+      if (next && next.includes('programme-details.html')) return '../member1-discovery/' + next.split('/').pop().replace(/^\.\//, '');
+      if (pending) return `../member1-discovery/programme-details.html?id=${encodeURIComponent(pending)}&register=1`;
+      return fallbackRoute;
+    }
 
     document.getElementById('su-pass').addEventListener('input', (e) => {
       const v = e.target.value;
@@ -149,7 +159,7 @@
         } else {
           window.MulaAPI.setCurrentUser(user);
           window.MulaAPI.showToast(`Welcome back, ${user.fullName}!`, 'success');
-          setTimeout(() => { window.MulaAPI.navigateTo('..' + user.dashboardRoute); }, 450);
+          setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('..' + user.dashboardRoute)); }, 450);
         }
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
@@ -170,7 +180,7 @@
         });
         window.MulaAPI.setCurrentUser(user);
         window.MulaAPI.showToast('Account created! Launching 5-step onboarding...', 'success');
-        setTimeout(() => { window.MulaAPI.navigateTo('./onboarding.html'); }, 550);
+        setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('./onboarding.html')); }, 550);
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }
