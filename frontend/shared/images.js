@@ -8,7 +8,7 @@
   // Curated high-resolution editorial photographs (Unsplash free license, hotlinked with crop params)
   // NOTE: every URL below is verified HTTP 200; onerror fallback handles any future dead link.
   const PHOTO = {
-    coastalCleanup: 'https://images.unsplash.com/photo-1618453292459-53424b66bb6a?auto=format&fit=crop&w=900&q=80',
+    coastalCleanup: '../shared/img/mangrove-cleanup.png',
     mangrove: 'https://images.unsplash.com/photo-1583212292454-1fe6229603b7?auto=format&fit=crop&w=900&q=80',
     treePlanting: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80',
     forest: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80',
