@@ -15,10 +15,16 @@ public class AdminAndNgoService {
 
     private final FileManager fm;
     private final GeminiClient gemini;
+    private EventCheckInService checkInService;
 
     public AdminAndNgoService(FileManager fm, GeminiClient gemini) {
         this.fm = fm;
         this.gemini = gemini;
+    }
+
+    /** Wired by MainServer after both services are constructed (avoids circular constructor deps). */
+    public void setCheckInService(EventCheckInService checkInService) {
+        this.checkInService = checkInService;
     }
 
     public synchronized NGO registerNgo(String name, String rosNumber, String liaisonName,
@@ -348,6 +354,25 @@ public class AdminAndNgoService {
         }
         allergyRoster.append("]");
 
+        String scannerUrl = "";
+        try {
+            if (checkInService != null) {
+                // Reuse the already-active one-time link; only generate when none exists,
+                // so regeneration never silently invalidates an emailed URL.
+                if (p.isScannerActive() && !p.getEventKey().isEmpty() && !"EXPIRED".equalsIgnoreCase(p.getEventKey())) {
+                    scannerUrl = "http://localhost:8080/checkin.html?progId="
+                            + p.getProgrammeId() + "&eventKey=" + p.getEventKey();
+                } else {
+                    String linkJson = checkInService.generateScannerLink(programmeId, "Sarah Chen (Super Admin)");
+                    if (!linkJson.isEmpty()) {
+                        scannerUrl = JsonHelper.extractField(linkJson, "scannerUrl");
+                    }
+                }
+            }
+        } catch (DataPersistenceException e) {
+            scannerUrl = "";
+        }
+
         String draftEmail = "Dear " + (ngo != null ? ngo.getLiaisonName() : "Organiser") + ",\n\n"
                 + "Here is the confirmed Volunteer Logistics & Catering Summary for " + p.getTitle()
                 + " (" + p.getDate() + "):\n\n"
@@ -355,6 +380,9 @@ public class AdminAndNgoService {
                 + "Dry-Fit T-Shirt Breakdown: XS(" + xs + "), S(" + s + "), M(" + m + "), L(" + l + "), XL(" + xl + "), XXL(" + xxl + ")\n"
                 + "Catering Breakdown: Halal(" + halal + "), Vegetarian(" + vegetarian + "), Vegan(" + vegan + "), Gluten-Free(" + glutenFree + "), Standard(" + standard + ")\n"
                 + "Critical Allergy Alerts: " + allergyCount + " flagged volunteer(s) — please label meal boxes separately.\n\n"
+                + "EVENT-DAY CHECK-IN SCANNER (one-time passwordless link — open on any phone/tablet at the venue):\n"
+                + scannerUrl + "\n"
+                + "Volunteers scan the QR pass on their MULA profile; attendance is validated live against the MULA registry.\n\n"
                 + "Best regards,\nMULA Operations & Logistics Desk";
 
         return "{"
@@ -364,6 +392,7 @@ public class AdminAndNgoService {
                 + "\"tshirts\":{\"XS\":" + xs + ",\"S\":" + s + ",\"M\":" + m + ",\"L\":" + l + ",\"XL\":" + xl + ",\"XXL\":" + xxl + "},"
                 + "\"meals\":{\"Halal\":" + halal + ",\"Vegetarian\":" + vegetarian + ",\"Vegan\":" + vegan + ",\"GlutenFree\":" + glutenFree + ",\"Standard\":" + standard + "},"
                 + "\"allergyRoster\":" + allergyRoster.toString() + ","
+                + "\"scannerUrl\":" + JsonHelper.jsonStr(scannerUrl) + ","
                 + "\"draftEmail\":" + JsonHelper.jsonStr(draftEmail)
                 + "}";
     }

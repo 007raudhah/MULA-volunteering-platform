@@ -173,7 +173,8 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 20);
+                // Backward-compatible: legacy 20-column rows parse cleanly (eventKey/isScannerActive padded empty)
+                String[] f = JsonHelper.splitPipe(line, 22);
                 if (programmeCount >= MAX_PROGRAMMES) break;
                 programmes[programmeCount++] = new Programme(
                         f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8],
@@ -182,7 +183,9 @@ public class FileManager {
                         JsonHelper.parseBoolSafe(f[11], false),
                         f[12], f[13], f[14], f[15],
                         JsonHelper.parseBoolSafe(f[16], true),
-                        f[17], f[18], f[19]
+                        f[17], f[18], f[19],
+                        f[20],
+                        JsonHelper.parseBoolSafe(f[21], false)
                 );
             }
         } catch (IOException e) {
@@ -332,7 +335,7 @@ public class FileManager {
     public synchronized void saveProgrammes() throws DataPersistenceException {
         File file = resolveFile("programmes.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# programmeId|ngoId|ngoName|title|category|hub|venue|date|timeRange|quota|registeredCount|isVerified|status|shuttleInfo|ageReq|certReq|providesMeals|packingList|description|departureGate");
+            bw.write("# programmeId|ngoId|ngoName|title|category|hub|venue|date|timeRange|quota|registeredCount|isVerified|status|shuttleInfo|ageReq|certReq|providesMeals|packingList|description|departureGate|eventKey|isScannerActive");
             bw.newLine();
             for (int i = 0; i < programmeCount; i++) {
                 bw.write(programmes[i].toPipeString());
@@ -490,6 +493,16 @@ public class FileManager {
         if (token == null) return null;
         for (int i = 0; i < registrationCount; i++) {
             if (registrations[i].getQrToken().equalsIgnoreCase(token.trim())) return registrations[i];
+        }
+        return null;
+    }
+
+    public synchronized AttendanceRecord findCheckedInAttendance(String regId) {
+        for (int i = 0; i < attendanceCount; i++) {
+            AttendanceRecord a = attendanceRecords[i];
+            if (a.getRegId().equalsIgnoreCase(regId) && "VALID_CHECK_IN".equalsIgnoreCase(a.getScanState())) {
+                return a;
+            }
         }
         return null;
     }

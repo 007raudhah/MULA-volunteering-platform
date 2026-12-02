@@ -78,6 +78,30 @@
           </section>
         </div>
 
+        <section class="glass-card squircle p-6 space-y-4 border-2 border-[#AFC8FF]/60">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-lg text-[#25283B]">One-Time Event Scanner Link</h2>
+              <div class="text-xs text-[#777B8C]">Passwordless check-in URL for event day — embedded automatically in the prep email below.</div>
+            </div>
+            <span id="scanner-status" class="px-3 py-1 rounded-full text-xs font-bold">—</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="scanner-url" readonly type="text" class="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl bg-white border border-slate-200 font-mono text-xs text-[#455E8E]" value="" />
+            <button onclick="copyScannerUrl()" class="px-4 py-2.5 rounded-full bg-[#AFC8FF]/50 text-[#25283B] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">content_copy</span>Copy
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="regenerateScannerLink('${programmeId}')" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">refresh</span>Regenerate Scanner Link
+            </button>
+            <button onclick="closeEventAndTally('${programmeId}')" class="px-5 py-2.5 rounded-full bg-[#F3C5DB]/60 text-[#7a2e4e] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">event_busy</span>Close Event &amp; Tally No-Shows
+            </button>
+          </div>
+        </section>
+
         <section class="glass-card squircle p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -88,9 +112,56 @@
               <span class="material-symbols-outlined text-base">send</span>Dispatch Summary Email
             </button>
           </div>
-          <textarea id="logistics-email-body" rows="8" class="w-full p-4 rounded-2xl bg-white border border-slate-200 font-mono text-xs leading-relaxed">${window.MulaAPI.escapeHtml(data.draftEmail)}</textarea>
+          <textarea id="logistics-email-body" rows="12" class="w-full p-4 rounded-2xl bg-white border border-slate-200 font-mono text-xs leading-relaxed">${window.MulaAPI.escapeHtml(data.draftEmail)}</textarea>
         </section>
       `;
+
+      renderScannerState(data.scannerUrl);
+    }
+
+    function renderScannerState(scannerUrl) {
+      const statusEl = document.getElementById('scanner-status');
+      const urlEl = document.getElementById('scanner-url');
+      if (scannerUrl) {
+        statusEl.textContent = 'SCANNER ACTIVE';
+        statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#BCEBD8] text-[#234e41]';
+        urlEl.value = scannerUrl;
+      } else {
+        statusEl.textContent = 'NOT GENERATED';
+        statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#F3C5DB]/60 text-[#7a2e4e]';
+        urlEl.value = '';
+      }
+    }
+
+    function copyScannerUrl() {
+      const urlEl = document.getElementById('scanner-url');
+      if (!urlEl.value) return;
+      navigator.clipboard?.writeText(urlEl.value);
+      window.MulaAPI.showToast('Scanner URL copied to clipboard!', 'info');
+    }
+
+    async function regenerateScannerLink(programmeId) {
+      const data = await window.MulaAPI.request('/checkin/scanner-link/generate', {
+        method: 'POST',
+        body: { progId: programmeId, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      renderScannerState(data.scannerUrl);
+      window.MulaAPI.showToast('New scanner link generated — the old link is now invalid.', 'success');
+      loadLogistics(programmeId);
+    }
+
+    async function closeEventAndTally(programmeId) {
+      if (!confirm('Close this event? The scanner link expires immediately and all CONFIRMED volunteers who never checked in will be recorded as unexcused absences (+1 strike each).')) return;
+      const data = await window.MulaAPI.request('/checkin/close-event', {
+        method: 'POST',
+        body: { progId: programmeId, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      renderScannerState('');
+      window.MulaAPI.showToast(
+        `Event closed: ${data.checkedInCount} checked in, ${data.absentCount} no-show(s) tallied` +
+        (data.flaggedVolunteers.length ? ` — ${data.flaggedVolunteers.length} volunteer(s) flagged at 3 strikes.` : '.'),
+        'success'
+      );
     }
 
     async function sendLogisticsEmail(programmeId, recipientEmail) {

@@ -52,6 +52,9 @@ public class AttendanceRecord {
     }
 
     public String getAttendanceId() { return attendanceId; }
+    public String getRegId() { return regId; }
+    public String getUserId() { return userId; }
+    public String getProgrammeId() { return programmeId; }
     public String getQrToken() { return qrToken; }
     public String getScanState() { return scanState; }
 }

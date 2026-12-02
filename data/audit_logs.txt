@@ -15,3 +15,24 @@ LOG-9013|Sarah Chen (Super Admin)|PROPOSAL_APPROVED|PRP-4001|Dispatched decision
 LOG-9014|Sarah Chen (Super Admin)|LOGISTICS_EMAIL_SENT|PRG-2001|Dispatched meal & t-shirt summary to ops@reefcheck.org.my|2026-12-02T17:45:48.6319724
 LOG-9015|Sarah Chen (Super Admin)|NGO_STATUS_REJECTED|NGO-3001|Updated Free Tree Society to REJECTED|2026-12-02T17:48:37.5754035
 LOG-9016|Sarah Chen (Super Admin)|NGO_STATUS_VERIFIED|NGO-3001|Updated Free Tree Society to VERIFIED|2026-12-02T17:48:38.8700775
+LOG-9017|Sarah Chen|SCANNER_LINK_GENERATED|PRG-2001|One-time check-in scanner activated for Morib Coastal Mangrove & Beach Cleanup|2026-12-02T21:05:02.2791234
+LOG-9018|Nicole Tan|EVENT_CHECK_IN|PRG-2001|QR pass validated at Morib Coastal Mangrove & Beach Cleanup (MULA-QR-NT2026-5001)|2026-12-02T21:05:14.5089416
+LOG-9019|Sarah Chen|SCANNER_LINK_GENERATED|PRG-2001|One-time check-in scanner activated for Morib Coastal Mangrove & Beach Cleanup|2026-12-02T21:05:40.5112984
+LOG-9020|Sarah Chen|EVENT_CLOSED|PRG-2001|Scanner deactivated — 0 no-show(s) tallied|2026-12-02T21:05:41.6689959
+LOG-9021|Sarah Chen|SCANNER_LINK_GENERATED|PRG-2003|One-time check-in scanner activated for Kuala Lumpur Saturday Night Food Rescue & Distribution|2026-12-02T21:07:06.3095571
+LOG-9022|Sarah Chen|ABSENCE_TALLIED|PRG-2003|Nicole Tan marked unexcused absence (no QR scan)|2026-12-02T21:07:06.3691887
+LOG-9023|Sarah Chen|EVENT_CLOSED|PRG-2003|Scanner deactivated — 1 no-show(s) tallied|2026-12-02T21:07:06.3727306
+LOG-9024|Sarah Chen|SCANNER_LINK_GENERATED|PRG-2004|One-time check-in scanner activated for Ampang Shelter Care & Enrichment Morning|2026-12-02T21:07:21.8018999
+LOG-9025|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2001|One-time check-in scanner activated for Morib Coastal Mangrove & Beach Cleanup|2026-12-02T21:07:58.0106326
+LOG-9026|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2003|One-time check-in scanner activated for Kuala Lumpur Saturday Night Food Rescue & Distribution|2026-12-02T21:08:18.8279041
+LOG-9027|Nicole Tan|EVENT_CHECK_IN|PRG-2003|QR pass validated at Kuala Lumpur Saturday Night Food Rescue & Distribution (MULA-QR-NT2026-5002)|2026-12-02T21:08:19.1045214
+LOG-9028|Sarah Chen (Super Admin)|EVENT_CLOSED|PRG-2002|Scanner deactivated — 0 no-show(s) tallied|2026-12-02T21:08:19.165648
+LOG-9029|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2004|One-time check-in scanner activated for Ampang Shelter Care & Enrichment Morning|2026-12-02T21:08:29.1573803
+LOG-9030|Sarah Chen|SCANNER_LINK_GENERATED|PRG-2004|One-time check-in scanner activated for Ampang Shelter Care & Enrichment Morning|2026-12-02T21:10:17.5047341
+LOG-9031|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-02T21:11:16.2459043
+LOG-9032|Priya Nair|EVENT_CHECK_IN|PRG-2004|QR pass validated at Ampang Shelter Care & Enrichment Morning (MULA-QR-PN2026-5005)|2026-12-02T21:11:16.5057532
+LOG-9033|Sarah Chen (Super Admin)|EVENT_CLOSED|PRG-2001|Scanner deactivated — 0 no-show(s) tallied|2026-12-02T21:13:25.4237849
+LOG-9034|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2001|One-time check-in scanner activated for Morib Coastal Mangrove & Beach Cleanup|2026-12-02T21:13:27.2230263
+LOG-9035|Danial Hakim|PROGRAMME_REGISTERED|PRG-2003|Issued QR Pass MULA-QR-DH2026-5007 (L, Halal)|2026-12-02T21:15:08.9915779
+LOG-9036|Danial Hakim|EVENT_CHECK_IN|PRG-2003|QR pass validated at Kuala Lumpur Saturday Night Food Rescue & Distribution (MULA-QR-DH2026-5007)|2026-12-02T21:15:28.0714687
+LOG-9037|Danial Hakim|REGISTRATION_CANCELLED|REG-5007|Excused cancellation for Kuala Lumpur Saturday Night Food Rescue & Distribution|2026-12-02T21:15:40.1906627

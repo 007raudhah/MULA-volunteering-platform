@@ -24,12 +24,25 @@ public class Programme {
     private String packingList;
     private String description;
     private String departureGate;
+    private String eventKey;
+    private boolean isScannerActive;
 
     public Programme(String programmeId, String ngoId, String ngoName, String title,
                      String category, String hub, String venue, String date, String timeRange,
                      int quota, int registeredCount, boolean verified, String status,
                      String shuttleInfo, String ageReq, String certReq, boolean providesMeals,
                      String packingList, String description, String departureGate) {
+        this(programmeId, ngoId, ngoName, title, category, hub, venue, date, timeRange,
+                quota, registeredCount, verified, status, shuttleInfo, ageReq, certReq,
+                providesMeals, packingList, description, departureGate, "", false);
+    }
+
+    public Programme(String programmeId, String ngoId, String ngoName, String title,
+                     String category, String hub, String venue, String date, String timeRange,
+                     int quota, int registeredCount, boolean verified, String status,
+                     String shuttleInfo, String ageReq, String certReq, boolean providesMeals,
+                     String packingList, String description, String departureGate,
+                     String eventKey, boolean scannerActive) {
         this.programmeId = programmeId;
         this.ngoId = ngoId;
         this.ngoName = ngoName;
@@ -50,6 +63,8 @@ public class Programme {
         this.packingList = packingList;
         this.description = description;
         this.departureGate = departureGate;
+        this.eventKey = eventKey;
+        this.isScannerActive = scannerActive;
     }
 
     public String toPipeString() {
@@ -73,7 +88,9 @@ public class Programme {
                 String.valueOf(providesMeals),
                 JsonHelper.sanitizePipe(packingList),
                 JsonHelper.sanitizePipe(description),
-                JsonHelper.sanitizePipe(departureGate)
+                JsonHelper.sanitizePipe(departureGate),
+                JsonHelper.sanitizePipe(eventKey),
+                String.valueOf(isScannerActive)
         );
     }
 
@@ -100,6 +117,8 @@ public class Programme {
                 + "\"packingList\":" + JsonHelper.stringArrayToJson(packingList) + ","
                 + "\"description\":" + JsonHelper.jsonStr(description) + ","
                 + "\"departureGate\":" + JsonHelper.jsonStr(departureGate) + ","
+                + "\"eventKey\":" + JsonHelper.jsonStr(eventKey) + ","
+                + "\"isScannerActive\":" + isScannerActive + ","
                 + "\"matchScore\":" + matchScore
                 + "}";
     }
@@ -127,4 +146,8 @@ public class Programme {
     public String getPackingList() { return packingList; }
     public String getDescription() { return description; }
     public String getDepartureGate() { return departureGate; }
+    public String getEventKey() { return eventKey; }
+    public void setEventKey(String eventKey) { this.eventKey = eventKey; }
+    public boolean isScannerActive() { return isScannerActive; }
+    public void setScannerActive(boolean scannerActive) { isScannerActive = scannerActive; }
 }

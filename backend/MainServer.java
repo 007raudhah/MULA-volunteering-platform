@@ -8,6 +8,7 @@ import exceptions.*;
 import models.*;
 import services.AdminAndNgoService;
 import services.DiscoveryAndRafiqService;
+import services.EventCheckInService;
 import services.UserAndGovernanceService;
 
 import java.io.ByteArrayOutputStream;
@@ -32,6 +33,7 @@ public class MainServer {
     private static DiscoveryAndRafiqService discoveryService;
     private static UserAndGovernanceService userService;
     private static AdminAndNgoService adminNgoService;
+    private static EventCheckInService checkInService;
     private static File frontendRoot;
 
     public static void main(String[] args) throws Exception {
@@ -42,6 +44,8 @@ public class MainServer {
         discoveryService = new DiscoveryAndRafiqService(fileManager, geminiClient);
         userService = new UserAndGovernanceService(fileManager);
         adminNgoService = new AdminAndNgoService(fileManager, geminiClient);
+        checkInService = new EventCheckInService(fileManager);
+        adminNgoService.setCheckInService(checkInService);
 
         File directFrontend = new File("frontend");
         frontendRoot = directFrontend.exists() ? directFrontend.getCanonicalFile() : new File("../frontend").getCanonicalFile();
@@ -155,6 +159,39 @@ public class MainServer {
                 }
                 if ("/api/qr/logs".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, discoveryService.getAttendanceHistoryJson());
+                    return;
+                }
+
+                // === EVENT CHECK-IN: PASSWORDLESS ONE-TIME SCANNER LINK & ATTENDANCE ===
+                if ("/api/checkin/verify-link".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String progId = getQueryParam(query, "progId");
+                    String eventKey = getQueryParam(query, "eventKey");
+                    String json = checkInService.verifyScannerLink(progId, eventKey);
+                    if (json.isEmpty()) sendError(exchange, 403, "Invalid or Expired Event Scanner Link");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/checkin".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String progId = JsonHelper.extractField(body, "progId");
+                    String eventKey = JsonHelper.extractField(body, "eventKey");
+                    String qrToken = JsonHelper.extractField(body, "qrToken");
+                    String json = checkInService.processQrCheckIn(progId, eventKey, qrToken);
+                    if (json.isEmpty()) sendError(exchange, 403, "Invalid or Expired Event Scanner Link");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/checkin/scanner-link/generate".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String progId = JsonHelper.extractField(body, "progId");
+                    String json = checkInService.generateScannerLink(progId, JsonHelper.extractField(body, "adminName"));
+                    if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/checkin/close-event".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String progId = JsonHelper.extractField(body, "progId");
+                    String json = checkInService.closeEventAndTallyAbsences(progId, JsonHelper.extractField(body, "adminName"));
+                    if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, json);
                     return;
                 }
 

@@ -124,6 +124,8 @@
       container.innerHTML = rows.map(item => {
         const r = item.registration;
         const p = item.programme;
+        // Privacy & status rule: QR pass only for CONFIRMED (or already CHECKED_IN) registrations
+        const canShowPass = r.status === 'CONFIRMED' || r.status === 'CHECKED_IN';
         const statusColor = r.status === 'CHECKED_IN' ? 'bg-[#BCEBD8] text-[#234e41]' : r.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-[#AFC8FF]/50 text-[#25283B]';
         return `
           <div class="glass-card squircle p-6 space-y-4">
@@ -141,9 +143,13 @@
               <span>Allergy: <strong>${window.MulaAPI.escapeHtml(r.allergies)}</strong></span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick='openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})' class="px-4 py-2 rounded-xl bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              ${canShowPass
+                ? `<button onclick='openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})' class="px-4 py-2 rounded-xl bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
                 <span class="material-symbols-outlined text-sm">qr_code_2</span>View QR Pass
-              </button>
+              </button>`
+                : `<button disabled class="px-4 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold inline-flex items-center gap-1.5 cursor-not-allowed">
+                <span class="material-symbols-outlined text-sm">qr_code_off</span>QR Pass Unavailable
+              </button>`}
               <button onclick="openFbModal('${r.programmeId}')" class="px-4 py-2 rounded-xl bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold cursor-pointer">2h Vibe Check-In</button>
               ${r.status === 'CONFIRMED' ? `<button onclick="cancelReg('${r.regId}')" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold cursor-pointer">Cancel</button>` : ''}
             </div>
