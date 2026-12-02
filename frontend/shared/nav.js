@@ -220,9 +220,10 @@
               </select>
             </div>
 
+            ${activeKey !== 'rafiq' ? `
             <a href="${base}/member1-discovery/rafiq.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/70 transition">
               <span class="material-symbols-outlined text-base">auto_awesome</span>Ask RAFIQ
-            </a>
+            </a>` : ''}
             ${activeKey !== 'registrations' ? `
             <a href="${base}/member1-discovery/registrations.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold hover:bg-[#BCEBD8] transition">
               <span class="material-symbols-outlined text-base">qr_code_2</span>My Passes
