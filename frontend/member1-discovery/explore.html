@@ -100,8 +100,8 @@
       <div id="programmes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mula-stagger"></div>
     </section>
 
-    <!-- ============ JOIN CTA ============ -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+    <!-- ============ JOIN CTA (guest-only) ============ -->
+    <section id="join-cta" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
       <div class="relative overflow-hidden squircle p-10 sm:p-14 text-center space-y-5"
            style="background: linear-gradient(115deg, #AFC8FF2e 0%, #CBB8F226 45%, #BCEBD833 100%); border: 1px solid #ffffffcc;">
         <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 text-[#25283B] text-xs font-bold shadow-sm">
@@ -154,17 +154,6 @@
       'Environment & Climate': 'bg-[#BCEBD8]/70 text-[#234e41]'
     };
 
-    function actionButtons(p) {
-      if (activeUser) {
-        return `
-          <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition">View Details</a>
-          <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}&register=1" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition ring-2 ring-[#AFC8FF]/60">Register Now</a>`;
-      }
-      return `
-        <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="flex-1 py-2.5 rounded-full bg-white border border-slate-200 text-[#25283B] text-xs font-bold text-center hover:bg-[#AFC8FF]/20 transition">View Details</a>
-        <button onclick="guestRegister('${p.programmeId}')" class="flex-1 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition cursor-pointer">Log In to Register</button>`;
-    }
-
     async function loadProgrammes() {
       const q = document.getElementById('search-input').value.trim();
       const hub = document.getElementById('hub-filter').value;
@@ -213,14 +202,19 @@
               <h3 class="font-display font-extrabold text-lg text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
               <p class="text-xs text-[#777B8C] leading-relaxed line-clamp-2 flex-1">${window.MulaAPI.escapeHtml(p.description)}</p>
               <div class="flex items-center gap-3 pt-2">
-                <div>
+                <div class="shrink-0">
                   <div class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Registration Capacity</div>
                   <div class="text-xs font-extrabold text-[#25283B]">${p.registeredCount} of ${p.quota} Registered</div>
                 </div>
-                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden min-w-[64px]">
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden min-w-[80px]">
                   <div class="h-full rounded-full ${isFull ? 'bg-red-400' : 'bg-[#455E8E]'} mula-progress-fill" style="width:${pct}%"></div>
                 </div>
-                <div class="flex gap-2">${actionButtons(p)}</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="py-2.5 rounded-full bg-white border border-slate-200 text-[#25283B] text-xs font-bold text-center hover:bg-[#AFC8FF]/20 transition">View Details</a>
+                ${activeUser
+                  ? `<a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}&register=1" class="py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold text-center hover:opacity-90 transition ring-2 ring-[#AFC8FF]/60">Register Now</a>`
+                  : `<button onclick="guestRegister('${p.programmeId}')" class="py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition cursor-pointer inline-flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-sm">login</span>Log In to Register</button>`}
               </div>
             </div>
           </article>`;
@@ -338,6 +332,8 @@
       // Guest view: do NOT auto-login a demo persona; only use a stored session
       activeUser = window.MulaAPI.getCurrentUser();
       window.MulaNav.renderPublicHeader('explore');
+      // Join CTA is a guest-only signup nudge; hide it for signed-in volunteers
+      if (activeUser) document.getElementById('join-cta').classList.add('hidden');
       await loadProgrammes();
     })();
   </script>
