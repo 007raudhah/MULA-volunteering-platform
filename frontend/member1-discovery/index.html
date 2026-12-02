@@ -375,13 +375,6 @@
 
     (async function init() {
       window.MulaNav.renderPublicHeader('home');
-      const user = window.MulaAPI.getCurrentUser();
-      if (user) {
-        const cta = document.querySelector('a[href="./explore.html"]');
-        if (cta && cta.textContent.includes('Explore Opportunities')) {
-          cta.href = './registrations.html';
-        }
-      }
       try {
         const stats = await window.MulaAPI.request('/stats');
         document.getElementById('stat-programmes').textContent = `${stats.displayProgrammes}`;
