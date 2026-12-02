@@ -318,14 +318,14 @@
               <span class="material-symbols-outlined text-sm">hourglass_top</span>Pending E-Certificate
             </span>
             <button onclick="openFbModal('${r.programmeId}')" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#AFC8FF]/20 transition">
-              <span class="material-symbols-outlined text-sm">star</span>2h Vibe Check-In
+              <span class="material-symbols-outlined text-sm">star</span>Rate Programme
             </button>
             <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">
               <span class="material-symbols-outlined text-sm">info</span>View Details
             </a>`;
         } else if (isCancelled) {
           actions = `
-            <a href="./explore.html" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/20 transition">
+            <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/20 transition">
               <span class="material-symbols-outlined text-sm">refresh</span>Re-register for Future Dates
             </a>`;
         } else if (status === 'NOT_CHECKED_IN') {
