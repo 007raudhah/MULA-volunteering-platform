@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULA — AI-Powered Volunteering Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-24 -left-24 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
+  <div class="fixed top-40 -right-24 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div class="fixed bottom-0 left-1/3 w-96 h-96 fluid-glow-pink pointer-events-none"></div>
+
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+    <!-- Hero Section -->
+    <section class="grid lg:grid-cols-12 gap-10 items-center pt-4">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-[#AFC8FF] text-xs font-bold text-[#25283B] shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#3B6758] animate-pulse"></span>
+          Malaysia's AI-First Youth Volunteering Ecosystem
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#25283B] leading-[1.08]">
+          Find your purpose. <span class="text-[#455E8E]">Match your skills.</span> Make an impact.
+        </h1>
+        <p class="text-base sm:text-lg text-[#777B8C] max-w-2xl leading-relaxed">
+          Skip scattered sign-up sheets. Chat with <strong class="text-[#25283B]">RAFIQ</strong>, your autonomous AI volunteer companion, to discover verified Klang Valley causes, auto-fill your details in one tap, and unlock your Digital QR Pass.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="./rafiq.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25283B] text-white font-semibold text-sm shadow-lg hover:opacity-95 transition">
+            <span class="material-symbols-outlined text-lg text-[#BCEBD8]">neurology</span>
+            Chat with RAFIQ AI
+          </a>
+          <a href="./explore.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#25283B] border border-slate-200 font-semibold text-sm hover:bg-[#AFC8FF]/20 transition">
+            <span class="material-symbols-outlined text-lg">explore</span>
+            Explore Programmes
+          </a>
+          <a id="hero-cta-auth" href="../member2-account/auth.html?mode=signup" class="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] font-bold text-sm hover:bg-[#BCEBD8] transition">
+            Get Started (.edu.my)
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Live Stats Counter -->
+        <div class="grid grid-cols-3 gap-4 pt-4">
+          <div class="glass-card squircle-sm p-4">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]" id="stat-programmes">120+</div>
+            <div class="text-xs font-semibold text-[#777B8C] mt-1">Verified Programmes</div>
+          </div>
+          <div class="glass-card squircle-sm p-4">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#455E8E]" id="stat-students">2,500+</div>
+            <div class="text-xs font-semibold text-[#777B8C] mt-1">Active Students</div>
+          </div>
+          <div class="glass-card squircle-sm p-4">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#3B6758]" id="stat-ngos">98%</div>
+            <div class="text-xs font-semibold text-[#777B8C] mt-1">NGO Safety Vetted</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Visual Card -->
+      <div class="lg:col-span-5">
+        <div class="glass-card-navy squircle p-6 sm:p-8 text-white space-y-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-[#AFC8FF]/20 flex items-center justify-center text-[#AFC8FF]">
+                <span class="material-symbols-outlined">auto_awesome</span>
+              </div>
+              <div>
+                <div class="font-display font-bold text-sm">RAFIQ AI Match Engine</div>
+                <div class="text-[11px] text-[#BCEBD8]">Weighted Suitability Scoring</div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/20 text-[#BCEBD8] text-xs font-bold">98% Affinity</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/10 border border-white/10 space-y-2">
+            <div class="text-xs text-[#AFC8FF] font-semibold">Recommended This Weekend</div>
+            <div class="font-display font-bold text-lg">Morib Coastal Mangrove & Beach Cleanup</div>
+            <div class="text-xs text-white/75 flex flex-wrap gap-3">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">directions_bus</span>Subang Jaya LRT Shuttle</span>
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">restaurant</span>Halal Meals Provided</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white text-[#25283B] space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>Zero-Typing Auto-Fill Ready</span>
+              <span class="text-[#3B6758]">HITL Verified</span>
+            </div>
+            <div class="text-xs text-[#777B8C]">Shirt: <strong>M</strong> • Diet: <strong>Halal</strong> • Allergy: <strong>Peanuts</strong></div>
+            <a href="./rafiq.html" class="mt-2 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">
+              Launch RAFIQ Companion <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Value Journey -->
+    <section class="space-y-8 mula-reveal">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="px-3 py-1 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold uppercase tracking-wider">How MULA Works</span>
+        <h2 class="font-display text-3xl font-extrabold text-[#25283B]">From Discovery to Event-Day Check-In in 3 Steps</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mula-stagger">
+        <div class="glass-card mula-hover-lift squircle p-7 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#AFC8FF]/40 text-[#25283B] flex items-center justify-center font-display font-extrabold text-lg">01</div>
+          <h3 class="font-display font-bold text-xl">5-Step Smart Profile</h3>
+          <p class="text-sm text-[#777B8C] leading-relaxed">Set your Klang Valley LRT/MRT hub, availability, T-shirt size, and dietary allergies once—never retype registration forms again.</p>
+          <a href="../member2-account/onboarding.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">Open Onboarding <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+        </div>
+        <div class="glass-card mula-hover-lift squircle p-7 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#CBB8F2]/50 text-[#25283B] flex items-center justify-center font-display font-extrabold text-lg">02</div>
+          <h3 class="font-display font-bold text-xl">RAFIQ AI Matchmaking</h3>
+          <p class="text-sm text-[#777B8C] leading-relaxed">Ask RAFIQ in plain English for causes near you. Review auto-filled logistics and confirm with explicit Human-in-the-Loop approval.</p>
+          <a href="./rafiq.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">Try RAFIQ Chat <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+        </div>
+        <div class="glass-card mula-hover-lift squircle p-7 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center font-display font-extrabold text-lg">03</div>
+          <h3 class="font-display font-bold text-xl">Digital QR Pass & Impact</h3>
+          <p class="text-sm text-[#777B8C] leading-relaxed">Receive a signed QR Volunteer Pass, add shuttle alerts to Google Calendar, and scan in seamlessly at the event gate.</p>
+          <a href="./registrations.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">View My Passes <span class="material-symbols-outlined text-sm">chevron_right</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Verified Programmes Preview -->
+    <section class="space-y-6 mula-reveal">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Trending Verified Programmes</h2>
+          <p class="text-sm text-[#777B8C]">Live opportunities vetted by MULA's AI Policy Copilot & Admin team.</p>
+        </div>
+        <a href="./explore.html" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 transition">View All Programmes →</a>
+      </div>
+      <div id="home-programmes-grid" class="grid md:grid-cols-3 gap-6 mula-stagger"></div>
+    </section>
+
+    <!-- Testimonial Carousel -->
+    <section class="glass-card squircle p-8 sm:p-10 space-y-6 mula-reveal">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#F3C5DB]/50 text-[#25283B] text-xs font-bold">Student Voices</span>
+          <h2 class="font-display text-2xl font-extrabold text-[#25283B] mt-2">Trusted by Klang Valley Youth Volunteers</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="t-prev" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center hover:bg-[#AFC8FF]/30 cursor-pointer"><span class="material-symbols-outlined">chevron_left</span></button>
+          <button id="t-next" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center hover:bg-[#AFC8FF]/30 cursor-pointer"><span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+      </div>
+      <div id="testimonial-box" class="p-6 rounded-2xl bg-white/90 border border-slate-100 space-y-3"></div>
+      <div id="testimonial-dots" class="flex items-center justify-center gap-2"></div>
+    </section>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    const testimonials = [
+      { quote: "RAFIQ matched me to the Morib mangrove cleanup at 98% affinity, auto-filled my peanut allergy and shirt size, and gave me the exact Subang Jaya LRT shuttle gate!", author: "Nicole Tan", meta: "Universiti Malaya • 42 Volunteer Hours", badge: "98% Match" },
+      { quote: "Knowing every NGO is ROS/SSM verified and safety-checked by MULA's Admin Copilot gave my parents peace of mind for weekend outreach.", author: "Marcus Lim", meta: "Sunway University • 56 Volunteer Hours", badge: "Vegan Meal Tracked" },
+      { quote: "The Digital QR Pass and Google Calendar shuttle reminder made event-day roll call effortless—no messy WhatsApp lists or paper forms.", author: "Priya Nair", meta: "Monash Malaysia • 28 Volunteer Hours", badge: "Eco Ambassador" }
+    ];
+    let tIdx = 0;
+
+    function renderTestimonial() {
+      const t = testimonials[tIdx];
+      const box = document.getElementById('testimonial-box');
+      box.classList.remove('mula-fade-up');
+      void box.offsetWidth;
+      box.classList.add('mula-fade-up');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex text-amber-500 text-sm">★★★★★</div>
+          <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">${t.badge}</span>
+        </div>
+        <p class="text-base sm:text-lg font-medium text-[#25283B] leading-relaxed">"${t.quote}"</p>
+        <div class="text-sm font-bold text-[#25283B]">${t.author} <span class="font-normal text-[#777B8C]">• ${t.meta}</span></div>
+      `;
+      document.getElementById('testimonial-dots').innerHTML = testimonials.map((_, i) =>
+        `<button onclick="tIdx=${i};renderTestimonial();" class="h-2.5 rounded-full transition-all cursor-pointer ${i === tIdx ? 'w-8 bg-[#25283B]' : 'w-2.5 bg-slate-300'}"></button>`
+      ).join('');
+    }
+
+    document.getElementById('t-prev').addEventListener('click', () => { tIdx = (tIdx - 1 + testimonials.length) % testimonials.length; renderTestimonial(); });
+    document.getElementById('t-next').addEventListener('click', () => { tIdx = (tIdx + 1) % testimonials.length; renderTestimonial(); });
+    renderTestimonial();
+
+    (async function init() {
+      window.MulaNav.renderPublicHeader('home');
+      const user = window.MulaAPI.getCurrentUser();
+      if (user) {
+        const cta = document.getElementById('hero-cta-auth');
+        cta.href = './registrations.html';
+        cta.innerHTML = 'My QR Passes <span class="material-symbols-outlined text-base">qr_code_2</span>';
+      }
+      try {
+        const stats = await window.MulaAPI.request('/stats');
+        document.getElementById('stat-programmes').textContent = `${stats.displayProgrammes} (${stats.verifiedProgrammes} Live)`;
+        document.getElementById('stat-students').textContent = `${stats.displayStudents}`;
+        const list = await window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(user?.userId || '')}`);
+        const grid = document.getElementById('home-programmes-grid');
+        grid.innerHTML = list.slice(0, 3).map(p => {
+          const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
+          return `
+            <div class="glass-card mula-hover-lift squircle p-6 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/35 text-[#25283B] text-xs font-bold">${window.MulaAPI.escapeHtml(p.category)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">${p.matchScore}% Match</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
+                <div class="text-xs font-semibold text-[#455E8E] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">verified</span>${window.MulaAPI.escapeHtml(p.ngoName)}
+                </div>
+                <div class="text-xs text-[#777B8C] space-y-1">
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">calendar_today</span>${p.date} • ${p.timeRange}</div>
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">location_on</span>${window.MulaAPI.escapeHtml(p.hub)}</div>
+                </div>
+              </div>
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold text-[#777B8C] mb-1">
+                    <span>${p.registeredCount} of ${p.quota} Registered</span><span>${pct}%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="w-full inline-flex items-center justify-center py-2.5 rounded-xl bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">View Details & Register</a>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        console.warn('Backend offline or starting:', e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+package services;
+
+import core.FileManager;
+import core.GeminiClient;
+import exceptions.*;
+import models.*;
+
+/**
+ * Member 1 (Nicole): Discovery, Weighted Suitability Matching, RAFIQ AI Companion,
+ * HITL Registration, Digital QR Pass, and 6-State Event-Day QR Scanner.
+ */
+public class DiscoveryAndRafiqService {
+
+    private final FileManager fm;
+    private final GeminiClient gemini;
+
+    public DiscoveryAndRafiqService(FileManager fm, GeminiClient gemini) {
+        this.fm = fm;
+        this.gemini = gemini;
+    }
+
+    // Compile-time polymorphism: Method Overloading #1
+    public Programme[] searchProgrammes(String query) {
+        return searchProgrammes(query, "ALL", "ALL", false);
+    }
+
+    // Compile-time polymorphism: Method Overloading #2
+    public Programme[] searchProgrammes(String query, String category) {
+        return searchProgrammes(query, category, "ALL", false);
+    }
+
+    // Compile-time polymorphism: Method Overloading #3
+    public Programme[] searchProgrammes(String query, String category, String hub, boolean verifiedOnly) {
+        Programme[] matches = new Programme[fm.programmeCount];
+        int count = 0;
+        String q = query == null ? "" : query.trim().toLowerCase();
+        String cat = category == null ? "ALL" : category.trim();
+        String hubFilter = hub == null ? "ALL" : hub.trim();
+
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if ("PENDING_REVIEW".equalsIgnoreCase(p.getStatus()) && !verifiedOnly) {
+                // Public catalog shows verified/open or full programmes; unverified drafts stay hidden from public explore
+                if (!p.isVerified()) continue;
+            }
+            if (verifiedOnly && !p.isVerified()) continue;
+            if (!"ALL".equalsIgnoreCase(cat) && !cat.isEmpty() && !p.getCategory().equalsIgnoreCase(cat)) continue;
+            if (!"ALL".equalsIgnoreCase(hubFilter) && !hubFilter.isEmpty() && !p.getHub().equalsIgnoreCase(hubFilter)) continue;
+
+            if (!q.isEmpty()) {
+                String haystack = (p.getTitle() + " " + p.getNgoName() + " " + p.getCategory() + " "
+                        + p.getVenue() + " " + p.getHub() + " " + p.getDescription()).toLowerCase();
+                if (!haystack.contains(q)) continue;
+            }
+            matches[count++] = p;
+        }
+        Programme[] result = new Programme[count];
+        for (int i = 0; i < count; i++) result[i] = matches[i];
+        return result;
+    }
+
+    // Compile-time polymorphism: Overloaded Suitability Score #1
+    public int calculateSuitabilityScore(Volunteer volunteer, Programme programme) {
+        if (volunteer == null) {
+            return calculateSuitabilityScore("", "Kuala Lumpur", programme);
+        }
+        int score = calculateSuitabilityScore(volunteer.getInterests(), volunteer.getPreferredHub(), programme);
+        if (volunteer.getAvailability() != null && volunteer.getAvailability().toLowerCase().contains("morning")
+                && programme.getTimeRange().toLowerCase().contains("am")) {
+            score += 4;
+        }
+        if (programme.isProvidesMeals() && volunteer.getDietaryPref() != null && !volunteer.getDietaryPref().isEmpty()) {
+            score += 2;
+        }
+        return Math.min(99, Math.max(62, score));
+    }
+
+    // Compile-time polymorphism: Overloaded Suitability Score #2
+    public int calculateSuitabilityScore(String interestsCsv, String preferredHub, Programme programme) {
+        int score = 68;
+        if (interestsCsv != null && !interestsCsv.isEmpty()) {
+            String[] tokens = interestsCsv.split(",");
+            for (int i = 0; i < tokens.length; i++) {
+                String interest = tokens[i].trim().toLowerCase();
+                if (interest.isEmpty()) continue;
+                if (programme.getCategory().toLowerCase().contains(interest)
+                        || programme.getTitle().toLowerCase().contains(interest)) {
+                    score += 18;
+                    break;
+                }
+            }
+        }
+        if (preferredHub != null && !preferredHub.isEmpty()
+                && programme.getHub().equalsIgnoreCase(preferredHub.trim())) {
+            score += 9;
+        }
+        if (programme.isVerified()) {
+            score += 3;
+        }
+        return Math.min(99, score);
+    }
+
+    public String getLandingStatsJson() {
+        int verifiedProgrammes = 0;
+        int totalSlots = 0;
+        int filledSlots = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            if (fm.programmes[i].isVerified()) verifiedProgrammes++;
+            totalSlots += fm.programmes[i].getQuota();
+            filledSlots += fm.programmes[i].getRegisteredCount();
+        }
+        int activeVolunteers = 0;
+        for (int i = 0; i < fm.userCount; i++) {
+            if ("VOLUNTEER".equalsIgnoreCase(fm.users[i].getRole())) activeVolunteers++;
+        }
+        int verifiedNgos = 0;
+        for (int i = 0; i < fm.ngoCount; i++) {
+            if ("VERIFIED".equalsIgnoreCase(fm.ngos[i].getStatus())) verifiedNgos++;
+        }
+        return "{"
+                + "\"verifiedProgrammes\":" + verifiedProgrammes + ","
+                + "\"displayProgrammes\":\"120+\","
+                + "\"displayStudents\":\"2,500+\","
+                + "\"activeVolunteers\":" + activeVolunteers + ","
+                + "\"verifiedNgos\":" + verifiedNgos + ","
+                + "\"totalSlots\":" + totalSlots + ","
+                + "\"filledSlots\":" + filledSlots
+                + "}";
+    }
+
+    public String getProgrammesJson(String userId, String query, String category, String hub) {
+        User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : null;
+        Volunteer v = (u instanceof Volunteer) ? (Volunteer) u : null;
+
+        Programme[] list = searchProgrammes(query, category, hub, false);
+        // Sort descending by suitability score using simple insertion sort (plain arrays!)
+        int[] scores = new int[list.length];
+        for (int i = 0; i < list.length; i++) {
+            scores[i] = calculateSuitabilityScore(v, list[i]);
+        }
+        for (int i = 1; i < list.length; i++) {
+            Programme keyP = list[i];
+            int keyS = scores[i];
+            int j = i - 1;
+            while (j >= 0 && scores[j] < keyS) {
+                list[j + 1] = list[j];
+                scores[j + 1] = scores[j];
+                j--;
+            }
+            list[j + 1] = keyP;
+            scores[j + 1] = keyS;
+        }
+
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < list.length; i++) {
+            if (i > 0) sb.append(",");
+            sb.append(list[i].toJson(scores[i]));
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    public String getProgrammeDetailsJson(String programmeId, String userId) {
+        Programme p = fm.findProgrammeById(programmeId);
+        if (p == null) return "";
+        User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : null;
+        Volunteer v = (u instanceof Volunteer) ? (Volunteer) u : null;
+        int matchScore = calculateSuitabilityScore(v, p);
+        NGO ngo = fm.findNgoById(p.getNgoId());
+
+        StringBuilder fbJson = new StringBuilder("[");
+        int fbCount = 0;
+        for (int i = 0; i < fm.feedbackCount; i++) {
+            if (fm.feedbacks[i].getProgrammeId().equalsIgnoreCase(programmeId)) {
+                if (fbCount > 0) fbJson.append(",");
+                fbJson.append(fm.feedbacks[i].toJson());
+                fbCount++;
+            }
+        }
+        fbJson.append("]");
+
+        return "{"
+                + "\"programme\":" + p.toJson(matchScore) + ","
+                + "\"ngo\":" + (ngo != null ? ngo.toJson() : "null") + ","
+                + "\"feedbacks\":" + fbJson.toString()
+                + "}";
+    }
+
+    public synchronized Registration registerVolunteer(String userId, String programmeId,
+                                                     String tshirtOverride, String dietaryOverride, String allergiesOverride)
+            throws SuspendedAccountException, IncompleteProfileException, UnverifiedProgrammeException,
+            ProgrammeFullException, DuplicateRegistrationException, DataPersistenceException {
+
+        User user = fm.findUserById(userId);
+        if (!(user instanceof Volunteer)) {
+            throw new IncompleteProfileException("Please log in with a valid volunteer account before registering.");
+        }
+        Volunteer vol = (Volunteer) user;
+        if ("SUSPENDED".equalsIgnoreCase(vol.getAccountStatus())) {
+            throw new SuspendedAccountException("Your account is currently suspended due to 3-strike absence governance. Please submit an appeal.");
+        }
+        if (!vol.isOnboardingComplete() || vol.getTshirtSize().isEmpty() || vol.getDietaryPref().isEmpty()) {
+            throw new IncompleteProfileException("Please complete your 5-step volunteer onboarding profile first.");
+        }
+
+        Programme prog = fm.findProgrammeById(programmeId);
+        if (prog == null) {
+            throw new UnverifiedProgrammeException("Requested programme could not be found.");
+        }
+        if (!prog.isVerified()) {
+            throw new UnverifiedProgrammeException("This programme is still awaiting MULA Admin verification.");
+        }
+        if (prog.getRegisteredCount() >= prog.getQuota() || "FULL".equalsIgnoreCase(prog.getStatus())) {
+            throw new ProgrammeFullException("All " + prog.getQuota() + " volunteer slots for " + prog.getTitle() + " are currently filled.");
+        }
+
+        for (int i = 0; i < fm.registrationCount; i++) {
+            Registration r = fm.registrations[i];
+            if (r.getUserId().equalsIgnoreCase(userId)
+                    && r.getProgrammeId().equalsIgnoreCase(programmeId)
+                    && !"CANCELLED".equalsIgnoreCase(r.getStatus())) {
+                throw new DuplicateRegistrationException("You already have an active registration (" + r.getRegId() + ") for this programme.");
+            }
+        }
+
+        if (fm.registrationCount >= FileManager.MAX_REGISTRATIONS) {
+            throw new DataPersistenceException("Registration storage capacity reached.");
+        }
+
+        String regId = "REG-" + (5001 + fm.registrationCount);
+        String initials = buildInitials(vol.getFullName());
+        String qrToken = "MULA-QR-" + initials + "2026-" + (5001 + fm.registrationCount);
+        String tshirt = (tshirtOverride != null && !tshirtOverride.trim().isEmpty()) ? tshirtOverride.trim() : vol.getTshirtSize();
+        String dietary = (dietaryOverride != null && !dietaryOverride.trim().isEmpty()) ? dietaryOverride.trim() : vol.getDietaryPref();
+        String allergies = (allergiesOverride != null && !allergiesOverride.trim().isEmpty()) ? allergiesOverride.trim() : vol.getAllergies();
+
+        Registration reg = new Registration(
+                regId, vol.getUserId(), vol.getFullName(), prog.getProgrammeId(), prog.getTitle(),
+                qrToken, "CONFIRMED", FileManager.nowIso(), tshirt, dietary, allergies
+        );
+        fm.registrations[fm.registrationCount++] = reg;
+        prog.setRegisteredCount(prog.getRegisteredCount() + 1);
+        if (prog.getRegisteredCount() >= prog.getQuota()) {
+            prog.setStatus("FULL");
+        }
+
+        fm.saveRegistrations();
+        fm.saveProgrammes();
+        fm.addAuditLog(vol.getFullName(), "PROGRAMME_REGISTERED", prog.getProgrammeId(),
+                "Issued QR Pass " + qrToken + " (" + tshirt + ", " + dietary + ")");
+        return reg;
+    }
+
+    public synchronized Registration cancelRegistration(String regId, String userId) throws DataPersistenceException {
+        Registration reg = fm.findRegistrationById(regId);
+        if (reg == null || !reg.getUserId().equalsIgnoreCase(userId)) {
+            return null;
+        }
+        if (!"CANCELLED".equalsIgnoreCase(reg.getStatus())) {
+            reg.setStatus("CANCELLED");
+            Programme prog = fm.findProgrammeById(reg.getProgrammeId());
+            if (prog != null && prog.getRegisteredCount() > 0) {
+                prog.setRegisteredCount(prog.getRegisteredCount() - 1);
+                if ("FULL".equalsIgnoreCase(prog.getStatus())) {
+                    prog.setStatus("OPEN");
+                }
+            }
+            fm.saveRegistrations();
+            fm.saveProgrammes();
+            fm.addAuditLog(reg.getUserName(), "REGISTRATION_CANCELLED", reg.getRegId(),
+                    "Excused cancellation for " + reg.getProgrammeTitle());
+        }
+        return reg;
+    }
+
+    public String getVolunteerRegistrationsJson(String userId) {
+        StringBuilder sb = new StringBuilder("[");
+        int count = 0;
+        for (int i = 0; i < fm.registrationCount; i++) {
+            Registration r = fm.registrations[i];
+            if (r.getUserId().equalsIgnoreCase(userId)) {
+                Programme p = fm.findProgrammeById(r.getProgrammeId());
+                if (count > 0) sb.append(",");
+                sb.append("{")
+                  .append("\"registration\":").append(r.toJson()).append(",")
+                  .append("\"programme\":").append(p != null ? p.toJson(95) : "null")
+                  .append("}");
+                count++;
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    public synchronized String toggleBookmark(String userId, String programmeId) throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return "[]";
+        Volunteer v = (Volunteer) u;
+        v.toggleBookmark(programmeId);
+        fm.saveUsers();
+        return JsonHelper.stringArrayToJson(v.getBookmarks());
+    }
+
+    public synchronized Feedback submitFeedback(String userId, String programmeId, int rating, String vibeTag, String comment)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        Programme p = fm.findProgrammeById(programmeId);
+        if (u == null || p == null || fm.feedbackCount >= FileManager.MAX_FEEDBACK) return null;
+
+        int clampedRating = Math.max(1, Math.min(5, rating));
+        String fbId = "FDB-" + (6001 + fm.feedbackCount);
+        Feedback fb = new Feedback(fbId, u.getUserId(), u.getFullName(), p.getProgrammeId(),
+                p.getNgoId(), clampedRating, vibeTag, comment, FileManager.nowIso());
+        fm.feedbacks[fm.feedbackCount++] = fb;
+
+        NGO ngo = fm.findNgoById(p.getNgoId());
+        if (ngo != null) {
+            int delta = clampedRating >= 4 ? 1 : (clampedRating <= 2 ? -2 : 0);
+            ngo.setTrustScore(Math.max(40, Math.min(100, ngo.getTrustScore() + delta)));
+            fm.saveNgos();
+        }
+        fm.saveFeedback();
+        fm.addAuditLog(u.getFullName(), "POST_EVENT_CHECKIN", p.getProgrammeId(),
+                "Submitted " + clampedRating + "/5 rating (" + vibeTag + ")");
+        return fb;
+    }
+
+    /**
+     * Validates all 6 check-in states for the Event-Day Web QR Scanner.
+     */
+    public synchronized String scanQrPass(String qrToken, String expectedProgrammeId, String scannerName)
+            throws DataPersistenceException {
+        String token = qrToken == null ? "" : qrToken.trim();
+        Registration reg = fm.findRegistrationByToken(token);
+        String state;
+        String message;
+        String badgeColor;
+
+        if (reg == null) {
+            state = "UNKNOWN_TOKEN";
+            message = "Token not recognized in MULA registry. Verify volunteer ID manually.";
+            badgeColor = "error";
+        } else if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) {
+            state = "CANCELLED_REGISTRATION";
+            message = "This registration was cancelled earlier. Volunteer does not hold an active slot.";
+            badgeColor = "error";
+        } else {
+            User u = fm.findUserById(reg.getUserId());
+            if (u != null && "SUSPENDED".equalsIgnoreCase(u.getAccountStatus())) {
+                state = "SUSPENDED_ACCOUNT";
+                message = "Volunteer account is currently SUSPENDED under 3-strike governance.";
+                badgeColor = "error";
+            } else if (expectedProgrammeId != null && !expectedProgrammeId.isEmpty()
+                    && !"ALL".equalsIgnoreCase(expectedProgrammeId)
+                    && !reg.getProgrammeId().equalsIgnoreCase(expectedProgrammeId)) {
+                state = "WRONG_EVENT";
+                message = "Pass belongs to '" + reg.getProgrammeTitle() + "' (" + reg.getProgrammeId() + "), not the selected event.";
+                badgeColor = "warning";
+            } else if ("CHECKED_IN".equalsIgnoreCase(reg.getStatus())) {
+                state = "ALREADY_CHECKED_IN";
+                message = reg.getUserName() + " has already checked in with this QR pass.";
+                badgeColor = "warning";
+            } else {
+                state = "VALID_CHECK_IN";
+                message = "Verified! " + reg.getUserName() + " checked in (" + reg.getTshirtSize() + " shirt, " + reg.getDietaryPref() + " meal).";
+                badgeColor = "success";
+                reg.setStatus("CHECKED_IN");
+                if (u instanceof Volunteer) {
+                    Volunteer vol = (Volunteer) u;
+                    vol.setTotalHours(vol.getTotalHours() + 4);
+                    fm.saveUsers();
+                }
+                fm.saveRegistrations();
+            }
+        }
+
+        if (fm.attendanceCount < FileManager.MAX_ATTENDANCE) {
+            String attId = "ATT-" + (7001 + fm.attendanceCount);
+            AttendanceRecord rec = new AttendanceRecord(
+                    attId,
+                    reg != null ? reg.getRegId() : "N/A",
+                    reg != null ? reg.getUserId() : "N/A",
+                    reg != null ? reg.getProgrammeId() : (expectedProgrammeId == null ? "N/A" : expectedProgrammeId),
+                    token,
+                    state,
+                    (scannerName == null || scannerName.isEmpty()) ? "Event Coordinator" : scannerName,
+                    FileManager.nowIso()
+            );
+            fm.attendanceRecords[fm.attendanceCount++] = rec;
+            fm.saveAttendance();
+        }
+
+        return "{"
+                + "\"scanState\":" + JsonHelper.jsonStr(state) + ","
+                + "\"message\":" + JsonHelper.jsonStr(message) + ","
+                + "\"severity\":" + JsonHelper.jsonStr(badgeColor) + ","
+                + "\"registration\":" + (reg != null ? reg.toJson() : "null")
+                + "}";
+    }
+
+    public String getAttendanceHistoryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int start = Math.max(0, fm.attendanceCount - 15);
+        int idx = 0;
+        for (int i = fm.attendanceCount - 1; i >= start; i--) {
+            if (idx > 0) sb.append(",");
+            sb.append(fm.attendanceRecords[i].toJson());
+            idx++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    /**
+     * RAFIQ AI Volunteer Companion: conversational matching + zero-typing pre-fill card + HITL confirmation.
+     */
+    public String chatWithRafiq(String userId, String message) {
+        User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : fm.findUserById("VOL-1001");
+        Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
+        String msg = message == null ? "" : message.trim();
+        String lower = msg.toLowerCase();
+
+        // Find best matching verified open programme
+        Programme bestProg = null;
+        int bestScore = -1;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified() || "FULL".equalsIgnoreCase(p.getStatus())) continue;
+            int score = calculateSuitabilityScore(vol, p);
+            if (lower.contains("beach") || lower.contains("coastal") || lower.contains("cleanup") || lower.contains("mangrove")) {
+                if (p.getTitle().toLowerCase().contains("beach") || p.getTitle().toLowerCase().contains("mangrove")) score += 20;
+            } else if (lower.contains("tree") || lower.contains("forest") || lower.contains("nursery") || lower.contains("plant")) {
+                if (p.getTitle().toLowerCase().contains("forest") || p.getTitle().toLowerCase().contains("nursery")) score += 20;
+            } else if (lower.contains("food") || lower.contains("soup") || lower.contains("meal") || lower.contains("community")) {
+                if (p.getCategory().equalsIgnoreCase("Community Care")) score += 20;
+            } else if (lower.contains("tutor") || lower.contains("stem") || lower.contains("teach") || lower.contains("school")) {
+                if (p.getCategory().equalsIgnoreCase("Tutoring")) score += 20;
+            } else if (lower.contains("animal") || lower.contains("shelter") || lower.contains("pet")) {
+                if (p.getCategory().equalsIgnoreCase("Animal Welfare")) score += 20;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestProg = p;
+            }
+        }
+
+        int displayScore = Math.min(99, Math.max(82, bestScore));
+        String intent = "MATCH_SUGGESTION";
+        if (lower.contains("status") || lower.contains("my registration") || lower.contains("qr") || lower.contains("pass")) {
+            intent = "REGISTRATION_STATUS";
+        } else if (lower.contains("register") || lower.contains("join") || lower.contains("sign me up") || lower.contains("book")) {
+            intent = "AUTO_FILL_CONFIRM";
+        }
+
+        StringBuilder activeRegsSummary = new StringBuilder();
+        int myRegCount = 0;
+        if (vol != null) {
+            for (int i = 0; i < fm.registrationCount; i++) {
+                Registration r = fm.registrations[i];
+                if (r.getUserId().equalsIgnoreCase(vol.getUserId()) && !"CANCELLED".equalsIgnoreCase(r.getStatus())) {
+                    if (myRegCount > 0) activeRegsSummary.append("; ");
+                    activeRegsSummary.append(r.getProgrammeTitle()).append(" [").append(r.getStatus()).append(" - ").append(r.getQrToken()).append("]");
+                    myRegCount++;
+                }
+            }
+        }
+
+        String systemPrompt = "You are RAFIQ, MULA's friendly Malaysian student volunteer AI companion. Keep responses concise (3-4 sentences), factual, and mention meals, shuttle gate, and human confirmation before booking.";
+        String contextPrompt = "Volunteer: " + (vol != null ? vol.getFullName() + ", hub=" + vol.getPreferredHub() + ", diet=" + vol.getDietaryPref() + ", shirt=" + vol.getTshirtSize() : "Guest")
+                + ". Best match: " + (bestProg != null ? bestProg.getTitle() + " (" + bestProg.getDate() + ", meals=" + bestProg.isProvidesMeals() + ", shuttle=" + bestProg.getShuttleInfo() + ")" : "None")
+                + ". Active registrations: " + (myRegCount > 0 ? activeRegsSummary.toString() : "None")
+                + ". User message: " + msg;
+
+        String aiReply = gemini.generateReply(systemPrompt, contextPrompt);
+        if (aiReply.isEmpty()) {
+            if ("REGISTRATION_STATUS".equals(intent)) {
+                if (myRegCount > 0) {
+                    aiReply = "Hi " + (vol != null ? vol.getFullName() : "there") + "! You currently have " + myRegCount
+                            + " active registration(s): " + activeRegsSummary.toString()
+                            + ". You can open your Digital Volunteer QR Pass from My Registrations anytime before roll-call.";
+                } else {
+                    aiReply = "You don't have any active upcoming registrations yet. Would you like me to match you with a verified Klang Valley programme this weekend?";
+                }
+            } else if (bestProg != null) {
+                String mealNote = bestProg.isProvidesMeals()
+                        ? "Yes — Halal & plant-based meals are provided (" + (vol != null ? "your saved " + vol.getDietaryPref() + " preference & " + vol.getAllergies() + " allergy note will be included" : "customizable on signup") + "). "
+                        : "Meals are not provided for this shift, so bring snacks. ";
+                aiReply = "I found a **" + displayScore + "% AI Match** for you: **" + bestProg.getTitle() + "** with " + bestProg.getNgoName()
+                        + " on **" + bestProg.getDate() + "** (" + bestProg.getTimeRange() + "). "
+                        + mealNote + "Shuttle departs from **" + bestProg.getDepartureGate() + "**. "
+                        + "I've pre-filled your saved profile below — please review and confirm before I lock your slot!";
+            } else {
+                aiReply = "I'm RAFIQ, your MULA AI companion! Tell me what causes you care about or ask to check your registration status.";
+            }
+        }
+
+        return "{"
+                + "\"reply\":" + JsonHelper.jsonStr(aiReply) + ","
+                + "\"intent\":" + JsonHelper.jsonStr(intent) + ","
+                + "\"liveGemini\":" + gemini.isLiveKeyConfigured() + ","
+                + "\"matchedProgramme\":" + (bestProg != null ? bestProg.toJson(displayScore) : "null") + ","
+                + "\"autoFill\":" + (vol != null ? "{"
+                    + "\"userId\":" + JsonHelper.jsonStr(vol.getUserId()) + ","
+                    + "\"fullName\":" + JsonHelper.jsonStr(vol.getFullName()) + ","
+                    + "\"email\":" + JsonHelper.jsonStr(vol.getEmail()) + ","
+                    + "\"phone\":" + JsonHelper.jsonStr(vol.getPhone()) + ","
+                    + "\"tshirtSize\":" + JsonHelper.jsonStr(vol.getTshirtSize()) + ","
+                    + "\"dietaryPref\":" + JsonHelper.jsonStr(vol.getDietaryPref()) + ","
+                    + "\"allergies\":" + JsonHelper.jsonStr(vol.getAllergies()) + ","
+                    + "\"preferredHub\":" + JsonHelper.jsonStr(vol.getPreferredHub())
+                    + "}" : "null")
+                + "}";
+    }
+
+    private String buildInitials(String name) {
+        if (name == null || name.trim().isEmpty()) return "VL";
+        String[] parts = name.trim().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length && i < 2; i++) {
+            if (!parts[i].isEmpty()) sb.append(Character.toUpperCase(parts[i].charAt(0)));
+        }
+        return sb.length() > 0 ? sb.toString() : "VL";
+    }
+}

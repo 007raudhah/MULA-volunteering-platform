@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5-Step Volunteer Onboarding — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-20 right-0 w-96 h-96 fluid-glow-lavender pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <!-- Step Progress Header -->
+    <div class="glass-card squircle p-6 space-y-3">
+      <div class="flex items-center justify-between text-xs font-bold">
+        <span id="step-label" class="text-[#455E8E]">Step 1 of 5: Personal Info & IC Tiering</span>
+        <span id="step-pct">20%</span>
+      </div>
+      <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+        <div id="step-bar" class="h-full bg-[#25283B] transition-all duration-300" style="width:20%"></div>
+      </div>
+    </div>
+
+    <div class="glass-card squircle p-6 sm:p-8 space-y-6">
+      <!-- Step 1: Personal Info -->
+      <section data-step="1" class="ob-step space-y-4">
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Personal Info & Logistics Sizing</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Full Legal Name</label>
+            <input id="ob-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Contact Phone</label>
+            <input id="ob-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Malaysian IC (e.g. 040512-10-1234)</label>
+            <input id="ob-ic" type="text" value="040512-10-1234" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+            <div id="ic-preview" class="text-[11px] font-semibold text-[#3B6758] mt-1">Birthdate: 2004-05-12 • Undergraduate (21-24)</div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Dry-Fit T-Shirt Size</label>
+            <select id="ob-shirt" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Interests & Roles -->
+      <section data-step="2" class="ob-step hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Interests & Causes</h2>
+          <span id="match-counter" class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">24+ Matching Events</span>
+        </div>
+        <p class="text-xs text-[#777B8C]">Select causes you care about to train RAFIQ's weighted matching algorithm.</p>
+        <div id="interests-grid" class="flex flex-wrap gap-2.5">
+          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Conservation">Conservation</button>
+          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="Tutoring">Tutoring</button>
+          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Animal Welfare">Animal Welfare</button>
+          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Community Care">Community Care</button>
+          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="Disaster Relief">Disaster Relief</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Location & Transit -->
+      <section data-step="3" class="ob-step hidden space-y-4">
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Klang Valley Location & Transit Hub</h2>
+        <div class="flex flex-wrap gap-2.5" id="hub-grid">
+          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Subang Jaya">Subang Jaya LRT</button>
+          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Petaling Jaya">Petaling Jaya / Taman Jaya</button>
+          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Kuala Lumpur">Kuala Lumpur / KL Sentral</button>
+          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Shah Alam">Shah Alam Corridor</button>
+        </div>
+        <div class="pt-2">
+          <div class="flex justify-between text-xs font-bold mb-1"><span>Max Travel Radius</span><span id="radius-val">25 km</span></div>
+          <input id="ob-radius" type="range" min="5" max="50" value="25" class="w-full accent-[#25283B]" />
+        </div>
+      </section>
+
+      <!-- Step 4: Availability -->
+      <section data-step="4" class="ob-step hidden space-y-4">
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Preferred Days & Shifts</h2>
+        <div class="flex flex-wrap gap-2" id="avail-grid">
+          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Sat-Morning">Saturday Morning</button>
+          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Sat-Afternoon">Saturday Afternoon</button>
+          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Sun-Morning">Sunday Morning</button>
+          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Fri-Evening">Friday Evening</button>
+          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Flexible">Flexible Schedule</button>
+        </div>
+      </section>
+
+      <!-- Step 5: Meal & Dietary Preferences -->
+      <section data-step="5" class="ob-step hidden space-y-4">
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Meal & Critical Allergy Profile</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Catering Specification</label>
+            <select id="ob-diet" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option>Halal</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-Free</option><option>Standard</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Critical Food Allergies</label>
+            <input id="ob-allergies" type="text" value="Peanuts" placeholder="e.g. Peanuts, Shellfish, None" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Custom Medical / Dietary Notes</label>
+          <textarea id="ob-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="e.g. No peanut oil please"></textarea>
+        </div>
+      </section>
+
+      <!-- Success Summary -->
+      <section data-step="6" class="ob-step hidden text-center space-y-4 py-4">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-[#BCEBD8] text-[#234e41] flex items-center justify-center">
+          <span class="material-symbols-outlined text-4xl">verified</span>
+        </div>
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Profile Complete!</h2>
+        <p id="ob-summary" class="text-sm text-[#777B8C]"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <a href="../member1-discovery/explore.html" class="px-6 py-3 rounded-full bg-[#25283B] text-white text-sm font-bold">Explore AI Matches</a>
+          <a href="../member1-discovery/rafiq.html" class="px-6 py-3 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-sm font-bold">Chat with RAFIQ</a>
+        </div>
+      </section>
+
+      <!-- Navigation Controls -->
+      <div id="ob-controls" class="flex items-center justify-between pt-4 border-t border-slate-100">
+        <button id="ob-prev" type="button" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] disabled:opacity-40 cursor-pointer">Back</button>
+        <button id="ob-next" type="button" class="px-6 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Continue</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let step = 1;
+    let currentUser = null;
+    let selectedInterests = new Set(['Conservation', 'Animal Welfare', 'Community Care']);
+    let selectedHub = 'Subang Jaya';
+    let selectedAvail = new Set(['Sat-Morning', 'Sun-Morning', 'Flexible']);
+
+    const titles = [
+      'Step 1 of 5: Personal Info & IC Tiering',
+      'Step 2 of 5: Interests & Causes',
+      'Step 3 of 5: Klang Valley Location & Transit',
+      'Step 4 of 5: Availability Shifts',
+      'Step 5 of 5: Meal & Allergy Preferences',
+      'Complete!'
+    ];
+
+    function renderStep() {
+      document.querySelectorAll('.ob-step').forEach(s => {
+        const show = Number(s.dataset.step) === step;
+        s.classList.toggle('hidden', !show);
+        if (show) {
+          s.classList.remove('mula-fade-up');
+          void s.offsetWidth;
+          s.classList.add('mula-fade-up');
+        }
+      });
+      document.getElementById('step-label').textContent = titles[step - 1];
+      const pct = step > 5 ? 100 : step * 20;
+      document.getElementById('step-pct').textContent = `${pct}%`;
+      document.getElementById('step-bar').style.width = `${pct}%`;
+      document.getElementById('ob-prev').disabled = step === 1;
+      document.getElementById('ob-next').textContent = step === 5 ? 'Save & Complete Onboarding' : 'Continue';
+      document.getElementById('ob-controls').classList.toggle('hidden', step === 6);
+    }
+
+    document.getElementById('ob-ic').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '');
+      if (digits.length >= 6) {
+        const yy = parseInt(digits.slice(0, 2), 10);
+        const year = yy <= 26 ? 2000 + yy : 1900 + yy;
+        const age = 2026 - year;
+        const bracket = age <= 20 ? 'Youth (18-20)' : age <= 24 ? 'Undergraduate (21-24)' : 'Young Professional (25+)';
+        document.getElementById('ic-preview').textContent = `Birthdate: ${year}-${digits.slice(2, 4)}-${digits.slice(4, 6)} • ${bracket}`;
+      }
+    });
+
+    document.getElementById('ob-radius').addEventListener('input', (e) => {
+      document.getElementById('radius-val').textContent = `${e.target.value} km`;
+    });
+
+    document.querySelectorAll('.pill-interest').forEach(b => b.addEventListener('click', () => {
+      const val = b.dataset.val;
+      if (selectedInterests.has(val)) selectedInterests.delete(val); else selectedInterests.add(val);
+      b.className = selectedInterests.has(val)
+        ? 'pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer'
+        : 'pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer';
+      document.getElementById('match-counter').textContent = `${Math.max(5, selectedInterests.size * 8)}+ Matching Events`;
+    }));
+
+    document.querySelectorAll('.pill-hub').forEach(b => b.addEventListener('click', () => {
+      selectedHub = b.dataset.val;
+      document.querySelectorAll('.pill-hub').forEach(x => {
+        x.className = x === b
+          ? 'pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#25283B] text-white cursor-pointer'
+          : 'pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer';
+      });
+    }));
+
+    document.querySelectorAll('.pill-avail').forEach(b => b.addEventListener('click', () => {
+      const val = b.dataset.val;
+      if (selectedAvail.has(val)) selectedAvail.delete(val); else selectedAvail.add(val);
+      b.className = selectedAvail.has(val)
+        ? 'pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer'
+        : 'pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer';
+    }));
+
+    document.getElementById('ob-prev').addEventListener('click', () => { if (step > 1) { step--; renderStep(); } });
+    document.getElementById('ob-next').addEventListener('click', async () => {
+      if (step < 5) { step++; renderStep(); return; }
+      try {
+        const updated = await window.MulaAPI.request('/users/onboarding', {
+          method: 'POST',
+          body: {
+            userId: currentUser.userId,
+            fullName: document.getElementById('ob-name').value,
+            phone: document.getElementById('ob-phone').value,
+            icNumber: document.getElementById('ob-ic').value,
+            tshirtSize: document.getElementById('ob-shirt').value,
+            interests: Array.from(selectedInterests).join(','),
+            preferredHub: selectedHub,
+            travelRadiusKm: document.getElementById('ob-radius').value,
+            availability: Array.from(selectedAvail).join(','),
+            dietaryPref: document.getElementById('ob-diet').value,
+            allergies: document.getElementById('ob-allergies').value,
+            dietaryNotes: document.getElementById('ob-notes').value
+          }
+        });
+        window.MulaAPI.setCurrentUser(updated);
+        document.getElementById('ob-summary').textContent = `Saved for ${updated.fullName} • Hub: ${updated.preferredHub} (${updated.travelRadiusKm}km) • Shirt: ${updated.tshirtSize} • Catering: ${updated.dietaryPref} • Synergy Score: ${updated.synergyScore}%`;
+        step = 6;
+        renderStep();
+        window.MulaAPI.showToast('Onboarding saved to users.txt!', 'success');
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    (async function init() {
+      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      window.MulaNav.renderVolunteerShell('onboarding');
+      if (currentUser) {
+        document.getElementById('ob-name').value = currentUser.fullName || '';
+        document.getElementById('ob-phone').value = currentUser.phone || '';
+        if (currentUser.icNumber) document.getElementById('ob-ic').value = currentUser.icNumber;
+        if (currentUser.tshirtSize) document.getElementById('ob-shirt').value = currentUser.tshirtSize;
+        if (currentUser.dietaryPref) document.getElementById('ob-diet').value = currentUser.dietaryPref;
+        if (currentUser.allergies) document.getElementById('ob-allergies').value = currentUser.allergies;
+        if (currentUser.dietaryNotes) document.getElementById('ob-notes').value = currentUser.dietaryNotes;
+      }
+      renderStep();
+    })();
+  </script>
+</body>
+</html>

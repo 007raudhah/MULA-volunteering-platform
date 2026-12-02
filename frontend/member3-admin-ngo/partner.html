@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner With MULA — NGO Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-24 right-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <!-- Gateway Hero -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <div class="glass-card squircle p-7 space-y-3">
+        <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">First-Time Applicant</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Register Your NGO with MULA</h1>
+        <p class="text-sm text-[#777B8C]">Zero passwords required. Submit your ROS/SSM statutory registration and safety documents below to receive your unique MULA NGO ID.</p>
+      </div>
+      <div class="glass-card-navy squircle p-7 text-white space-y-4 flex flex-col justify-between">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/20 text-[#BCEBD8] text-xs font-bold">Accredited Partner Action</span>
+          <h2 class="font-display text-2xl font-extrabold mt-2">Already Registered?</h2>
+          <p class="text-sm text-white/75 mt-1">Verify your organisation via 6-digit email OTP and submit new programme proposals directly to Admin review.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="./ngo-verify.html" class="px-5 py-2.5 rounded-full bg-[#BCEBD8] text-[#25283B] text-xs font-extrabold">Verify via Email OTP →</a>
+          <a href="./ngo-proposal.html" class="px-5 py-2.5 rounded-full bg-white/15 text-white text-xs font-bold">Submit Programme Proposal</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NGO Registration Form -->
+    <section class="glass-card squircle p-6 sm:p-8 space-y-6">
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Statutory NGO Registration Form</h2>
+        <p class="text-xs text-[#777B8C]">Persisted directly to <code>data/ngos.txt</code> for MULA Admin accreditation.</p>
+      </div>
+      <form id="ngo-reg-form" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Organisation Legal Name</label>
+            <input id="ngo-name" type="text" required placeholder="e.g. Persatuan Alam Sekitar Klang" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">ROS / SSM Registration Number</label>
+            <input id="ngo-ros" type="text" required placeholder="e.g. PPM-014-14-12082022" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Primary Liaison Name</label>
+            <input id="ngo-liaison" type="text" required placeholder="e.g. Nurul Huda" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Official Liaison Email (for 6-digit OTP)</label>
+            <input id="ngo-email" type="email" required placeholder="liaison@ngo.org.my" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Liaison Phone</label>
+            <input id="ngo-phone" type="text" required placeholder="03-7728-0099" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Primary Cause Category</label>
+            <select id="ngo-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Operating Location / Klang Valley Hub</label>
+          <input id="ngo-loc" type="text" required placeholder="e.g. Bangsar, Kuala Lumpur" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Mission Statement</label>
+          <textarea id="ngo-mission" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="Describe your youth volunteering impact and safeguarding standards..."></textarea>
+        </div>
+
+        <!-- Drag & Drop Document Vault -->
+        <div id="doc-dropzone" class="p-6 rounded-2xl border-2 border-dashed border-[#AFC8FF] bg-white/60 text-center space-y-2 cursor-pointer">
+          <span class="material-symbols-outlined text-3xl text-[#455E8E]">cloud_upload</span>
+          <div class="text-sm font-bold text-[#25283B]">Upload ROS/SSM Certificate & Safety SOP (Click or Drop PDFs)</div>
+          <input id="doc-input" type="file" multiple class="hidden" />
+          <div id="doc-list" class="text-xs font-semibold text-[#3B6758]">Attached: ROS_Cert_2026.pdf, Safety_SOP.pdf</div>
+        </div>
+
+        <button type="submit" class="px-6 py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Submit NGO Registration</button>
+      </form>
+      <div id="ngo-reg-result" class="hidden p-4 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 text-sm"></div>
+    </section>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    window.MulaNav.renderPublicHeader('partner');
+    let attachedDocs = 'ROS_Cert_2026.pdf,Safety_SOP.pdf';
+    const dz = document.getElementById('doc-dropzone');
+    const di = document.getElementById('doc-input');
+    dz.addEventListener('click', () => di.click());
+    di.addEventListener('change', () => {
+      if (di.files.length > 0) {
+        attachedDocs = Array.from(di.files).map(f => f.name).join(',');
+        document.getElementById('doc-list').textContent = 'Attached: ' + attachedDocs;
+      }
+    });
+
+    document.getElementById('ngo-reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const ngo = await window.MulaAPI.request('/ngos/register', {
+          method: 'POST',
+          body: {
+            name: document.getElementById('ngo-name').value,
+            rosNumber: document.getElementById('ngo-ros').value,
+            liaisonName: document.getElementById('ngo-liaison').value,
+            liaisonEmail: document.getElementById('ngo-email').value,
+            liaisonPhone: document.getElementById('ngo-phone').value,
+            category: document.getElementById('ngo-cat').value,
+            location: document.getElementById('ngo-loc').value,
+            mission: document.getElementById('ngo-mission').value,
+            documents: attachedDocs
+          }
+        });
+        window.MulaAPI.setActiveNgo(ngo);
+        const res = document.getElementById('ngo-reg-result');
+        res.classList.remove('hidden');
+        res.classList.add('mula-fade-up');
+        res.innerHTML = `<strong>Registered Successfully!</strong> Your unique MULA NGO ID is <code class="font-bold bg-white px-2 py-0.5 rounded">${ngo.ngoId}</code> (Status: ${ngo.status}). <a href="./ngo-verify.html" class="underline font-bold ml-2">Proceed to Zero-Password Email OTP →</a>`;
+        window.MulaAPI.showToast(`NGO Registered: ${ngo.ngoId}`, 'success');
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

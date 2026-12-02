@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Organisations Directory — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#FAFAFD]">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <div id="mula-admin-nav"></div>
+
+    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">NGO Registry & Dossiers</span>
+          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">All Organisations Management</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-filter="ALL" onclick="setFilter('ALL')" class="org-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">All</button>
+          <button data-filter="VERIFIED" onclick="setFilter('VERIFIED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Verified</button>
+          <button data-filter="PENDING" onclick="setFilter('PENDING')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Pending</button>
+          <button data-filter="SUSPENDED" onclick="setFilter('SUSPENDED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Suspended</button>
+          <button data-filter="REJECTED" onclick="setFilter('REJECTED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Rejected</button>
+        </div>
+      </header>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <section id="ngo-list" class="lg:col-span-5 space-y-3 mula-stagger"></section>
+        <section id="ngo-dossier" class="lg:col-span-7 glass-card squircle p-6 space-y-5"></section>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let allNgos = [];
+    let statusFilter = 'ALL';
+    let selectedNgoId = 'NGO-3001';
+
+    function setFilter(s) {
+      statusFilter = s;
+      document.querySelectorAll('.org-tab').forEach(b => {
+        b.className = b.dataset.filter === s
+          ? 'org-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer'
+          : 'org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer';
+      });
+      renderNgoList();
+    }
+
+    function renderNgoList() {
+      const rows = allNgos.filter(n => statusFilter === 'ALL' || n.status === statusFilter);
+      document.getElementById('ngo-list').innerHTML = rows.map(n => {
+        const active = n.ngoId === selectedNgoId;
+        const badge = n.status === 'VERIFIED' ? 'bg-[#BCEBD8] text-[#234e41]' : n.status === 'SUSPENDED' ? 'bg-amber-400 text-[#25283B]' : n.status === 'REJECTED' ? 'bg-red-500 text-white' : 'bg-[#AFC8FF] text-[#25283B]';
+        return `
+          <div onclick="selectNgo('${n.ngoId}')" class="p-4 rounded-2xl border cursor-pointer transition ${active ? 'bg-[#25283B] text-white border-[#25283B]' : 'bg-white border-slate-200 hover:border-[#AFC8FF]'}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono opacity-75">${n.ngoId}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${n.status}</span>
+            </div>
+            <div class="font-display font-bold mt-1">${window.MulaAPI.escapeHtml(n.name)}</div>
+            <div class="text-xs opacity-75">${window.MulaAPI.escapeHtml(n.category)} • Trust Score: ${n.trustScore}/100</div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectNgo(id) {
+      selectedNgoId = id;
+      renderNgoList();
+      const n = allNgos.find(x => x.ngoId === id) || allNgos[0];
+      if (!n) return;
+      const dossier = document.getElementById('ngo-dossier');
+      dossier.classList.remove('mula-fade-up');
+      void dossier.offsetWidth;
+      dossier.classList.add('mula-fade-up');
+      dossier.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-mono font-bold text-[#455E8E]">${n.ngoId} • ROS/SSM: ${window.MulaAPI.escapeHtml(n.rosNumber)}</span>
+            <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(n.name)}</h2>
+            <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(n.location)} • Joined ${n.createdAt}</div>
+          </div>
+          <span class="px-3.5 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-extrabold">Trust Score: ${n.trustScore}/100</span>
+        </div>
+
+        <p class="text-sm text-[#25283B]/85 leading-relaxed">${window.MulaAPI.escapeHtml(n.mission)}</p>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="text-[#777B8C]">Liaison Officer</div><div class="font-bold mt-0.5">${window.MulaAPI.escapeHtml(n.liaisonName)}</div><div>${window.MulaAPI.escapeHtml(n.liaisonEmail)} • ${window.MulaAPI.escapeHtml(n.liaisonPhone)}</div></div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="text-[#777B8C]">Uploaded Statutory Docs</div><div class="font-bold mt-0.5">${(n.documents || []).map(d => window.MulaAPI.escapeHtml(d)).join(', ')}</div></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-slate-100">
+          <button onclick="updateStatus('${n.ngoId}','VERIFIED')" class="px-4 py-2 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Mark Verified</button>
+          <button onclick="updateStatus('${n.ngoId}','SUSPENDED')" class="px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Suspend Partner</button>
+          <button onclick="updateStatus('${n.ngoId}','REJECTED')" class="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Reject Application</button>
+        </div>
+      `;
+    }
+
+    async function updateStatus(ngoId, status) {
+      await window.MulaAPI.request('/admin/ngos/status', {
+        method: 'POST',
+        body: { ngoId, status, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      window.MulaAPI.showToast(`Organisation ${ngoId} updated to ${status}`, 'success');
+      await loadNgos();
+    }
+
+    async function loadNgos() {
+      allNgos = await window.MulaAPI.request('/admin/ngos');
+      renderNgoList();
+      selectNgo(selectedNgoId);
+    }
+
+    window.MulaNav.renderAdminShell('organisations', 'All Organisations Management');
+    loadNgos();
+  </script>
+</body>
+</html>

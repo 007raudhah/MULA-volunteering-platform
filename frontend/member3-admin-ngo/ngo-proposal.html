@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programme Proposal Submission — MULA NGO Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed top-0 right-0 w-96 h-96 fluid-glow-lavender pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-4xl mx-auto px-4 py-10 space-y-6">
+    <div class="glass-card squircle p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold">Step 3: 6-Stage Proposal Builder</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-2">Submit Programme Proposal</h1>
+        </div>
+        <div id="active-ngo-pill" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold"></div>
+      </div>
+
+      <form id="proposal-form" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">NGO ID</label>
+            <input id="prp-ngo" type="text" required value="NGO-3001" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Programme Title</label>
+            <input id="prp-title" type="text" required placeholder="e.g. Selangor Coastal Mangrove Restoration" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Cause Category</label>
+            <select id="prp-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Klang Valley Hub</label>
+            <select id="prp-hub" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option>Subang Jaya</option><option>Kuala Lumpur</option><option>Petaling Jaya</option><option>Shah Alam</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Event Date</label>
+            <input id="prp-date" type="date" value="2026-12-28" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Volunteer Quota</label>
+            <input id="prp-quota" type="number" min="5" max="200" value="40" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Venue & Transit Access</label>
+          <input id="prp-venue" type="text" required placeholder="e.g. Kuala Selangor Nature Park (Shuttle from Subang Jaya LRT)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Safety Permits & Emergency Protocols</label>
+          <input id="prp-permits" type="text" required placeholder="e.g. Jabatan Perhutanan Permit #SEL-2026-11 + First Aid Marshal" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Volunteer Duties & Impact Metrics</label>
+          <textarea id="prp-duties" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="Plant 250 saplings and log biodiversity coordinates..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">T-Shirt & Catering Logistics Summary</label>
+          <input id="prp-logistics" type="text" required value="40 Dry-Fit S-XL; Halal & Vegetarian Packed Meals" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="px-6 py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Submit for AI Copilot & Admin Vetting</button>
+      </form>
+
+      <div id="prp-result" class="hidden p-5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF] space-y-2 text-sm"></div>
+    </div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    window.MulaNav.renderPublicHeader('partner');
+    const ngo = window.MulaAPI.getActiveNgo();
+    if (ngo) {
+      document.getElementById('prp-ngo').value = ngo.ngoId;
+      document.getElementById('active-ngo-pill').textContent = `${ngo.name} (${ngo.ngoId})`;
+    } else {
+      document.getElementById('active-ngo-pill').textContent = 'Demo NGO: Free Tree Society (NGO-3001)';
+    }
+
+    document.getElementById('proposal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await window.MulaAPI.request('/proposals', {
+          method: 'POST',
+          body: {
+            ngoId: document.getElementById('prp-ngo').value,
+            title: document.getElementById('prp-title').value,
+            category: document.getElementById('prp-cat').value,
+            hub: document.getElementById('prp-hub').value,
+            venue: document.getElementById('prp-venue').value,
+            eventDate: document.getElementById('prp-date').value,
+            quota: document.getElementById('prp-quota').value,
+            safetyPermits: document.getElementById('prp-permits').value,
+            volunteerDuties: document.getElementById('prp-duties').value,
+            logisticsSummary: document.getElementById('prp-logistics').value
+          }
+        });
+        const box = document.getElementById('prp-result');
+        box.classList.remove('hidden');
+        box.classList.add('mula-fade-up');
+        box.innerHTML = `
+          <div class="font-display font-bold text-[#25283B]">Proposal ${res.proposalId} Submitted!</div>
+          <div>MULA AI Diagnostic Score: <strong>${res.aiRiskScore}/100 (${res.aiRiskLevel})</strong></div>
+          <div class="text-xs text-[#777B8C]">Findings: ${(res.aiFlags || []).join(' • ')}</div>
+          <a href="./admin-proposals.html" class="inline-block text-xs font-bold text-[#455E8E] underline pt-1">Preview in Admin Proposal Workspace →</a>
+        `;
+        window.MulaAPI.showToast(`Proposal ${res.proposalId} submitted!`, 'success');
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

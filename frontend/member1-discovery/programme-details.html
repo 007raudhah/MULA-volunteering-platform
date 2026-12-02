@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programme Details — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen pb-28 relative overflow-x-hidden">
+  <div class="fixed top-0 right-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <a href="./explore.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#455E8E] hover:underline">
+      <span class="material-symbols-outlined text-base">arrow_back</span>Back to Explore Programmes
+    </a>
+
+    <div id="detail-root" class="space-y-6"></div>
+  </main>
+
+  <!-- Floating Registration Bar -->
+  <div id="floating-bar" class="fixed bottom-0 inset-x-0 z-30 glass-card border-t border-white/80 py-3.5 px-4 sm:px-8">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div id="bar-title" class="font-display font-bold text-sm sm:text-base text-[#25283B]">Loading...</div>
+        <div id="bar-slots" class="text-xs text-[#777B8C]">Checking real-time capacity...</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a id="bar-rafiq-btn" href="./rafiq.html" class="px-4 py-2.5 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2] transition">Ask RAFIQ</a>
+        <button id="open-reg-modal-btn" class="px-6 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-bold shadow-lg hover:opacity-95 transition cursor-pointer">Reserve Slot Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-Filled Registration Confirmation Modal -->
+  <div id="reg-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/50 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-[11px] font-bold">Auto-Filled From Profile</span>
+          <h2 class="font-display text-xl font-extrabold text-[#25283B] mt-1">Confirm Programme Registration</h2>
+        </div>
+        <button id="close-reg-modal" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <form id="reg-form" class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-[#F4F2FF] text-xs space-y-1">
+          <div class="font-bold text-[#25283B]" id="modal-prog-title"></div>
+          <div class="text-[#777B8C]" id="modal-volunteer-meta"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#25283B] mb-1">Dry-Fit T-Shirt Size</label>
+            <select id="reg-tshirt" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#25283B] mb-1">Meal Preference</label>
+            <select id="reg-diet" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option>Halal</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-Free</option><option>Standard</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#25283B] mb-1">Food Allergies / Medical Alert</label>
+          <input id="reg-allergies" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm hover:opacity-95 transition cursor-pointer">
+          Confirm Registration & Issue Digital QR Pass
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const programmeId = params.get('id') || 'PRG-2001';
+    let currentUser = null;
+    let currentProgramme = null;
+
+    async function loadDetail() {
+      const data = await window.MulaAPI.request(`/programmes/detail?id=${encodeURIComponent(programmeId)}&userId=${encodeURIComponent(currentUser?.userId || '')}`);
+      const p = data.programme;
+      const ngo = data.ngo;
+      const feedbacks = data.feedbacks || [];
+      currentProgramme = p;
+
+      const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
+      document.getElementById('detail-root').innerHTML = `
+        <section class="glass-card squircle p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">${window.MulaAPI.escapeHtml(p.category)}</span>
+            <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-xs font-bold">${p.matchScore}% AI Suitability Match</span>
+            ${p.isVerified ? `<span class="px-3 py-1 rounded-full bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Admin Verified</span>` : ''}
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h1>
+          <p class="text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(p.description)}</p>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+            <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1">
+              <div class="text-xs font-bold text-[#777B8C] flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">calendar_month</span>Schedule</div>
+              <div class="text-sm font-bold text-[#25283B]">${p.date}</div>
+              <div class="text-xs text-[#777B8C]">${p.timeRange}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1">
+              <div class="text-xs font-bold text-[#777B8C] flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">directions_bus</span>Transit & Shuttle</div>
+              <div class="text-sm font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(p.hub)}</div>
+              <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(p.shuttleInfo)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1">
+              <div class="text-xs font-bold text-[#777B8C] flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">shield</span>Prerequisites</div>
+              <div class="text-sm font-bold text-[#25283B]">Age ${window.MulaAPI.escapeHtml(p.ageReq)}</div>
+              <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(p.certReq)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1">
+              <div class="text-xs font-bold text-[#777B8C] flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">restaurant</span>Meals & Departure</div>
+              <div class="text-sm font-bold text-[#25283B]">${p.providesMeals ? 'Meals Provided' : 'Bring Own Snacks'}</div>
+              <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(p.departureGate)}</div>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span>Volunteer Slot Capacity</span>
+              <span>${p.registeredCount} / ${p.quota} Confirmed (${pct}%)</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        </section>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Packing Checklist</h2>
+            <ul class="space-y-2 text-sm text-[#25283B]/85">
+              ${(p.packingList || []).map(item => `<li class="flex items-center gap-2"><span class="material-symbols-outlined text-base text-[#3B6758]">check_circle</span>${window.MulaAPI.escapeHtml(item)}</li>`).join('')}
+            </ul>
+          </section>
+
+          <section class="glass-card squircle p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-lg text-[#25283B]">Organiser Dossier</h2>
+              <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">Trust Score: ${ngo?.trustScore || 95}/100</span>
+            </div>
+            <div class="text-sm font-bold text-[#455E8E]">${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)}</div>
+            <p class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(ngo?.mission || '')}</p>
+            <div class="text-xs text-[#25283B] pt-1">
+              Liaison: <strong>${window.MulaAPI.escapeHtml(ngo?.liaisonName || 'Coordinator')}</strong> • ${window.MulaAPI.escapeHtml(ngo?.liaisonEmail || '')} (${window.MulaAPI.escapeHtml(ngo?.liaisonPhone || '')})
+            </div>
+          </section>
+        </div>
+
+        <section class="glass-card squircle p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg text-[#25283B]">Post-Event Safety & Vibe Check-Ins</h2>
+          ${feedbacks.length === 0 ? `<p class="text-sm text-[#777B8C]">No reviews logged for this session yet.</p>` : feedbacks.map(f => `
+            <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>${window.MulaAPI.escapeHtml(f.userName)} • <span class="text-[#3B6758]">${window.MulaAPI.escapeHtml(f.vibeTag)}</span></span>
+                <span class="text-amber-500">${'★'.repeat(f.rating)}</span>
+              </div>
+              <p class="text-sm text-[#777B8C]">${window.MulaAPI.escapeHtml(f.comment)}</p>
+            </div>`).join('')}
+        </section>
+      `;
+
+      document.getElementById('bar-title').textContent = p.title;
+      document.getElementById('bar-slots').textContent = `${p.slotsRemaining} slots left • ${p.date} (${p.hub})`;
+      document.getElementById('bar-rafiq-btn').href = `./rafiq.html?ask=${encodeURIComponent('Can you help me register for ' + p.title)}`;
+    }
+
+    const modal = document.getElementById('reg-modal');
+    document.getElementById('open-reg-modal-btn').addEventListener('click', () => {
+      if (!currentUser || !currentProgramme) return;
+      document.getElementById('modal-prog-title').textContent = `${currentProgramme.title} (${currentProgramme.date})`;
+      document.getElementById('modal-volunteer-meta').textContent = `${currentUser.fullName} • ${currentUser.email}`;
+      document.getElementById('reg-tshirt').value = currentUser.tshirtSize || 'M';
+      document.getElementById('reg-diet').value = currentUser.dietaryPref || 'Halal';
+      document.getElementById('reg-allergies').value = currentUser.allergies || 'None';
+      window.MulaAPI.openModal(modal);
+    });
+    document.getElementById('close-reg-modal').addEventListener('click', () => window.MulaAPI.closeModal(modal));
+
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const reg = await window.MulaAPI.request('/registrations', {
+          method: 'POST',
+          body: {
+            userId: currentUser.userId,
+            programmeId: currentProgramme.programmeId,
+            tshirtSize: document.getElementById('reg-tshirt').value,
+            dietaryPref: document.getElementById('reg-diet').value,
+            allergies: document.getElementById('reg-allergies').value
+          }
+        });
+        window.MulaAPI.closeModal(modal);
+        window.MulaAPI.showToast(`Registered! QR Pass: ${reg.qrToken}`, 'success');
+        setTimeout(() => { window.MulaAPI.navigateTo('./registrations.html'); }, 900);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    (async function init() {
+      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      window.MulaNav.renderVolunteerShell('explore');
+      await loadDetail();
+    })();
+  </script>
+</body>
+</html>

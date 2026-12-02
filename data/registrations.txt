@@ -1,0 +1,7 @@
+# regId|userId|userName|programmeId|programmeTitle|qrToken|status|registeredAt|tshirtSize|dietaryPref|allergies
+REG-5001|VOL-1001|Nicole Tan|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MULA-QR-NT2026-5001|CONFIRMED|2026-11-28T10:15:00|M|Halal|Peanuts
+REG-5002|VOL-1001|Nicole Tan|PRG-2003|Kuala Lumpur Saturday Night Food Rescue & Distribution|MULA-QR-NT2026-5002|CONFIRMED|2026-11-29T14:20:00|M|Halal|Peanuts
+REG-5003|VOL-1002|Danial Hakim|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-DH2026-5003|CONFIRMED|2026-11-25T09:05:00|L|Halal|Shellfish
+REG-5004|VOL-1004|Marcus Lim|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MULA-QR-ML2026-5004|CHECKED_IN|2026-11-20T11:30:00|XL|Vegan|Dairy,Gluten
+REG-5005|VOL-1005|Priya Nair|PRG-2004|Ampang Shelter Care & Enrichment Morning|MULA-QR-PN2026-5005|CONFIRMED|2026-11-22T16:45:00|M|Vegetarian|Tree Nuts
+REG-5006|VOL-1003|Aina Sofea|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-AS2026-5006|CANCELLED|2026-11-18T08:00:00|S|Halal|None

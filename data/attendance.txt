@@ -1,0 +1,2 @@
+# attendanceId|regId|userId|programmeId|qrToken|scanState|scannedBy|scannedAt
+ATT-7001|REG-5004|VOL-1004|PRG-2001|MULA-QR-ML2026-5004|VALID_CHECK_IN|Nicole Tan (Event Lead)|2026-11-29T07:12:00

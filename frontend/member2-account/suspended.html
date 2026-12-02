@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discipline & Appeal Portal — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed top-0 left-0 w-96 h-96 fluid-glow-pink pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <div id="status-banner" class="glass-card squircle p-6 sm:p-8 border-l-8 border-amber-400 space-y-3"></div>
+
+    <section class="glass-card squircle p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-[#25283B]">My Appeal History</h2>
+        <button id="open-appeal-btn" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Submit New Appeal</button>
+      </div>
+      <div id="appeals-list" class="space-y-3 mula-stagger"></div>
+    </section>
+  </main>
+
+  <div id="appeal-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-[#25283B]">Submit Attendance Appeal</h2>
+        <button id="close-appeal-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <form id="appeal-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Reason for Missed Shifts</label>
+          <textarea id="ap-reason" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Explain medical emergencies, exam rescheduling, or transit disruptions..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Supporting Document Reference (MC / Letter)</label>
+          <input id="ap-evidence" type="text" required placeholder="e.g. Medical Certificate #MC-2026-102" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Submit Appeal to Governance Team</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let currentUser = null;
+
+    async function loadAppeals() {
+      const appeals = await window.MulaAPI.request(`/governance/appeals?userId=${encodeURIComponent(currentUser.userId)}`);
+      const list = document.getElementById('appeals-list');
+      if (appeals.length === 0) {
+        list.innerHTML = `<p class="text-sm text-[#777B8C]">No appeals submitted under your account.</p>`;
+        return;
+      }
+      list.innerHTML = appeals.map(a => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span>${a.appealId} • ${a.submittedAt}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B]">${a.status}</span>
+          </div>
+          <p class="text-sm text-[#25283B]">${window.MulaAPI.escapeHtml(a.reason)}</p>
+          <div class="text-xs text-[#777B8C]">Evidence: ${window.MulaAPI.escapeHtml(a.evidenceNote)} • Admin Note: ${window.MulaAPI.escapeHtml(a.adminNote)}</div>
+        </div>`).join('');
+    }
+
+    document.getElementById('open-appeal-btn').addEventListener('click', () => window.MulaAPI.openModal('appeal-modal'));
+    document.getElementById('close-appeal-modal').addEventListener('click', () => window.MulaAPI.closeModal('appeal-modal'));
+    document.getElementById('appeal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await window.MulaAPI.request('/governance/appeal', {
+        method: 'POST',
+        body: {
+          userId: currentUser.userId,
+          reason: document.getElementById('ap-reason').value,
+          evidenceNote: document.getElementById('ap-evidence').value
+        }
+      });
+      window.MulaAPI.closeModal('appeal-modal');
+      window.MulaAPI.showToast('Appeal submitted to Admin Governance Team!', 'success');
+      loadAppeals();
+    });
+
+    (async function init() {
+      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1003');
+      window.MulaNav.renderVolunteerShell('suspended');
+      const isSuspended = currentUser.accountStatus === 'SUSPENDED';
+      const isFlagged = currentUser.accountStatus === 'FLAGGED';
+      document.getElementById('status-banner').innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${isSuspended ? 'bg-red-100 text-red-700' : isFlagged ? 'bg-amber-100 text-amber-800' : 'bg-[#BCEBD8] text-[#234e41]'}">Account Status: ${currentUser.accountStatus}</span>
+          <span class="text-xs font-bold text-[#777B8C]">Strike Counter: ${currentUser.strikeCount || 0} / 3</span>
+        </div>
+        <h1 class="font-display text-2xl font-extrabold text-[#25283B]">${isSuspended ? 'Your Volunteering Access Is Temporarily Paused' : isFlagged ? '3-Strike Governance Review Active' : 'Good Standing — 0 Active Restrictions'}</h1>
+        <p class="text-sm text-[#777B8C]">${isSuspended || isFlagged ? 'MULA protects NGO partners from unexcused no-shows. If you had a medical, exam, or transit emergency, submit an appeal below for human admin review.' : 'Tip: Switch Demo Persona in the top bar to Aina Sofea (Suspended) or Danial Hakim (Flagged) to preview the appeal workflow.'}</p>
+      `;
+      loadAppeals();
+    })();
+  </script>
+</body>
+</html>

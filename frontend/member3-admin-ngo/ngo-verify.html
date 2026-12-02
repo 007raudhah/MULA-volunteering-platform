@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Organisation & Email OTP — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed top-0 left-0 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-xl mx-auto px-4 py-12 space-y-6">
+    <div class="glass-card squircle p-6 sm:p-8 space-y-6">
+      <div>
+        <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">Zero-Password Gateway</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-2">Verify Organisation</h1>
+        <p class="text-xs text-[#777B8C]">Enter your MULA NGO ID and registered liaison email to receive a 6-digit login code.</p>
+      </div>
+
+      <!-- Step 1: Lookup -->
+      <form id="otp-req-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">Unique MULA NGO ID</label>
+          <input id="v-ngo-id" type="text" value="NGO-3001" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Registered Liaison Email</label>
+          <input id="v-email" type="email" value="liaison@freetreesociety.org" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px]">
+          <button type="button" onclick="fillNgo('NGO-3001','liaison@freetreesociety.org')" class="px-3 py-1 rounded-full bg-slate-100 font-bold cursor-pointer">Demo: Free Tree Society</button>
+          <button type="button" onclick="fillNgo('NGO-3002','ops@reefcheck.org.my')" class="px-3 py-1 rounded-full bg-slate-100 font-bold cursor-pointer">Demo: Reef Check MY</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Send 6-Digit Email OTP</button>
+      </form>
+
+      <!-- Step 2: 6-Digit Split-Box OTP -->
+      <form id="otp-verify-form" class="hidden space-y-4 pt-4 border-t border-slate-100">
+        <div id="demo-otp-banner" class="p-3 rounded-xl bg-[#F4F2FF] border border-[#AFC8FF] text-xs font-bold text-[#25283B]"></div>
+        <div class="flex justify-between gap-2" id="otp-boxes">
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+          <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-[#777B8C]">
+          <span id="otp-timer">Resend available in 60s</span>
+          <button id="resend-btn" type="button" disabled class="font-bold text-[#455E8E] disabled:opacity-40 cursor-pointer">Resend Code</button>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#3B6758] text-white font-bold text-sm cursor-pointer">Verify & Open Proposal Builder</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    window.MulaNav.renderPublicHeader('partner');
+    let cooldown = 60;
+    let timerId = null;
+
+    function fillNgo(id, email) {
+      document.getElementById('v-ngo-id').value = id;
+      document.getElementById('v-email').value = email;
+    }
+
+    const boxes = Array.from(document.querySelectorAll('.otp-digit'));
+    boxes.forEach((b, idx) => {
+      b.addEventListener('input', () => {
+        if (b.value.length === 1 && idx < boxes.length - 1) boxes[idx + 1].focus();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && idx > 0) boxes[idx - 1].focus();
+      });
+    });
+
+    function startCooldown() {
+      clearInterval(timerId);
+      cooldown = 60;
+      const resend = document.getElementById('resend-btn');
+      resend.disabled = true;
+      timerId = setInterval(() => {
+        cooldown--;
+        document.getElementById('otp-timer').textContent = cooldown > 0 ? `Resend available in ${cooldown}s` : 'Ready to resend';
+        if (cooldown <= 0) {
+          clearInterval(timerId);
+          resend.disabled = false;
+        }
+      }, 1000);
+    }
+
+    document.getElementById('otp-req-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await window.MulaAPI.request('/ngos/request-otp', {
+          method: 'POST',
+          body: { ngoId: document.getElementById('v-ngo-id').value, liaisonEmail: document.getElementById('v-email').value }
+        });
+        document.getElementById('otp-verify-form').classList.remove('hidden');
+        document.getElementById('otp-verify-form').classList.add('mula-fade-up');
+        document.getElementById('demo-otp-banner').textContent = `Sandbox Email OTP for ${res.ngoName}: ${res.demoOtp} (auto-filled below)`;
+        res.demoOtp.split('').forEach((d, i) => { if (boxes[i]) boxes[i].value = d; });
+        startCooldown();
+        window.MulaAPI.showToast('6-digit OTP sent!', 'success');
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('resend-btn').addEventListener('click', () => {
+      document.getElementById('otp-req-form').dispatchEvent(new Event('submit'));
+    });
+
+    document.getElementById('otp-verify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = boxes.map(b => b.value).join('');
+      try {
+        const ngo = await window.MulaAPI.request('/ngos/verify-otp', {
+          method: 'POST',
+          body: { ngoId: document.getElementById('v-ngo-id').value, otpCode: code }
+        });
+        window.MulaAPI.setActiveNgo(ngo);
+        window.MulaAPI.showToast(`Verified ${ngo.name}!`, 'success');
+        setTimeout(() => { window.MulaAPI.navigateTo('./ngo-proposal.html'); }, 450);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

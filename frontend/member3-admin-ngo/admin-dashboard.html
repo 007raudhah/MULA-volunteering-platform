@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Overview Dashboard — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#FAFAFD]">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <div id="mula-admin-nav"></div>
+
+    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">Live System Telemetry</span>
+          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Admin Overview Dashboard</h1>
+        </div>
+        <div class="flex gap-2">
+          <a href="./admin-proposals.html" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold">Review Pending Proposals</a>
+          <a href="./admin-logistics.html" class="px-4 py-2 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">Prep & Logistics Dispatch</a>
+        </div>
+      </header>
+
+      <!-- Global KPI Telemetry -->
+      <section id="kpi-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mula-stagger"></section>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Real-Time Audit Feed -->
+        <section class="lg:col-span-7 glass-card squircle p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg text-[#25283B]">Real-Time Audit Feed</h2>
+          <div id="audit-feed" class="space-y-2.5 max-h-[380px] overflow-y-auto"></div>
+        </section>
+
+        <!-- Platform Preferences & Localization Settings -->
+        <section class="lg:col-span-5 glass-card squircle p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg text-[#25283B]">Platform Preferences</h2>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">Region & Timezone</label>
+              <select class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200">
+                <option selected>Asia/Kuala_Lumpur (MYT UTC+8)</option>
+                <option>Asia/Singapore (SGT UTC+8)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">AI Copilot Governance Mode</label>
+              <input type="text" readonly value="Advisory Only (Human-in-the-Loop Enforced)" class="w-full px-3 py-2 rounded-xl bg-[#F4F2FF] border border-[#AFC8FF] font-bold text-[#25283B]" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">3-Strike Auto-Flag Threshold</label>
+              <input type="text" readonly value="3 Unexcused Absences → Governance Dossier" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200" />
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    (async function init() {
+      window.MulaNav.renderAdminShell('overview', 'Admin Overview Dashboard');
+      const data = await window.MulaAPI.request('/admin/overview');
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="glass-card squircle-sm p-5"><div class="text-xs font-bold text-[#777B8C]">Registered Volunteers</div><div class="font-display text-3xl font-extrabold text-[#25283B] mt-1">${data.activeVolunteers}</div><div class="text-[11px] text-[#3B6758] font-bold mt-1">${data.flaggedVolunteers} governance alerts</div></div>
+        <div class="glass-card squircle-sm p-5"><div class="text-xs font-bold text-[#777B8C]">Pending Proposals</div><div class="font-display text-3xl font-extrabold text-[#455E8E] mt-1">${data.pendingProposals}</div><div class="text-[11px] text-[#777B8C] mt-1">AI Copilot vetted</div></div>
+        <div class="glass-card squircle-sm p-5"><div class="text-xs font-bold text-[#777B8C]">Capacity Utilization</div><div class="font-display text-3xl font-extrabold text-[#3B6758] mt-1">${data.capacityUtilization}%</div><div class="text-[11px] text-[#777B8C] mt-1">${data.publishedProgrammes} published events</div></div>
+        <div class="glass-card squircle-sm p-5"><div class="text-xs font-bold text-[#777B8C]">Verified NGO Partners</div><div class="font-display text-3xl font-extrabold text-[#25283B] mt-1">${data.verifiedNgos} / ${data.totalNgos}</div><div class="text-[11px] text-[#777B8C] mt-1">ROS/SSM checked</div></div>
+      `;
+      document.getElementById('audit-feed').innerHTML = (data.auditLogs || []).map(l => `
+        <div class="p-3 rounded-xl bg-white border border-slate-100 text-xs flex items-start justify-between gap-3">
+          <div>
+            <div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(l.action)} <span class="text-[#455E8E]">(${window.MulaAPI.escapeHtml(l.target)})</span></div>
+            <div class="text-[#777B8C]">${window.MulaAPI.escapeHtml(l.details)}</div>
+          </div>
+          <span class="text-[10px] text-[#777B8C] shrink-0">${l.actor}</span>
+        </div>`).join('');
+    })();
+  </script>
+</body>
+</html>

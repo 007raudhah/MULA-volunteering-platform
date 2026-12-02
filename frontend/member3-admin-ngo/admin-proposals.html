@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programme Proposals & AI Copilot — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#FAFAFD]">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <div id="mula-admin-nav"></div>
+
+    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold">MULA AI Diagnostic Copilot (Advisory Only)</span>
+          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Programme Proposals Workspace</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-filter="ALL" onclick="setFilter('ALL')" class="tab-btn px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">All</button>
+          <button data-filter="PENDING" onclick="setFilter('PENDING')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Pending</button>
+          <button data-filter="APPROVED" onclick="setFilter('APPROVED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Approved</button>
+          <button data-filter="REVISION_REQUESTED" onclick="setFilter('REVISION_REQUESTED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Revisions</button>
+          <button data-filter="REJECTED" onclick="setFilter('REJECTED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Rejected</button>
+        </div>
+      </header>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <section id="proposals-list" class="lg:col-span-5 space-y-3 mula-stagger"></section>
+        <section id="proposal-workspace" class="lg:col-span-7 glass-card squircle p-6 space-y-5"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Decision Email Dispatch Modal -->
+  <div id="decision-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[11px] font-bold">AI-Drafted Decision Email (Human Review)</span>
+          <h2 id="dm-title" class="font-display font-bold text-lg text-[#25283B] mt-1">Review & Dispatch Decision</h2>
+        </div>
+        <button id="close-dm" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <div class="text-xs text-[#777B8C]">To: <strong id="dm-to"></strong> • Subject: <strong id="dm-sub"></strong></div>
+      <textarea id="dm-body" rows="8" class="w-full p-3.5 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed"></textarea>
+      <button id="confirm-dm-btn" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Confirm Decision & Send Email</button>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let allProposals = [];
+    let filterStatus = 'ALL';
+    let selectedId = 'PRP-4001';
+    let pendingDecision = 'APPROVED';
+
+    function setFilter(s) {
+      filterStatus = s;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = b.dataset.filter === s
+          ? 'tab-btn px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer'
+          : 'tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer';
+      });
+      renderList();
+    }
+
+    function renderList() {
+      const rows = allProposals.filter(p => filterStatus === 'ALL' || p.status === filterStatus);
+      document.getElementById('proposals-list').innerHTML = rows.map(p => {
+        const active = p.proposalId === selectedId;
+        const riskBadge = p.aiRiskScore < 65 ? 'bg-red-500 text-white' : p.aiRiskScore < 85 ? 'bg-amber-400 text-[#25283B]' : 'bg-[#BCEBD8] text-[#234e41]';
+        return `
+          <div onclick="selectProposal('${p.proposalId}')" class="p-4 rounded-2xl border cursor-pointer transition ${active ? 'bg-[#25283B] text-white border-[#25283B]' : 'bg-white border-slate-200 hover:border-[#AFC8FF]'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono opacity-80">${p.proposalId} • ${p.status}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${riskBadge}">AI Score: ${p.aiRiskScore}/100</span>
+            </div>
+            <div class="font-display font-bold mt-1">${window.MulaAPI.escapeHtml(p.title)}</div>
+            <div class="text-xs opacity-75">${window.MulaAPI.escapeHtml(p.ngoName)} • ${p.eventDate}</div>
+          </div>`;
+      }).join('') || '<div class="p-6 bg-white rounded-2xl text-sm text-[#777B8C]">No proposals found.</div>';
+    }
+
+    function selectProposal(id) {
+      selectedId = id;
+      renderList();
+      const p = allProposals.find(x => x.proposalId === id) || allProposals[0];
+      if (!p) return;
+
+      const ws = document.getElementById('proposal-workspace');
+      ws.classList.remove('mula-fade-up');
+      void ws.offsetWidth;
+      ws.classList.add('mula-fade-up');
+      ws.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-[#455E8E]">${p.proposalId} • ${window.MulaAPI.escapeHtml(p.ngoName)}</span>
+            <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h2>
+            <div class="text-xs text-[#777B8C]">${p.category} • ${p.hub} • ${p.venue} • ${p.eventDate} (${p.quota} slots)</div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-xs font-bold">${p.status}</span>
+        </div>
+
+        <!-- AI Policy Copilot Inspection Side-Panel -->
+        <div class="p-4 rounded-2xl bg-[#25283B] text-white space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#AFC8FF] flex items-center gap-1.5"><span class="material-symbols-outlined text-base">psychology</span>AI Policy Copilot Diagnostic</span>
+            <span class="px-3 py-0.5 rounded-full bg-[#BCEBD8] text-[#25283B] text-xs font-extrabold">${p.aiRiskScore} / 100 (${p.aiRiskLevel})</span>
+          </div>
+          <ul class="text-xs space-y-1 text-white/85 pt-1">
+            ${(p.aiFlags || []).map(f => `<li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-300">warning</span>${window.MulaAPI.escapeHtml(f)}</li>`).join('')}
+          </ul>
+          <div class="text-[10px] text-white/60 pt-1">Governance Guardrail: Advisory Only — Final approval authority rests with Human Admin.</div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Safety Permits</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.safetyPermits)}</div></div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Logistics & Catering</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.logisticsSummary)}</div></div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Volunteer Duties</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.volunteerDuties)}</div></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-slate-100">
+          <button onclick="openDecisionModal('${p.proposalId}','APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Approve & Publish Event</button>
+          <button onclick="openDecisionModal('${p.proposalId}','REVISION_REQUESTED')" class="px-5 py-2.5 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Request Safety Revisions</button>
+          <button onclick="openDecisionModal('${p.proposalId}','REJECTED')" class="px-5 py-2.5 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Reject Proposal</button>
+        </div>
+      `;
+    }
+
+    async function openDecisionModal(proposalId, decision) {
+      pendingDecision = decision;
+      const draft = await window.MulaAPI.request('/admin/proposals/draft-email', {
+        method: 'POST',
+        body: { proposalId, decision }
+      });
+      document.getElementById('dm-title').textContent = `Decision: ${decision}`;
+      document.getElementById('dm-to').textContent = draft.to;
+      document.getElementById('dm-sub').textContent = draft.subject;
+      document.getElementById('dm-body').value = draft.body;
+      window.MulaAPI.openModal('decision-modal');
+    }
+
+    document.getElementById('close-dm').addEventListener('click', () => window.MulaAPI.closeModal('decision-modal'));
+    document.getElementById('confirm-dm-btn').addEventListener('click', async () => {
+      await window.MulaAPI.request('/admin/proposals/decide', {
+        method: 'POST',
+        body: { proposalId: selectedId, decision: pendingDecision, emailBody: document.getElementById('dm-body').value, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      window.MulaAPI.closeModal('decision-modal');
+      window.MulaAPI.showToast(`Proposal ${pendingDecision} & email dispatched!`, 'success');
+      await loadProposals();
+    });
+
+    async function loadProposals() {
+      allProposals = await window.MulaAPI.request('/admin/proposals');
+      renderList();
+      selectProposal(selectedId);
+    }
+
+    (async function init() {
+      window.MulaNav.renderAdminShell('proposals', 'Programme Proposals & AI Copilot');
+      await loadProposals();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login & 2FA — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#181A27] text-white flex items-center justify-center p-4">
+  <div class="mula-page-shell glass-card-navy squircle max-w-md w-full p-8 space-y-6 border border-white/15">
+    <div class="flex items-center justify-between">
+      <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/20 text-[#AFC8FF] text-xs font-bold">MULA Command Security</span>
+      <a href="../member1-discovery/index.html" class="text-xs text-white/60 hover:text-white">← Public Site</a>
+    </div>
+    <div>
+      <h1 class="font-display text-2xl font-extrabold">Super Admin Sign In & TOTP 2FA</h1>
+      <p class="text-xs text-white/65 mt-1">Advisory Copilot & Governance Access requires 6-digit Two-Factor Verification.</p>
+    </div>
+
+    <form id="admin-login-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-white/80 mb-1">Admin Email</label>
+        <input id="adm-email" type="email" value="sarah.chen@mula.org.my" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-white/80 mb-1">Password</label>
+        <input id="adm-pass" type="password" value="AdminMula2026!" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-white/80 mb-1">6-Digit Authenticator TOTP Code (Demo: <code>123456</code>)</label>
+        <input id="adm-totp" type="text" maxlength="6" value="123456" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-[#BCEBD8]/40 text-center font-mono text-lg tracking-[0.4em] text-[#BCEBD8]" />
+      </div>
+      <button type="submit" class="w-full py-3 rounded-full bg-[#AFC8FF] text-[#25283B] font-extrabold text-sm hover:opacity-95 transition cursor-pointer">
+        Verify 2FA & Enter Command Suite
+      </button>
+    </form>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script>
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const admin = await window.MulaAPI.request('/admin/login', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('adm-email').value,
+            password: document.getElementById('adm-pass').value,
+            totpCode: document.getElementById('adm-totp').value
+          }
+        });
+        window.MulaAPI.setActiveAdmin(admin);
+        window.MulaAPI.showToast('2FA Verified! Opening Admin Command Suite...', 'success');
+        setTimeout(() => { window.MulaAPI.navigateTo('./admin-dashboard.html'); }, 450);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

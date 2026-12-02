@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer Profile — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-20 left-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div id="profile-root" class="space-y-6"></div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    (async function init() {
+      const user = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      const fresh = await window.MulaAPI.refreshCurrentUser() || user;
+      window.MulaNav.renderVolunteerShell('profile');
+      const regs = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`);
+
+      const score = fresh.synergyScore || 92;
+      const dash = Math.round((score / 100) * 251);
+
+      document.getElementById('profile-root').innerHTML = `
+        <section class="glass-card squircle p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="flex items-center gap-5">
+            <div class="w-20 h-20 rounded-3xl bg-[#25283B] text-[#AFC8FF] flex items-center justify-center font-display font-extrabold text-3xl">${window.MulaAPI.escapeHtml((fresh.fullName || 'N')[0])}</div>
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.fullName)}</h1>
+                <span class="px-3 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">${window.MulaAPI.escapeHtml(fresh.badgeTitle || 'Volunteer')}</span>
+              </div>
+              <div class="text-sm text-[#777B8C]">${window.MulaAPI.escapeHtml(fresh.email)} • ${window.MulaAPI.escapeHtml(fresh.ageBracket || 'Youth Volunteer')}</div>
+              <div class="text-xs font-bold text-[#455E8E]">${fresh.totalHours || 0} Total Hours • Reliability: ${fresh.reliabilityPercent || 95}% • Strikes: ${fresh.strikeCount || 0}/3</div>
+            </div>
+          </div>
+
+          <!-- RAFIQ Synergy Score Gauge -->
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-[#25283B] text-white">
+            <svg width="92" height="92" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="10"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#BCEBD8" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash} 251" transform="rotate(-90 50 50)"/>
+              <text x="50" y="55" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">${score}%</text>
+            </svg>
+            <div>
+              <div class="text-xs text-[#AFC8FF] font-bold">RAFIQ Synergy Score</div>
+              <div class="text-[11px] text-white/75 max-w-[160px]">Matches your Klang Valley hub, causes & shift reliability.</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid md:grid-cols-3 gap-6 mula-stagger">
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Logistics Pack</h2>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between"><span class="text-[#777B8C]">Preferred Hub</span><strong>${window.MulaAPI.escapeHtml(fresh.preferredHub)} (${fresh.travelRadiusKm} km)</strong></div>
+              <div class="flex justify-between"><span class="text-[#777B8C]">T-Shirt Size</span><strong>${window.MulaAPI.escapeHtml(fresh.tshirtSize)}</strong></div>
+              <div class="flex justify-between"><span class="text-[#777B8C]">Catering</span><strong>${window.MulaAPI.escapeHtml(fresh.dietaryPref)}</strong></div>
+              <div class="flex justify-between"><span class="text-[#777B8C]">Allergies</span><strong class="text-red-600">${window.MulaAPI.escapeHtml(fresh.allergies)}</strong></div>
+            </div>
+            <a href="./settings.html" class="block text-center mt-3 py-2 rounded-xl bg-[#AFC8FF]/30 text-xs font-bold text-[#25283B]">Edit Logistics Pack</a>
+          </section>
+
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Causes & Skills</h2>
+            <div class="flex flex-wrap gap-2">
+              ${(fresh.interests || 'Conservation').split(',').map(i => `<span class="px-3 py-1 rounded-full bg-[#CBB8F2]/40 text-xs font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(i.trim())}</span>`).join('')}
+            </div>
+            <div class="pt-2 text-xs text-[#777B8C]">Availability: <strong>${window.MulaAPI.escapeHtml(fresh.availability)}</strong></div>
+          </section>
+
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Impact Timeline</h2>
+            <div class="space-y-2.5 max-h-48 overflow-y-auto">
+              ${regs.length === 0 ? `<p class="text-xs text-[#777B8C]">No shifts completed yet.</p>` : regs.map(r => `
+                <div class="p-2.5 rounded-xl bg-white border border-slate-100 text-xs">
+                  <div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(r.registration.programmeTitle)}</div>
+                  <div class="text-[#777B8C]">${r.registration.status} • ${r.registration.qrToken}</div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    })();
+  </script>
+</body>
+</html>

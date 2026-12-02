@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event-Day QR Scanner — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed top-0 right-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div>
+      <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">6-State Attendance Validation</span>
+      <h1 class="font-display text-3xl font-extrabold text-[#25283B] mt-2">Event-Day Web QR Scanner</h1>
+      <p class="text-sm text-[#777B8C]">Validate volunteer QR passes at departure gates and record check-ins directly to <code>attendance.txt</code>.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-7 glass-card squircle p-6 space-y-5">
+        <div class="space-y-3">
+          <label class="block text-xs font-bold text-[#25283B]">Active Event Gate</label>
+          <select id="scan-programme" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+            <option value="PRG-2001">PRG-2001 — Morib Coastal Mangrove & Beach Cleanup</option>
+            <option value="PRG-2002">PRG-2002 — Bangsar Urban Forest & Native Nursery Planting</option>
+            <option value="PRG-2003">PRG-2003 — KL Saturday Night Food Rescue</option>
+            <option value="ALL">Any Verified Programme</option>
+          </select>
+        </div>
+
+        <form id="scan-form" class="space-y-3">
+          <label class="block text-xs font-bold text-[#25283B]">Scan / Enter Signed QR Token</label>
+          <div class="flex gap-2">
+            <input id="scan-token" type="text" placeholder="e.g. MULA-QR-NT2026-5001" class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-200 font-mono text-sm" required />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-[#25283B] text-white font-bold text-sm cursor-pointer flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-lg">qr_code_scanner</span>Verify
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2 pt-2">
+          <div class="text-xs font-bold text-[#777B8C]">Quick Test All 6 Check-In States:</div>
+          <div class="flex flex-wrap gap-2">
+            <button class="preset-scan px-3 py-1.5 rounded-lg bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold cursor-pointer" data-token="MULA-QR-NT2026-5001" data-prog="PRG-2001">1. Valid Check-In</button>
+            <button class="preset-scan px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer" data-token="MULA-QR-ML2026-5004" data-prog="PRG-2001">2. Already Checked In</button>
+            <button class="preset-scan px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer" data-token="MULA-QR-NT2026-5002" data-prog="PRG-2001">3. Wrong Event</button>
+            <button class="preset-scan px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer" data-token="MULA-QR-AS2026-5006" data-prog="PRG-2002">4. Cancelled / Suspended</button>
+            <button class="preset-scan px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer" data-token="MULA-QR-FAKE-9999" data-prog="PRG-2001">5. Unknown Token</button>
+          </div>
+        </div>
+
+        <div id="scan-result" class="hidden p-4 rounded-2xl border text-sm space-y-1"></div>
+      </section>
+
+      <section class="lg:col-span-5 glass-card squircle p-6 space-y-4">
+        <h2 class="font-display font-bold text-lg text-[#25283B]">Recent Gate Logs</h2>
+        <div id="scan-logs" class="space-y-2.5 max-h-[380px] overflow-y-auto"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    async function runScan(token, progId) {
+      const res = await window.MulaAPI.request('/qr/scan', {
+        method: 'POST',
+        body: { qrToken: token, programmeId: progId, scannerName: 'Nicole Tan (Event Lead)' }
+      });
+      const box = document.getElementById('scan-result');
+      box.classList.remove('hidden');
+      const styles = res.severity === 'success'
+        ? 'bg-[#BCEBD8]/50 border-[#3B6758] text-[#234e41]'
+        : res.severity === 'warning'
+        ? 'bg-amber-50 border-amber-300 text-amber-900'
+        : 'bg-red-50 border-red-300 text-red-800';
+      box.className = `mula-fade-up p-4 rounded-2xl border text-sm space-y-1 ${styles}`;
+      box.innerHTML = `<div class="font-extrabold">${res.scanState}</div><div>${window.MulaAPI.escapeHtml(res.message)}</div>`;
+      loadLogs();
+    }
+
+    async function loadLogs() {
+      const logs = await window.MulaAPI.request('/qr/logs');
+      document.getElementById('scan-logs').innerHTML = logs.map(l => `
+        <div class="p-3 rounded-xl bg-white border border-slate-100 text-xs space-y-0.5">
+          <div class="flex justify-between font-bold text-[#25283B]"><span>${l.scanState}</span><span class="text-[#777B8C]">${l.programmeId}</span></div>
+          <div class="font-mono text-[11px] text-[#455E8E]">${window.MulaAPI.escapeHtml(l.qrToken)}</div>
+          <div class="text-[11px] text-[#777B8C]">${l.scannedAt}</div>
+        </div>`).join('');
+    }
+
+    document.getElementById('scan-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runScan(document.getElementById('scan-token').value, document.getElementById('scan-programme').value);
+    });
+
+    document.querySelectorAll('.preset-scan').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('scan-token').value = btn.dataset.token;
+        document.getElementById('scan-programme').value = btn.dataset.prog;
+        runScan(btn.dataset.token, btn.dataset.prog);
+      });
+    });
+
+    (async function init() {
+      await window.MulaAPI.ensureDemoUser('VOL-1001');
+      window.MulaNav.renderVolunteerShell('scanner');
+      loadLogs();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+package models;
+
+/**
+ * Pure Java JSON and pipe-delimiter utility with zero Java Collections usage.
+ */
+public class JsonHelper {
+
+    public static String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '\\': sb.append("\\\\"); break;
+                case '"':  sb.append("\\\""); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 32) {
+                        sb.append(' ');
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    public static String jsonStr(String value) {
+        return "\"" + escapeJson(value == null ? "" : value) + "\"";
+    }
+
+    public static String sanitizePipe(String value) {
+        if (value == null) return "";
+        return value.replace("|", "/").replace("\r", " ").replace("\n", " ").trim();
+    }
+
+    public static String[] splitPipe(String line, int minFields) {
+        String[] raw = new String[minFields];
+        int idx = 0;
+        int start = 0;
+        for (int i = 0; i < line.length(); i++) {
+            if (line.charAt(i) == '|') {
+                if (idx < minFields - 1) {
+                    raw[idx++] = line.substring(start, i);
+                    start = i + 1;
+                }
+            }
+        }
+        if (idx < minFields) {
+            raw[idx++] = start <= line.length() ? line.substring(start) : "";
+        }
+        while (idx < minFields) {
+            raw[idx++] = "";
+        }
+        return raw;
+    }
+
+    public static int parseIntSafe(String text, int fallback) {
+        if (text == null || text.trim().isEmpty()) return fallback;
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    public static boolean parseBoolSafe(String text, boolean fallback) {
+        if (text == null || text.trim().isEmpty()) return fallback;
+        String t = text.trim().toLowerCase();
+        if ("true".equals(t) || "1".equals(t) || "yes".equals(t)) return true;
+        if ("false".equals(t) || "0".equals(t) || "no".equals(t)) return false;
+        return fallback;
+    }
+
+    /**
+     * Extracts a JSON string, number, or boolean value by key from a flat or nested JSON payload.
+     */
+    public static String extractField(String json, String key) {
+        if (json == null || key == null) return "";
+        String needle = "\"" + key + "\"";
+        int keyPos = json.indexOf(needle);
+        while (keyPos != -1) {
+            int colon = skipWhitespace(json, keyPos + needle.length());
+            if (colon < json.length() && json.charAt(colon) == ':') {
+                int valStart = skipWhitespace(json, colon + 1);
+                if (valStart >= json.length()) return "";
+                char first = json.charAt(valStart);
+                if (first == '"') {
+                    return readJsonString(json, valStart + 1);
+                } else if (first == 'n' && json.startsWith("null", valStart)) {
+                    return "";
+                } else {
+                    int end = valStart;
+                    while (end < json.length()) {
+                        char ch = json.charAt(end);
+                        if (ch == ',' || ch == '}' || ch == ']' || ch == '\n' || ch == '\r') break;
+                        end++;
+                    }
+                    return json.substring(valStart, end).trim();
+                }
+            }
+            keyPos = json.indexOf(needle, keyPos + needle.length());
+        }
+        return "";
+    }
+
+    private static int skipWhitespace(String s, int i) {
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (c != ' ' && c != '\t' && c != '\n' && c != '\r') break;
+            i++;
+        }
+        return i;
+    }
+
+    private static String readJsonString(String s, int start) {
+        StringBuilder out = new StringBuilder();
+        boolean escaped = false;
+        for (int i = start; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (escaped) {
+                switch (c) {
+                    case 'n': out.append('\n'); break;
+                    case 'r': out.append('\r'); break;
+                    case 't': out.append('\t'); break;
+                    case '"': out.append('"'); break;
+                    case '\\': out.append('\\'); break;
+                    case '/': out.append('/'); break;
+                    default: out.append(c);
+                }
+                escaped = false;
+            } else if (c == '\\') {
+                escaped = true;
+            } else if (c == '"') {
+                return out.toString();
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    public static String stringArrayToJson(String csv) {
+        if (csv == null || csv.trim().isEmpty()) return "[]";
+        String[] parts = csv.split(",");
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (int i = 0; i < parts.length; i++) {
+            String p = parts[i].trim();
+            if (!p.isEmpty()) {
+                if (!first) sb.append(",");
+                sb.append(jsonStr(p));
+                first = false;
+            }
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+}

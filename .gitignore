@@ -1,0 +1,16 @@
+# Compiled Java classes & build output
+out/
+*.class
+*.jar
+
+# Environment & Secrets
+.env
+.env.local
+*.key
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

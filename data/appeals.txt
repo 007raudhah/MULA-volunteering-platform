@@ -1,0 +1,3 @@
+# appealId|userId|userName|email|strikeCount|reason|evidenceNote|status|adminNote|submittedAt|resolvedAt
+APL-8001|VOL-1003|Aina Sofea|aina.sofea@student.upm.edu.my|3|Hospitalized with dengue fever during two scheduled events and submitted MC late due to ward admission.|UPM Medical Centre Discharge Slip #MC-9921|PENDING|Under review by Governance Team|2026-11-29T16:10:00|
+APL-8002|VOL-1002|Danial Hakim|danial.hakim@student.taylors.edu.my|3|Missed 2 morning shifts due to KTM Komuter signal disruption and 1 event due to final exam rescheduling.|Exam Timetable & KTM Delay Advisory|UNDER_REVIEW|Case dossier open for Admin determination (72% attendance reliability)|2026-11-30T11:45:00|

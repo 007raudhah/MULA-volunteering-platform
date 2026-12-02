@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flagged Volunteers & 3-Strike Governance — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#FAFAFD]">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <div id="mula-admin-nav"></div>
+
+    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#F3C5DB]/60 text-[#25283B] text-xs font-bold">3-Strike Disciplinary Telemetry</span>
+          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Flagged Volunteers & Appeals</h1>
+        </div>
+        <div class="flex gap-2" id="gov-filter-tabs">
+          <button data-filter="ALL" onclick="filterCases('ALL')" class="gov-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">All Flagged</button>
+          <button data-filter="FLAGGED" onclick="filterCases('FLAGGED')" class="gov-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Flagged</button>
+          <button data-filter="SUSPENDED" onclick="filterCases('SUSPENDED')" class="gov-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Suspended</button>
+        </div>
+      </header>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <section id="flagged-list" class="lg:col-span-5 space-y-3 mula-stagger"></section>
+        <section id="dossier-panel" class="lg:col-span-7 glass-card squircle p-6 space-y-5"></section>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let allCases = [];
+    let activeFilter = 'ALL';
+    let selectedUserId = 'VOL-1002';
+
+    function filterCases(f) {
+      activeFilter = f;
+      document.querySelectorAll('.gov-tab').forEach(b => {
+        b.className = b.dataset.filter === f
+          ? 'gov-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer'
+          : 'gov-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer';
+      });
+      renderList();
+    }
+
+    function renderList() {
+      const rows = allCases.filter(c => activeFilter === 'ALL' || c.volunteer.accountStatus === activeFilter);
+      document.getElementById('flagged-list').innerHTML = rows.map(c => {
+        const v = c.volunteer;
+        const selected = v.userId === selectedUserId;
+        return `
+          <div onclick="selectCase('${v.userId}')" class="p-4 rounded-2xl border cursor-pointer transition ${selected ? 'bg-[#25283B] text-white border-[#25283B]' : 'bg-white border-slate-200 hover:border-[#AFC8FF]'}">
+            <div class="flex items-center justify-between">
+              <div class="font-display font-bold">${window.MulaAPI.escapeHtml(v.fullName)}</div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${v.accountStatus === 'SUSPENDED' ? 'bg-red-500 text-white' : 'bg-amber-400 text-[#25283B]'}">${v.accountStatus} • ${v.strikeCount} Strikes</span>
+            </div>
+            <div class="text-xs opacity-75 mt-1">${window.MulaAPI.escapeHtml(v.email)} • Reliability ${v.reliabilityPercent}%</div>
+          </div>`;
+      }).join('') || '<div class="p-6 bg-white rounded-2xl text-sm text-[#777B8C]">No cases in this filter.</div>';
+    }
+
+    function selectCase(uid) {
+      selectedUserId = uid;
+      renderList();
+      const item = allCases.find(c => c.volunteer.userId === uid) || allCases[0];
+      if (!item) return;
+      const v = item.volunteer;
+      const appeal = item.appeal;
+      const rel = v.reliabilityPercent || 72;
+      const dash = Math.round((rel / 100) * 251);
+
+      const panel = document.getElementById('dossier-panel');
+      panel.classList.remove('mula-fade-up');
+      void panel.offsetWidth;
+      panel.classList.add('mula-fade-up');
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-[#455E8E]">Case Dossier • ${v.userId}</span>
+            <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(v.fullName)}</h2>
+            <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(v.email)} • ${v.totalHours} Hours Logged</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <svg width="76" height="76" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#455E8E" stroke-width="11" stroke-dasharray="${dash} 251" transform="rotate(-90 50 50)"/>
+              <text x="50" y="55" text-anchor="middle" fill="#25283B" font-size="20" font-weight="800">${rel}%</text>
+            </svg>
+            <div class="text-xs"><div class="font-bold">Attendance Reliability</div><div class="text-[#777B8C]">${v.strikeCount} Unexcused Strikes</div></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-display font-bold text-sm text-[#25283B]">Chronological Violation Audit Log</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 rounded-xl bg-red-50 border border-red-100 flex justify-between"><span><strong>Strike 3:</strong> Unexcused No-Show (KL Food Rescue)</span><span class="text-red-700 font-bold">Auto-Flagged</span></div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 flex justify-between"><span><strong>Strike 2:</strong> Late Notice (&lt;2h before roll call)</span><span class="text-amber-800 font-bold">Recorded</span></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between"><span><strong>Strike 1:</strong> Missed Morning Shift</span><span class="text-[#777B8C] font-bold">Recorded</span></div>
+          </div>
+        </div>
+
+        ${appeal ? `
+          <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF] space-y-1 text-xs">
+            <div class="font-bold text-[#25283B]">Volunteer Appeal (${appeal.appealId} — ${appeal.status})</div>
+            <p class="text-[#25283B]/85">${window.MulaAPI.escapeHtml(appeal.reason)}</p>
+            <div class="text-[#777B8C]">Evidence: ${window.MulaAPI.escapeHtml(appeal.evidenceNote)}</div>
+          </div>` : ''}
+
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-[#25283B]">Administrative Determination Note</label>
+          <input id="gov-note" type="text" value="Reviewed attendance dossier and supporting transit/exam records." class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm" />
+          <div class="flex flex-wrap gap-3">
+            <button onclick="decideGovernance('${v.userId}', 'SUSPEND_5_MONTHS')" class="px-5 py-2.5 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Suspend 5 Months</button>
+            <button onclick="decideGovernance('${v.userId}', 'DISMISS_FLAG')" class="px-5 py-2.5 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Dismiss Flag & Restore Active</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function decideGovernance(userId, decision) {
+      await window.MulaAPI.request('/governance/resolve', {
+        method: 'POST',
+        body: { userId, decision, adminNote: document.getElementById('gov-note').value, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      window.MulaAPI.showToast(`Case updated: ${decision}`, 'success');
+      await loadData();
+    }
+
+    async function loadData() {
+      allCases = await window.MulaAPI.request('/governance/flagged');
+      renderList();
+      selectCase(selectedUserId);
+    }
+
+    (async function init() {
+      window.MulaNav.renderAdminShell('governance', 'Flagged Volunteers & 3-Strike Governance');
+      await loadData();
+    })();
+  </script>
+</body>
+</html>

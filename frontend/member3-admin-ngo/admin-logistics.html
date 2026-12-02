@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer Logistics & Prep Dispatch — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#FAFAFD]">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <div id="mula-admin-nav"></div>
+
+    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">Automated T-Shirt, Catering & Allergy Aggregation</span>
+          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Volunteer Coordination & Prep Dispatch</h1>
+        </div>
+        <select id="prog-select" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold">
+          <option value="PRG-2001">PRG-2001 — Morib Coastal Mangrove Cleanup</option>
+          <option value="PRG-2002">PRG-2002 — Bangsar Urban Forest Planting</option>
+          <option value="PRG-2003">PRG-2003 — KL Saturday Night Food Rescue</option>
+          <option value="PRG-2004">PRG-2004 — Ampang SPCA Shelter Care</option>
+        </select>
+      </header>
+
+      <div id="logistics-root" class="space-y-6"></div>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    async function loadLogistics(programmeId) {
+      const data = await window.MulaAPI.request(`/admin/logistics?programmeId=${encodeURIComponent(programmeId)}`);
+      const t = data.tshirts;
+      const m = data.meals;
+      const recipient = data.ngo?.liaisonEmail || 'liaison@ngo.org';
+
+      const root = document.getElementById('logistics-root');
+      root.classList.remove('mula-fade-up');
+      void root.offsetWidth;
+      root.classList.add('mula-fade-up');
+      root.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-6 mula-stagger">
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Dry-Fit T-Shirt Distribution</h2>
+            <div class="text-xs text-[#777B8C]">Confirmed Volunteers: <strong>${data.confirmedCount}</strong></div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              ${Object.entries(t).map(([sz, cnt]) => `
+                <div class="p-3 rounded-xl bg-white border border-slate-100">
+                  <div class="text-[11px] font-bold text-[#777B8C]">${sz}</div>
+                  <div class="font-display text-xl font-extrabold text-[#25283B]">${cnt}</div>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Catering Meal Totals</h2>
+            <div class="space-y-2 text-sm pt-1">
+              ${Object.entries(m).map(([k, v]) => `
+                <div class="flex justify-between p-2.5 rounded-xl bg-white border border-slate-100">
+                  <span class="font-semibold">${k}</span><strong class="text-[#455E8E]">${v} packs</strong>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <section class="glass-card squircle p-6 space-y-3">
+            <h2 class="font-display font-bold text-lg text-[#25283B]">Emergency Allergy Roster</h2>
+            <div class="space-y-2 text-xs">
+              ${(data.allergyRoster || []).length === 0 ? `<p class="text-[#777B8C]">No severe allergies flagged.</p>` : data.allergyRoster.map(a => `
+                <div class="p-3 rounded-xl bg-red-50 border border-red-200">
+                  <div class="font-bold text-red-800">${window.MulaAPI.escapeHtml(a.volunteerName)}</div>
+                  <div class="text-red-700">Allergy: <strong>${window.MulaAPI.escapeHtml(a.allergy)}</strong> (${a.dietaryPref})</div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>
+
+        <section class="glass-card squircle p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-lg text-[#25283B]">AI Logistics Dispatch Email Composer</h2>
+              <div class="text-xs text-[#777B8C]">Recipient: <strong>${window.MulaAPI.escapeHtml(recipient)}</strong> (${window.MulaAPI.escapeHtml(data.ngo?.name || '')})</div>
+            </div>
+            <button onclick="sendLogisticsEmail('${programmeId}', '${window.MulaAPI.escapeHtml(recipient)}')" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">send</span>Dispatch Summary Email
+            </button>
+          </div>
+          <textarea id="logistics-email-body" rows="8" class="w-full p-4 rounded-2xl bg-white border border-slate-200 font-mono text-xs leading-relaxed">${window.MulaAPI.escapeHtml(data.draftEmail)}</textarea>
+        </section>
+      `;
+    }
+
+    async function sendLogisticsEmail(programmeId, recipientEmail) {
+      await window.MulaAPI.request('/admin/logistics/send', {
+        method: 'POST',
+        body: { programmeId, recipientEmail, body: document.getElementById('logistics-email-body').value, adminName: 'Sarah Chen (Super Admin)' }
+      });
+      window.MulaAPI.showToast(`Logistics summary dispatched to ${recipientEmail}!`, 'success');
+    }
+
+    document.getElementById('prog-select').addEventListener('change', (e) => loadLogistics(e.target.value));
+    window.MulaNav.renderAdminShell('logistics', 'Volunteer Coordination & Prep Dispatch');
+    loadLogistics('PRG-2001');
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAFIQ AI Assistant — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-24 left-1/4 w-96 h-96 fluid-glow-lavender pointer-events-none"></div>
+  <div class="fixed bottom-0 right-1/4 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Header Banner -->
+    <section class="glass-card squircle p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-[#25283B] text-[#BCEBD8] flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined text-2xl">neurology</span>
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-[#25283B]">RAFIQ — Volunteer AI Companion</h1>
+          <p class="text-xs text-[#777B8C]">Zero-Typing Auto-Fill • Weighted Matchmaking • Human-in-the-Loop Confirmation</p>
+        </div>
+      </div>
+      <span id="gemini-mode-badge" class="px-3 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-xs font-bold">Engine Ready</span>
+    </section>
+
+    <!-- Chat Container -->
+    <section class="glass-card squircle p-4 sm:p-6 flex flex-col gap-4 min-h-[520px]">
+      <!-- Contextual Action Chips -->
+      <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-100">
+        <button class="chip-btn px-3.5 py-1.5 rounded-full bg-[#AFC8FF]/30 hover:bg-[#AFC8FF]/60 text-xs font-bold text-[#25283B] cursor-pointer transition" data-prompt="I'd like to join a beach cleanup this weekend. Does it provide meals, and can you help me register?">Find weekend beach cleanup</button>
+        <button class="chip-btn px-3.5 py-1.5 rounded-full bg-[#BCEBD8]/40 hover:bg-[#BCEBD8]/80 text-xs font-bold text-[#234e41] cursor-pointer transition" data-prompt="Check my registration status and QR passes">Check registration status</button>
+        <button class="chip-btn px-3.5 py-1.5 rounded-full bg-[#CBB8F2]/40 hover:bg-[#CBB8F2]/70 text-xs font-bold text-[#25283B] cursor-pointer transition" data-prompt="Recommend urban tree planting or forest volunteering near KL">Urban forest planting near KL</button>
+        <button class="chip-btn px-3.5 py-1.5 rounded-full bg-[#F3C5DB]/40 hover:bg-[#F3C5DB]/70 text-xs font-bold text-[#25283B] cursor-pointer transition" data-prompt="Are there any STEM tutoring programmes in Petaling Jaya?">STEM tutoring in PJ</button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="chat-feed" class="flex-1 space-y-4 overflow-y-auto max-h-[460px] pr-1"></div>
+
+      <!-- Input Box -->
+      <form id="chat-form" class="flex items-center gap-2 pt-3 border-t border-slate-100">
+        <input id="chat-input" type="text" placeholder="Ask RAFIQ anything (e.g., 'Find a beach cleanup with Halal meals and help me register')..." class="flex-1 px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" required />
+        <button type="submit" class="px-5 py-3 rounded-2xl bg-[#25283B] text-white font-bold text-sm hover:opacity-95 transition flex items-center gap-1.5 cursor-pointer">
+          <span>Send</span><span class="material-symbols-outlined text-base">send</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let currentUser = null;
+    const chatFeed = document.getElementById('chat-feed');
+
+    function appendMessage(sender, html) {
+      const wrap = document.createElement('div');
+      wrap.className = sender === 'user' ? 'flex justify-end mula-fade-up' : 'flex justify-start mula-fade-up';
+      wrap.innerHTML = sender === 'user'
+        ? `<div class="max-w-[82%] px-4 py-3 rounded-2xl rounded-br-sm bg-[#25283B] text-white text-sm">${window.MulaAPI.escapeHtml(html)}</div>`
+        : `<div class="max-w-[90%] space-y-3">${html}</div>`;
+      chatFeed.appendChild(wrap);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function formatMarkdownBold(text) {
+      return window.MulaAPI.escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    async function sendPrompt(message) {
+      if (!message.trim()) return;
+      appendMessage('user', message);
+
+      const typingId = 'typing-' + Date.now();
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'px-4 py-3 rounded-2xl bg-white border border-slate-100 text-xs text-[#777B8C] inline-flex items-center gap-2';
+      typingDiv.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">progress_activity</span>RAFIQ is scanning your profile & live programmes...';
+      chatFeed.appendChild(typingDiv);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+
+      try {
+        const res = await window.MulaAPI.request('/rafiq/chat', {
+          method: 'POST',
+          body: { userId: currentUser?.userId || 'VOL-1001', message }
+        });
+        document.getElementById(typingId)?.remove();
+        document.getElementById('gemini-mode-badge').textContent = res.liveGemini ? 'Gemini Live Connected' : 'Smart Match Engine';
+
+        let cardHtml = `<div class="px-4 py-3.5 rounded-2xl rounded-bl-sm bg-white border border-slate-100 text-sm text-[#25283B] leading-relaxed shadow-sm">${formatMarkdownBold(res.reply)}</div>`;
+
+        if (res.matchedProgramme && res.intent !== 'REGISTRATION_STATUS') {
+          const p = res.matchedProgramme;
+          const af = res.autoFill || {};
+          const formId = 'hitl-form-' + Date.now();
+          cardHtml += `
+            <div class="p-5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF] space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#25283B] text-[#BCEBD8] text-[11px] font-bold">Zero-Typing Pre-Fill Card</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[11px] font-bold">${p.matchScore}% AI Match</span>
+              </div>
+              <div>
+                <div class="font-display font-bold text-base text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</div>
+                <div class="text-xs text-[#777B8C]">${p.date} • ${p.timeRange} • Departure: <strong>${window.MulaAPI.escapeHtml(p.departureGate)}</strong></div>
+              </div>
+              <form id="${formId}" class="grid sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <div class="text-[#777B8C]">Volunteer</div>
+                  <div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(af.fullName || 'Nicole Tan')}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <label class="text-[#777B8C] block">T-Shirt Size</label>
+                  <select name="tshirt" class="font-bold text-[#25283B] bg-transparent w-full focus:outline-none">
+                    ${['XS','S','M','L','XL','XXL'].map(s => `<option ${af.tshirtSize === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                  <label class="text-[#777B8C] block">Meal & Allergy</label>
+                  <input name="diet" value="${window.MulaAPI.escapeHtml(af.dietaryPref || 'Halal')}" class="font-bold text-[#25283B] bg-transparent w-full focus:outline-none" />
+                </div>
+                <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] text-[#777B8C]">Allergies pulled from profile: <strong>${window.MulaAPI.escapeHtml(af.allergies || 'None')}</strong></span>
+                  <button type="submit" class="px-5 py-2 rounded-full bg-[#25283B] text-white font-bold text-xs hover:opacity-90 transition cursor-pointer">
+                    Confirm & Book Slot (HITL)
+                  </button>
+                </div>
+              </form>
+            </div>`;
+
+          appendMessage('rafiq', cardHtml);
+          document.getElementById(formId)?.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            try {
+              const reg = await window.MulaAPI.request('/registrations', {
+                method: 'POST',
+                body: {
+                  userId: af.userId || currentUser.userId,
+                  programmeId: p.programmeId,
+                  tshirtSize: fd.get('tshirt'),
+                  dietaryPref: fd.get('diet'),
+                  allergies: af.allergies || 'None'
+                }
+              });
+              appendMessage('rafiq', `
+                <div class="p-4 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 space-y-2 text-sm text-[#25283B]">
+                  <div class="font-bold flex items-center gap-1.5 text-[#234e41]"><span class="material-symbols-outlined">verified</span>Slot Confirmed & Digital QR Pass Issued!</div>
+                  <div class="text-xs">Token: <code class="font-bold bg-white px-2 py-0.5 rounded">${reg.qrToken}</code> • Departure Gate: <strong>${window.MulaAPI.escapeHtml(p.departureGate)}</strong></div>
+                  <a href="./registrations.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#25283B] underline">Open Digital QR Pass →</a>
+                </div>`);
+              window.MulaAPI.showToast('Booking confirmed!', 'success');
+            } catch (err) {
+              appendMessage('rafiq', `<div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">${window.MulaAPI.escapeHtml(err.message)}</div>`);
+            }
+          });
+          return;
+        }
+
+        appendMessage('rafiq', cardHtml);
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        appendMessage('rafiq', `<div class="p-3.5 rounded-2xl bg-red-50 text-red-700 text-xs">${window.MulaAPI.escapeHtml(err.message)}</div>`);
+      }
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const val = input.value;
+      input.value = '';
+      sendPrompt(val);
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => sendPrompt(btn.dataset.prompt));
+    });
+
+    (async function init() {
+      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      window.MulaNav.renderVolunteerShell('rafiq');
+      appendMessage('rafiq', `<div class="px-4 py-3.5 rounded-2xl bg-white border border-slate-100 text-sm text-[#25283B]">Hi <strong>${window.MulaAPI.escapeHtml(currentUser?.fullName || 'Volunteer')}</strong>! I'm <strong>RAFIQ</strong>. Ask me to match you with verified Klang Valley events, pull your saved shirt/dietary profile, or check your QR passes.</div>`);
+      const ask = new URLSearchParams(window.location.search).get('ask');
+      if (ask) sendPrompt(ask);
+    })();
+  </script>
+</body>
+</html>
