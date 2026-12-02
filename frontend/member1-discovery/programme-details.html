@@ -19,6 +19,23 @@
     <div id="detail-root" class="space-y-6"></div>
   </main>
 
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-3 gap-8 items-center">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5" id="details-footer-brand"></div>
+        <p class="text-xs text-[#777B8C] leading-relaxed">Empowering communities through smart, purpose-driven volunteering and impact acceleration.</p>
+      </div>
+      <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-bold text-[#25283B]">
+        <a href="./explore.html" class="hover:text-[#455E8E]">Programmes</a>
+        <a href="./registrations.html" class="hover:text-[#455E8E]">Transcripts</a>
+        <a href="./index.html#how-it-works" class="hover:text-[#455E8E]">Guidelines</a>
+        <a href="#" class="hover:text-[#455E8E]">Privacy &amp; Terms</a>
+      </nav>
+      <div class="md:text-right text-xs text-[#777B8C]">© 2025 MULA Volunteer Portal. All rights reserved.</div>
+    </div>
+  </footer>
+
   <!-- Floating Registration Bar -->
   <div id="floating-bar" class="fixed bottom-0 inset-x-0 z-30 glass-card border-t border-white/80 py-3.5 px-4 sm:px-8">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -98,6 +115,9 @@
     let currentUser = null;
     let currentProgramme = null;
     let userRegistration = null;
+
+    document.getElementById('details-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
+      '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
 
     // Countdown to event date
     function renderCountdown(dateStr, containerId) {
