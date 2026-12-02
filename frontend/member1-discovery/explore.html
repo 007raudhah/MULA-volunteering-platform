@@ -363,7 +363,7 @@
                 <span class="w-2 h-2 rounded-full bg-[#3B6758]"></span>
                 <span class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide flex-1">${window.MulaAPI.escapeHtml(p.timeRange)}</span>
                 ${activeUser
-                  ? `<button onclick="quickRegister('${p.programmeId}')" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold hover:opacity-90 transition cursor-pointer">Register Now</button>`
+                  ? `<a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold hover:opacity-90 transition">View Details</a>`
                   : `<button onclick="guestRegister('${p.programmeId}')" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold hover:opacity-90 transition cursor-pointer">Log In to Register</button>`}
               </div>
             </div>
@@ -415,6 +415,7 @@
       window.MulaAPI.openModal('qreg-modal');
     }
     document.getElementById('guest-modal-close').addEventListener('click', () => window.MulaAPI.closeModal('guest-modal'));
+    document.getElementById('qreg-close').addEventListener('click', () => window.MulaAPI.closeModal('qreg-modal'));
 
     // Quick registration submit — same /registrations endpoint the details page uses
     document.getElementById('qreg-confirm').addEventListener('click', async () => {
