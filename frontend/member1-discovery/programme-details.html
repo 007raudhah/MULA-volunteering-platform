@@ -433,19 +433,6 @@
             <p class="text-[11px] text-[#777B8C] italic pt-1">${window.MulaAPI.escapeHtml(C.providedNote)}</p>
           </div>
         </section>
-
-        <!-- ============ REVIEWS ============ -->
-        <section class="rounded-3xl p-6 sm:p-7 space-y-4 bg-white border border-slate-100 shadow-sm">
-          <h2 class="font-display text-lg font-extrabold text-[#25283B]">Post-Event Safety & Vibe Check-Ins</h2>
-          ${feedbacks.length === 0 ? `<p class="text-sm text-[#777B8C]">No reviews logged for this session yet.</p>` : feedbacks.map(f => `
-            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-1">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span>${window.MulaAPI.escapeHtml(f.userName)} • <span class="text-[#3B6758]">${window.MulaAPI.escapeHtml(f.vibeTag)}</span></span>
-                <span class="text-amber-500">${'★'.repeat(f.rating)}</span>
-              </div>
-              <p class="text-sm text-[#777B8C]">${window.MulaAPI.escapeHtml(f.comment)}</p>
-            </div>`).join('')}
-        </section>
       `;
 
       renderCountdown(p.date, 'rollcall-countdown');
