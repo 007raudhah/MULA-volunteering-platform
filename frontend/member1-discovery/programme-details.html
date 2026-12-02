@@ -437,6 +437,16 @@
       document.getElementById('bar-title').textContent = p.title;
       document.getElementById('bar-slots').textContent = `${slotsLeft} slots left • ${p.date} (${p.hub})`;
       document.getElementById('bar-rafiq-btn').href = `./rafiq.html?ask=${encodeURIComponent('Can you help me register for ' + p.title)}`;
+
+      // Floating bar CTA: disabled 'Reserved' once the volunteer holds a registration on this programme
+      const barBtn = document.getElementById('open-reg-modal-btn');
+      if (passActive) {
+        barBtn.textContent = 'Reserved ✓';
+        barBtn.disabled = true;
+        barBtn.classList.remove('bg-[#25283B]', 'shadow-lg', 'hover:opacity-95', 'cursor-pointer');
+        barBtn.classList.add('bg-[#BCEBD8]', 'text-[#234e41]', 'cursor-not-allowed');
+        barBtn.onclick = null;
+      }
     }
 
     async function cancelMyRegistration(regId) {
