@@ -95,7 +95,7 @@
   const PUBLIC_DRAWER_ITEMS = (base) => [
     // Logged-in volunteer sidebar — de-duplicated against the top bar
     // (Home / Explore / Partner live in the top bar; My Passes pill covers quick access)
-    { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
+    { key: 'home', icon: 'home', label: 'Home', href: `${base}/member1-discovery/index.html` },
     { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
     { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
     { key: 'notifications', icon: 'notifications', label: 'Notifications', href: `${base}/member2-account/notifications.html` },
@@ -179,7 +179,7 @@
     };
 
     const items = [
-      { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
+      { key: 'home', icon: 'home', label: 'Home', href: `${base}/member1-discovery/index.html` },
       { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
       { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
       { key: 'notifications', icon: 'notifications', label: 'Notifications', href: `${base}/member2-account/notifications.html` },
