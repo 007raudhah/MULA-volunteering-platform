@@ -203,7 +203,8 @@
             </div>`).join('')}
         </section>
 
-        <!-- ============ ROLL-CALL COUNTDOWN ============ -->
+        <!-- ============ ROLL-CALL COUNTDOWN (registered volunteers only) ============ -->
+        ${passActive ? `
         <section class="rounded-3xl p-6 sm:p-7 space-y-4 border border-white/80 shadow-sm" style="background: linear-gradient(115deg, #AFC8FF1f 0%, #CBB8F21a 45%, #BCEBD826 100%);">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -220,6 +221,7 @@
             <p class="text-xs text-[#25283B]/85 leading-relaxed"><strong>${window.MulaAPI.escapeHtml(C.shuttleTitle)}:</strong> ${C.shuttleBody}</p>
           </div>
         </section>
+        ` : ''}
 
         ${passActive ? `
         <!-- ============ MULA ACTIVITY PASS ============ -->
@@ -253,7 +255,8 @@
           </div>
         </section>` : ''}
 
-        <!-- ============ ENROLLMENT RECORD ============ -->
+        <!-- ============ ENROLLMENT RECORD (registered volunteers only) ============ -->
+        ${passActive ? `
         <section class="rounded-3xl p-6 sm:p-7 space-y-4 bg-white border border-slate-100 shadow-sm">
           <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#455E8E] inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#25283B]"></span>Your Enrollment Record</span>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -283,6 +286,7 @@
             <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold">Lock Window Open</span>
           </div>
         </section>
+        ` : ''}
 
         <!-- ============ NGO DOSSIER ============ -->
         <section class="rounded-3xl p-6 sm:p-7 space-y-4 bg-white border border-slate-100 shadow-sm">
