@@ -143,11 +143,58 @@
     </section>
   </main>
 
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid md:grid-cols-4 gap-8">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5" id="partner-footer-brand"></div>
+        <p class="text-xs text-[#777B8C] leading-relaxed">Bridging purposeful NGO initiatives with dynamic youth volunteers through human-centered digital intelligence.</p>
+      </div>
+      <div>
+        <div class="font-display font-bold text-sm text-[#25283B] mb-3">Platform</div>
+        <ul class="space-y-2 text-xs text-[#777B8C]">
+          <li><a href="../member1-discovery/index.html" class="hover:text-[#25283B]">About MULA</a></li>
+          <li><a href="../member1-discovery/explore.html" class="hover:text-[#25283B]">Explore Programmes</a></li>
+          <li><a href="../member1-discovery/index.html#how-it-works" class="hover:text-[#25283B]">How It Works</a></li>
+          <li><a href="../member1-discovery/rafiq.html" class="hover:text-[#25283B]">Meet RAFIQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-display font-bold text-sm text-[#25283B] mb-3">Partners &amp; Support</div>
+        <ul class="space-y-2 text-xs text-[#777B8C]">
+          <li><a href="./ngo-register.html" class="hover:text-[#25283B]">Register Your Organisation</a></li>
+          <li><a href="./ngo-proposal.html" class="hover:text-[#25283B]">Submit a Proposal</a></li>
+          <li><a href="mailto:admin@mula.org.my?subject=Partnership%20Support%20Request%20%E2%80%94%20MULA%20Admin%20Desk" class="hover:text-[#25283B]">Contact Us</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="font-display font-bold text-sm text-[#25283B] mb-3">Legal &amp; Social</div>
+        <ul class="space-y-2 text-xs text-[#777B8C]">
+          <li><a href="#" class="hover:text-[#25283B]">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-[#25283B]">Terms &amp; Conditions</a></li>
+        </ul>
+        <div class="flex items-center gap-2 mt-3">
+          <a href="#" aria-label="Website" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#25283B] hover:bg-[#AFC8FF]/30"><span class="material-symbols-outlined text-sm">public</span></a>
+          <a href="#" aria-label="Community" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#25283B] hover:bg-[#AFC8FF]/30"><span class="material-symbols-outlined text-sm">share</span></a>
+          <a href="mailto:admin@mula.org.my" aria-label="Email" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#25283B] hover:bg-[#AFC8FF]/30"><span class="material-symbols-outlined text-sm">mail</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777B8C]">
+        <span>© 2025 MULA. All rights reserved.</span>
+        <span>Luminous Community Initiative</span>
+      </div>
+    </div>
+  </footer>
+
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     window.MulaNav.renderPublicHeader('partner');
+    document.getElementById('partner-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
+      '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
     // Contact Partnership Support routes to the MULA Admin desk (Sarah Chen, Super Admin)
     document.getElementById('contact-support-link').href =
       'mailto:admin@mula.org.my?cc=sarah.chen@mula.org.my&subject=' + encodeURIComponent('Partnership Support Request — MULA Admin Desk') +
