@@ -179,6 +179,18 @@
       const rows = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(currentUser.userId)}`);
       allRows = rows || [];
 
+      // Fetch vibe check-ins (feedback) to determine e-certificate issuance state:
+      // a certificate is ISSUED once the volunteer submitted their post-event feedback for that programme.
+      window.__mulaFeedbackCache = [];
+      for (const item of allRows) {
+        if (item.registration.status !== 'CHECKED_IN') continue;
+        try {
+          const detail = await window.MulaAPI.request(`/programmes/detail?id=${encodeURIComponent(item.registration.programmeId)}&userId=${encodeURIComponent(currentUser.userId)}`);
+          const mine = (detail.feedbacks || []).find(f => f.userId === currentUser.userId);
+          if (mine) window.__mulaFeedbackCache.push(mine);
+        } catch (_) {}
+      }
+
       // Build month filter options from data
       const months = new Set();
       for (const item of allRows) {
@@ -246,11 +258,13 @@
         const isPast = cls === 'COMPLETED';
         const isCancelled = cls === 'CANCELLED';
         const days = p ? daysUntil(p.date) : 0;
+        // Per-programme credit hours parsed from programme-content.js (e.g. '+4.0 Co-Curricular Credit Hours')
+        const creditHours = (C.creditHours.match(/\+\d+\.\d/) || ['+4.0'])[0];
 
         // Status pill on the photo
         const pill = status === 'CHECKED_IN' ? '<span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Completed & Verified</span>'
           : isCancelled ? '<span class="px-3 py-1.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold shadow-sm">Cancelled</span>'
-          : `<span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#3B6758]"></span>Confirmed Spot #${r.regId.slice(-1)}</span>`;
+          : `<span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#3B6758]"></span>Confirmed Spot — ${window.MulaAPI.escapeHtml(C.seatNo)}</span>`;
 
         // Top alert line (upcoming only)
         const alertLine = cls === 'UPCOMING' && p ? `
@@ -259,10 +273,10 @@
             <span class="text-[#7a2e4e]/60">•</span> ${window.MulaAPI.escapeHtml(p.shuttleInfo || C.shuttleTitle)}
           </span>` : '';
 
-        // Credit badge (completed)
+        // Credit badge (completed) — uses this programme's actual credit hours
         const creditBadge = status === 'CHECKED_IN' ? `
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#BCEBD8]/50 text-[#234e41] text-[11px] font-bold">
-            <span class="material-symbols-outlined text-sm">school</span>+4.0 Hours Credited to Co-Curricular Transcript
+            <span class="material-symbols-outlined text-sm">school</span>${window.MulaAPI.escapeHtml(creditHours)} Hours Credited to Co-Curricular Transcript
           </span>` : '';
 
         // Cancelled notice
@@ -285,15 +299,29 @@
               <span class="material-symbols-outlined text-sm">cancel</span>Cancel Registration
             </button>`;
         } else if (status === 'CHECKED_IN') {
-          actions = `
-            <button onclick="openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#AFC8FF]/20 transition">
-              <span class="material-symbols-outlined text-sm">qr_code_2</span>View QR Code
+          // E-certificate lifecycle: 'Pending E-Certificate' after attendance, 'Download E-Certificate' once issued.
+          // Issued when the volunteer has submitted their 2-hour post-event vibe check-in (feedback on record).
+          let certStatus = 'PENDING';
+          try {
+            const hasFeedback = (window.__mulaFeedbackCache || []).some(f => f.programmeId === r.programmeId && f.userId === r.userId);
+            if (hasFeedback) certStatus = 'ISSUED';
+          } catch (_) {}
+          actions = certStatus === 'ISSUED' ? `
+            <button onclick="downloadCertificate('${r.programmeId}', '${window.MulaAPI.escapeHtml(r.programmeTitle).replace(/'/g, "\\'")}', '${r.regId}')" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition">
+              <span class="material-symbols-outlined text-sm">download</span>Download E-Certificate
             </button>
+            <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">
+              <span class="material-symbols-outlined text-sm">info</span>View Details
+            </a>`
+          : `
+            <span class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">hourglass_top</span>Pending E-Certificate
+            </span>
             <button onclick="openFbModal('${r.programmeId}')" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#AFC8FF]/20 transition">
               <span class="material-symbols-outlined text-sm">star</span>2h Vibe Check-In
             </button>
             <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">
-              <span class="material-symbols-outlined text-sm">receipt_long</span>View in Transcript
+              <span class="material-symbols-outlined text-sm">info</span>View Details
             </a>`;
         } else if (isCancelled) {
           actions = `
@@ -327,7 +355,7 @@
                   <span class="material-symbols-outlined text-base text-[#455E8E] mt-0.5">calendar_month</span>
                   <div>
                     <div class="text-sm font-bold text-[#25283B]">${p ? fmtDate(p.date) : ''}</div>
-                    <div class="text-[11px] text-[#777B8C]">${p ? window.MulaAPI.escapeHtml(p.timeRange) : ''} ${isPast ? '(Completed)' : '(4.0 hrs accredited)'}</div>
+                    <div class="text-[11px] text-[#777B8C]">${p ? window.MulaAPI.escapeHtml(p.timeRange) : ''} ${isPast ? '(Completed)' : `(${window.MulaAPI.escapeHtml(creditHours)} hrs accredited)`}</div>
                   </div>
                 </div>
                 <div class="flex items-start gap-2">
@@ -402,6 +430,42 @@
       await window.MulaAPI.request('/registrations/cancel', { method: 'POST', body: { regId, userId: currentUser.userId } });
       window.MulaAPI.showToast('Registration cancelled cleanly (0 strikes).', 'info');
       loadRegistrations();
+    }
+
+    // E-Certificate download: generates a signed SVG certificate with the volunteer's name,
+    // programme, date and verified credit hours, and saves it locally.
+    function downloadCertificate(programmeId, programmeTitle, regId) {
+      const C = window.MulaProgrammeContent.getContent(programmeId);
+      const creditHours = (C.creditHours.match(/\+\d+\.\d/) || ['+4.0'])[0];
+      const p = allRows.find(x => x.registration.programmeId === programmeId)?.programme;
+      const dateStr = p ? fmtShort(p.date) : '';
+      const esc = window.MulaAPI.escapeHtml;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+        <rect width="900" height="620" rx="24" fill="#FAFAFD"/>
+        <rect x="20" y="20" width="860" height="580" rx="18" fill="#ffffff" stroke="#AFC8FF" stroke-width="2"/>
+        <rect x="40" y="40" width="820" height="540" rx="12" fill="none" stroke="#BCEBD8" stroke-width="1.5"/>
+        <text x="450" y="110" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#455E8E" letter-spacing="4">MULA CERTIFICATE OF PARTICIPATION</text>
+        <text x="450" y="150" text-anchor="middle" font-family="Arial" font-size="12" fill="#777B8C">Officially accredited via the MULA AI-Powered Volunteering Platform</text>
+        <text x="450" y="215" text-anchor="middle" font-family="Arial" font-size="13" fill="#777B8C">This certifies that</text>
+        <text x="450" y="255" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#25283B">${esc(currentUser.fullName)}</text>
+        <text x="450" y="295" text-anchor="middle" font-family="Arial" font-size="13" fill="#777B8C">has successfully participated in</text>
+        <text x="450" y="335" text-anchor="middle" font-family="Arial" font-size="22" font-weight="bold" fill="#25283B">${esc(programmeTitle)}</text>
+        <text x="450" y="375" text-anchor="middle" font-family="Arial" font-size="13" fill="#777B8C">on ${esc(dateStr)} • ${esc(C.eyebrow)}</text>
+        <text x="450" y="425" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#3B6758">${esc(creditHours)} Co-Curricular Credit Hours — Verified</text>
+        <text x="450" y="475" text-anchor="middle" font-family="Arial" font-size="11" fill="#777B8C">Registration Ref: ${esc(regId)} • Verify at /checkin with the MULA registry</text>
+        <line x1="620" y1="530" x2="830" y2="530" stroke="#25283B" stroke-width="1"/>
+        <text x="725" y="550" text-anchor="middle" font-family="Arial" font-size="11" fill="#25283B">MULA Operations Desk</text>
+      </svg>`;
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MULA-E-Certificate-${regId}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      window.MulaAPI.showToast('E-Certificate downloaded!', 'success');
     }
 
     (async function init() {

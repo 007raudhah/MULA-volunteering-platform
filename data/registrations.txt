@@ -6,6 +6,6 @@ REG-5004|VOL-1004|Marcus Lim|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MUL
 REG-5005|VOL-1005|Priya Nair|PRG-2004|Ampang Shelter Care & Enrichment Morning|MULA-QR-PN2026-5005|CHECKED_IN|2026-11-22T16:45:00|M|Vegetarian|Tree Nuts
 REG-5006|VOL-1003|Aina Sofea|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-AS2026-5006|CANCELLED|2026-11-18T08:00:00|S|Halal|None
 REG-5007|VOL-1002|Danial Hakim|PRG-2003|Kuala Lumpur Saturday Night Food Rescue & Distribution|MULA-QR-DH2026-5007|CANCELLED|2026-12-02T21:15:08|L|Halal|Shellfish
-REG-5008|VOL-1008|Test Newbie|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MULA-QR-TN2026-5008|CONFIRMED|2026-12-02T23:44:38|M|Halal|None
+REG-5008|VOL-1008|Test Newbie|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MULA-QR-TN2026-5008|CHECKED_IN|2026-12-02T23:44:38|M|Halal|None
 REG-5009|VOL-1001|Nicole Tan|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-NT2026-5009|CANCELLED|2026-12-03T01:10:12|M|Halal|Peanuts
 REG-5010|VOL-1001|Nicole Tan|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-NT2026-5010|CONFIRMED|2026-12-03T01:15:54|M|Halal|Peanuts
