@@ -102,8 +102,6 @@
     { divider: true },
     { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
     { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
-    { key: 'scanner', icon: 'qr_code_scanner', label: 'Event-Day QR Scanner', href: `${base}/member1-discovery/qr-scanner.html` },
-    { key: 'onboarding', icon: 'checklist', label: '5-Step Onboarding', href: `${base}/member2-account/onboarding.html` },
     { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
     { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
   ];
@@ -187,8 +185,6 @@
       { divider: true },
       { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
       { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
-      { key: 'scanner', icon: 'qr_code_scanner', label: 'Event-Day QR Scanner', href: `${base}/member1-discovery/qr-scanner.html` },
-      { key: 'onboarding', icon: 'checklist', label: '5-Step Onboarding', href: `${base}/member2-account/onboarding.html` },
       { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
       { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
     ];

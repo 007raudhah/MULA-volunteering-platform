@@ -159,7 +159,9 @@
         } else {
           window.MulaAPI.setCurrentUser(user);
           window.MulaAPI.showToast(`Welcome back, ${user.fullName}!`, 'success');
-          setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('..' + user.dashboardRoute)); }, 450);
+          // onboardingComplete=true bypasses the wizard; otherwise backend dashboardRoute sends them to onboarding
+          const fallback = user.onboardingComplete ? '../member1-discovery/index.html' : ('..' + user.dashboardRoute);
+          setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute(fallback)); }, 450);
         }
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
@@ -179,8 +181,15 @@
           }
         });
         window.MulaAPI.setCurrentUser(user);
-        window.MulaAPI.showToast('Account created! Launching 5-step onboarding...', 'success');
-        setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('./onboarding.html')); }, 550);
+        // Conditional onboarding gating: brand-new accounts must complete the 5-step wizard;
+        // returning accounts with onboardingComplete=true skip straight to the dashboard.
+        if (user.onboardingComplete) {
+          window.MulaAPI.showToast('Account created! Taking you to your dashboard...', 'success');
+          setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('../member1-discovery/index.html')); }, 550);
+        } else {
+          window.MulaAPI.showToast('Account created! Launching 5-step onboarding...', 'success');
+          setTimeout(() => { window.MulaAPI.navigateTo('./onboarding.html'); }, 550);
+        }
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }

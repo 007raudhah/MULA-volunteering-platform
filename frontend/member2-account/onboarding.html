@@ -238,7 +238,9 @@
         document.getElementById('ob-summary').textContent = `Saved for ${updated.fullName} • Hub: ${updated.preferredHub} (${updated.travelRadiusKm}km) • Shirt: ${updated.tshirtSize} • Catering: ${updated.dietaryPref} • Synergy Score: ${updated.synergyScore}%`;
         step = 6;
         renderStep();
-        window.MulaAPI.showToast('Onboarding saved to users.txt!', 'success');
+        window.MulaAPI.showToast('Onboarding complete! Taking you to your dashboard...', 'success');
+        // Backend persists onboardingComplete=true in users.txt; refresh session then go to dashboard
+        setTimeout(() => { window.MulaAPI.navigateTo('../member1-discovery/index.html'); }, 1100);
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }
@@ -247,6 +249,13 @@
     (async function init() {
       currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
       window.MulaNav.renderVolunteerShell('onboarding');
+      // Route guard: volunteers who already finished onboarding go straight to the dashboard.
+      // They can edit saved preferences anytime via My Profile / Settings instead.
+      if (currentUser && currentUser.onboardingComplete) {
+        window.MulaAPI.showToast('Your onboarding is already complete — redirecting to your dashboard.', 'info');
+        setTimeout(() => { window.MulaAPI.navigateTo('../member1-discovery/index.html'); }, 600);
+        return;
+      }
       if (currentUser) {
         document.getElementById('ob-name').value = currentUser.fullName || '';
         document.getElementById('ob-phone').value = currentUser.phone || '';
