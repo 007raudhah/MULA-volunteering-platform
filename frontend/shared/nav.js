@@ -207,16 +207,6 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-slate-200/80 text-xs">
-              <span class="text-[#777B8C] font-medium">Demo Persona:</span>
-              <select id="mula-persona-switch" class="bg-transparent font-semibold text-[#25283B] focus:outline-none cursor-pointer">
-                <option value="VOL-1001" ${user.userId === 'VOL-1001' ? 'selected' : ''}>Nicole Tan (Active)</option>
-                <option value="VOL-1002" ${user.userId === 'VOL-1002' ? 'selected' : ''}>Danial Hakim (Flagged)</option>
-                <option value="VOL-1003" ${user.userId === 'VOL-1003' ? 'selected' : ''}>Aina Sofea (Suspended)</option>
-                <option value="VOL-1004" ${user.userId === 'VOL-1004' ? 'selected' : ''}>Marcus Lim (Vegan/XL)</option>
-              </select>
-            </div>
-
             ${activeKey !== 'rafiq' ? `
             <a href="${base}/member1-discovery/rafiq.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/70 transition" title="Open RAFIQ AI assistant">
               <span class="material-symbols-outlined text-base">auto_awesome</span>
@@ -277,7 +267,6 @@
     const closeBtn = document.getElementById('mula-drawer-close');
     const backdrop = document.getElementById('mula-drawer-backdrop');
     const overlay = document.getElementById('mula-drawer-overlay');
-    const switcher = document.getElementById('mula-persona-switch');
     const logoutBtn = document.getElementById('mula-logout-btn');
 
     const openDrawer = () => {
@@ -293,17 +282,6 @@
     backdrop?.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeDrawer();
-    });
-
-    switcher?.addEventListener('change', async (e) => {
-      try {
-        const fresh = await window.MulaAPI.request(`/users/profile?userId=${encodeURIComponent(e.target.value)}`);
-        window.MulaAPI.setCurrentUser(fresh);
-        window.MulaAPI.showToast(`Switched demo profile to ${fresh.fullName}`, 'success');
-        setTimeout(() => window.location.reload(), 350);
-      } catch (err) {
-        window.MulaAPI.showToast(err.message, 'error');
-      }
     });
 
     logoutBtn?.addEventListener('click', () => {

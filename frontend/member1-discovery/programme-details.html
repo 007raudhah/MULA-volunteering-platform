@@ -12,7 +12,7 @@
   <div id="mula-nav-root"></div>
 
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <a href="./explore.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#455E8E] hover:underline">
+    <a id="back-link" href="./explore.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#455E8E] hover:underline">
       <span class="material-symbols-outlined text-base">arrow_back</span>Back to Explore Programmes
     </a>
 
@@ -112,6 +112,14 @@
 
     document.getElementById('details-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
       '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
+
+    // Context-aware back link: arriving from My Registrations (e.g. via Re-register)
+    // returns there; everything else goes back to Explore Programmes.
+    const backLink = document.getElementById('back-link');
+    if (document.referrer.includes('registrations.html')) {
+      backLink.href = './registrations.html';
+      backLink.innerHTML = '<span class="material-symbols-outlined text-base">arrow_back</span>Back to My Registrations';
+    }
 
     // Countdown to event date
     function renderCountdown(dateStr, containerId) {
