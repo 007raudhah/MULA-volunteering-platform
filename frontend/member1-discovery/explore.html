@@ -93,12 +93,26 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="space-y-1">
-          <h2 class="font-display text-3xl font-extrabold text-[#25283B]">All Programmes</h2>
-          <p class="text-sm text-[#777B8C]" id="all-count-sub">Showing verified programmes</p>
+          <span class="block text-[11px] font-bold uppercase tracking-widest text-[#455E8E]">Comprehensive Directory</span>
+          <h2 class="font-display text-4xl font-extrabold text-[#25283B]">Explore All Programmes</h2>
+          <p class="text-sm text-[#777B8C]">Discover vetted non-profit projects verified by the National Volunteer Corps standards.</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#234e41]"><span class="material-symbols-outlined text-base text-[#3B6758]">verified</span>100% NGO Safeguarded &amp; Verified</span>
+        <div class="text-right space-y-0.5">
+          <div class="text-sm font-bold text-[#25283B]" id="all-count-sub">Showing verified programmes</div>
+          <div class="text-xs text-[#777B8C]" id="all-updated-sub">Updated just now</div>
+        </div>
       </div>
       <div id="programmes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mula-stagger"></div>
+
+      <!-- Load more + back to top -->
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="load-more-btn" class="hidden px-6 py-3 rounded-full bg-white border border-slate-200 shadow-sm text-sm font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 transition cursor-pointer inline-flex items-center gap-2">
+          Load More Opportunities (<span id="load-more-count">0</span>)
+        </button>
+        <button id="back-to-top-btn" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[#25283B] hover:bg-[#AFC8FF]/20 transition cursor-pointer" aria-label="Back to top">
+          <span class="material-symbols-outlined text-lg">arrow_upward</span>
+        </button>
+      </div>
     </section>
 
     <!-- ============ JOIN CTA (guest-only) ============ -->
@@ -192,6 +206,7 @@
     let savedOnly = false;
     let activeUser = null;
     let allProgrammes = [];
+    const pageLoadedAt = Date.now();
 
     document.getElementById('explore-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
       '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
@@ -205,14 +220,23 @@
       'Environment & Climate': 'bg-[#BCEBD8]/70 text-[#234e41]'
     };
 
-    async function loadProgrammes() {
+    // Pagination state for the All Programmes grid
+    const PAGE_SIZE = 6;
+    let visibleCount = PAGE_SIZE;
+
+    async function loadProgrammes(resetPagination = true) {
       const q = document.getElementById('search-input').value.trim();
       const hub = document.getElementById('hub-filter').value;
       const list = await window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(activeUser?.userId || '')}&q=${encodeURIComponent(q)}&category=${encodeURIComponent(selectedCategory)}&hub=${encodeURIComponent(hub)}`);
       allProgrammes = list;
+      if (resetPagination) visibleCount = PAGE_SIZE;
 
       document.getElementById('hero-count-badge').textContent = `${list.length} Verified Community Programmes Active Across Malaysia`;
-      document.getElementById('all-count-sub').textContent = `Showing ${list.length} Verified Programmes`;
+      document.getElementById('all-count-sub').textContent = `Showing ${Math.min(visibleCount, list.length)} of ${list.length} Verified Programmes`;
+
+      // "Updated N minutes ago" ticker
+      const mins = Math.max(0, Math.round((Date.now() - pageLoadedAt) / 60000));
+      document.getElementById('all-updated-sub').textContent = mins === 0 ? 'Updated just now' : `Updated ${mins} minute${mins === 1 ? '' : 's'} ago`;
 
       const bookmarks = activeUser?.bookmarks || [];
       const filtered = savedOnly ? list.filter(p => bookmarks.includes(p.programmeId)) : list;
@@ -274,11 +298,16 @@
 
     function renderAll(list, bookmarks) {
       const grid = document.getElementById('programmes-grid');
+      const loadBtn = document.getElementById('load-more-btn');
+      const loadCount = document.getElementById('load-more-count');
       if (list.length === 0) {
         grid.innerHTML = `<div class="col-span-full glass-card squircle p-10 text-center text-[#777B8C]">No verified programmes match your filters right now. Try clearing filters or asking RAFIQ AI.</div>`;
+        loadBtn.classList.add('hidden');
+        document.getElementById('all-count-sub').textContent = 'Showing 0 of 0 Verified Programmes';
         return;
       }
-      grid.innerHTML = list.map(p => {
+      const visible = list.slice(0, visibleCount);
+      grid.innerHTML = visible.map(p => {
         const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
         const isSaved = bookmarks.includes(p.programmeId);
         const isFull = p.status === 'FULL' || p.registeredCount >= p.quota;
@@ -318,7 +347,26 @@
             </div>
           </article>`;
       }).join('');
+
+      // Load More button: hidden when everything is already visible
+      const remaining = list.length - visibleCount;
+      if (remaining > 0) {
+        loadBtn.classList.remove('hidden');
+        loadCount.textContent = remaining;
+      } else {
+        loadBtn.classList.add('hidden');
+      }
     }
+
+    // Load More reveals the next batch of programmes
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+      visibleCount += PAGE_SIZE;
+      loadProgrammes(false);
+    });
+    // Back to top
+    document.getElementById('back-to-top-btn').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     // Guest flow: preserve the selected programme, prompt sign-in
     function guestRegister(programmeId) {
