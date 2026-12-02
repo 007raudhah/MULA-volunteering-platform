@@ -30,6 +30,7 @@
   </div>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     async function loadLogistics(programmeId) {
@@ -43,6 +44,18 @@
       void root.offsetWidth;
       root.classList.add('mula-fade-up');
       root.innerHTML = `
+        <section class="glass-card squircle overflow-hidden">
+          <div class="relative h-40 sm:h-48 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+            ${window.MulaImages.programmeImg(data.programme, 'w-full h-full object-cover')}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#25283B]/70 to-transparent"></div>
+            <div class="absolute bottom-4 left-5 text-white">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#BCEBD8]">Volunteer Preparation Dossier</div>
+              <div class="font-display text-xl sm:text-2xl font-extrabold">${window.MulaAPI.escapeHtml(data.programme.title)}</div>
+              <div class="text-xs text-white/80">${data.programme.date} • ${window.MulaAPI.escapeHtml(data.programme.venue || data.programme.hub)}</div>
+            </div>
+          </div>
+        </section>
+
         <div class="grid md:grid-cols-3 gap-6 mula-stagger">
           <section class="glass-card squircle p-6 space-y-3">
             <h2 class="font-display font-bold text-lg text-[#25283B]">Dry-Fit T-Shirt Distribution</h2>

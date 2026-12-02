@@ -85,6 +85,7 @@
   </div>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let currentUser = null;
@@ -128,10 +129,14 @@
         const canShowPass = r.status === 'CONFIRMED' || r.status === 'CHECKED_IN';
         const statusColor = r.status === 'CHECKED_IN' ? 'bg-[#BCEBD8] text-[#234e41]' : r.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-[#AFC8FF]/50 text-[#25283B]';
         return `
-          <div class="glass-card squircle p-6 space-y-4">
+          <div class="glass-card squircle overflow-hidden flex flex-col">
+            <div class="relative h-28 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+              ${p ? window.MulaImages.programmeImg(p, 'w-full h-full object-cover') : ''}
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor} shadow-sm">${r.status}</span>
+            </div>
+            <div class="p-6 space-y-4 flex-1">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor}">${r.status}</span>
                 <h2 class="font-display font-bold text-lg text-[#25283B] mt-2">${window.MulaAPI.escapeHtml(r.programmeTitle)}</h2>
                 <div class="text-xs text-[#777B8C]">${p ? `${p.date} • ${p.timeRange} • ${window.MulaAPI.escapeHtml(p.departureGate)}` : ''}</div>
               </div>
@@ -152,6 +157,7 @@
               </button>`}
               <button onclick="openFbModal('${r.programmeId}')" class="px-4 py-2 rounded-xl bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold cursor-pointer">2h Vibe Check-In</button>
               ${r.status === 'CONFIRMED' ? `<button onclick="cancelReg('${r.regId}')" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold cursor-pointer">Cancel</button>` : ''}
+            </div>
             </div>
           </div>`;
       }).join('');

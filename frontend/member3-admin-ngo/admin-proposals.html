@@ -50,6 +50,7 @@
   </div>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let allProposals = [];
@@ -96,9 +97,13 @@
       ws.classList.add('mula-fade-up');
       ws.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <span class="text-xs font-bold text-[#455E8E]">${p.proposalId} • ${window.MulaAPI.escapeHtml(p.ngoName)}</span>
-            <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h2>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+              ${window.MulaImages.programmeImg({ title: p.title, category: p.category }, 'w-full h-full object-cover', p.title)}
+            </div>
+            <div>
+              <span class="text-xs font-bold text-[#455E8E]">${p.proposalId} • ${window.MulaAPI.escapeHtml(p.ngoName)}</span>
+              <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h2>
             <div class="text-xs text-[#777B8C]">${p.category} • ${p.hub} • ${p.venue} • ${p.eventDate} (${p.quota} slots)</div>
           </div>
           <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-xs font-bold">${p.status}</span>

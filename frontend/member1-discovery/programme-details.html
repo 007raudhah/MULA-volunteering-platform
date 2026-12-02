@@ -89,6 +89,7 @@
   </div>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -105,11 +106,17 @@
 
       const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
       document.getElementById('detail-root').innerHTML = `
-        <section class="glass-card squircle p-6 sm:p-8 space-y-5">
+        <section class="glass-card squircle overflow-hidden">
+          <div class="relative h-52 sm:h-64 bg-gradient-to-br from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]">
+            ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
+            <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full bg-white/90 text-[#25283B] text-xs font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)}</span>
+              ${p.isVerified ? `<span class="px-3 py-1 rounded-full bg-[#25283B]/85 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm"><span class="material-symbols-outlined text-xs">verified</span>Admin Verified</span>` : ''}
+            </div>
+          </div>
+          <div class="p-6 sm:p-8 space-y-5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">${window.MulaAPI.escapeHtml(p.category)}</span>
             <span class="px-3 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-xs font-bold">${p.matchScore}% AI Suitability Match</span>
-            ${p.isVerified ? `<span class="px-3 py-1 rounded-full bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Admin Verified</span>` : ''}
           </div>
           <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h1>
           <p class="text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(p.description)}</p>
@@ -143,6 +150,7 @@
               <span>${p.registeredCount} / ${p.quota} Confirmed (${pct}%)</span>
             </div>
             <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:${pct}%"></div></div>
+          </div>
           </div>
         </section>
 

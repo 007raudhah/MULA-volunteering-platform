@@ -64,8 +64,10 @@
       <div class="lg:col-span-5 relative">
         <div class="glass-card squircle overflow-hidden">
           <div class="relative h-64 sm:h-72 bg-gradient-to-br from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]">
-            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect fill='%23AFC8FF' width='640' height='480'/%3E%3Ccircle cx='160' cy='200' r='80' fill='%23CBB8F2' opacity='0.7'/%3E%3Ccircle cx='420' cy='160' r='110' fill='%23BCEBD8' opacity='0.6'/%3E%3Ccircle cx='320' cy='330' r='130' fill='%23F3C5DB' opacity='0.55'/%3E%3C/svg%3E"
-                 alt="Volunteers collaborating at a community event" class="w-full h-full object-cover" />
+            <img src="https://images.unsplash.com/photo-1618453292459-53424b66bb6a?auto=format&fit=crop&w=900&q=80"
+                 alt="Youth volunteers cleaning a tropical coastline in Selangor"
+                 class="w-full h-full object-cover"
+                 onerror="this.onerror=null;this.src=window.MulaImages.svgFallback('MULA Volunteering');" />
             <span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/90 text-[#25283B] text-xs font-bold shadow-sm flex items-center gap-1.5">
               <span class="material-symbols-outlined text-sm text-[#3B6758]">person_check</span>AI Match: 4 Spaces
             </span>
@@ -334,6 +336,7 @@
   </footer>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     document.getElementById('footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
@@ -396,16 +399,19 @@
             ${list.slice(0, 3).map(p => {
               const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
               return `
-              <div class="glass-card mula-hover-lift squircle p-6 flex flex-col justify-between gap-4">
-                <div class="space-y-3">
+              <div class="glass-card mula-hover-lift squircle overflow-hidden flex flex-col justify-between">
+                <div class="relative h-36 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+                  ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)}</span>
+                </div>
+                <div class="p-6 space-y-3">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/35 text-[#25283B] text-xs font-bold">${window.MulaAPI.escapeHtml(p.category)}</span>
-                    <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold">${p.matchScore}% Match</span>
+                    <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/35 text-[#25283B] text-xs font-bold">${p.matchScore}% Match</span>
+                    <span class="text-xs font-semibold text-[#455E8E] flex items-center gap-1">
+                      <span class="material-symbols-outlined text-sm">verified</span>${window.MulaAPI.escapeHtml(p.ngoName)}
+                    </span>
                   </div>
                   <h3 class="font-display font-bold text-lg text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
-                  <div class="text-xs font-semibold text-[#455E8E] flex items-center gap-1">
-                    <span class="material-symbols-outlined text-sm">verified</span>${window.MulaAPI.escapeHtml(p.ngoName)}
-                  </div>
                   <div class="text-xs text-[#777B8C] space-y-1">
                     <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">calendar_today</span>${p.date} • ${p.timeRange}</div>
                     <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">location_on</span>${window.MulaAPI.escapeHtml(p.hub)}</div>

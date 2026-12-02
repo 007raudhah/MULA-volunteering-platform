@@ -138,6 +138,7 @@
   </div>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let selectedCategory = 'ALL';
@@ -181,7 +182,7 @@
         return `
           <article class="glass-card mula-hover-lift squircle overflow-hidden flex flex-col">
             <div class="relative h-44 bg-gradient-to-br from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]">
-              <div class="absolute inset-0" style="background: radial-gradient(circle at 30% 40%, #AFC8FFcc 0 22%, transparent 24%), radial-gradient(circle at 70% 35%, #BCEBD8bb 0 26%, transparent 28%), radial-gradient(circle at 55% 75%, #F3C5DBbb 0 24%, transparent 26%);"></div>
+              ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
               <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                 <span class="px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)}</span>
                 ${isFull
@@ -235,7 +236,7 @@
         return `
           <article class="glass-card mula-hover-lift squircle overflow-hidden flex flex-col">
             <div class="relative h-32 bg-gradient-to-br from-[#CBB8F2] via-[#AFC8FF] to-[#BCEBD8]">
-              <div class="absolute inset-0" style="background: radial-gradient(circle at 25% 55%, #F3C5DBaa 0 20%, transparent 22%), radial-gradient(circle at 75% 40%, #BCEBD8aa 0 24%, transparent 26%);"></div>
+              ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
               <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm ${pill} border border-white/60">${window.MulaAPI.escapeHtml(p.category)}</span>
               <button onclick="toggleSave('${p.programmeId}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full ${isSaved ? 'bg-[#F3C5DB] text-[#25283B]' : 'bg-white/90 text-[#777B8C]'} flex items-center justify-center cursor-pointer shadow-sm transition" title="Bookmark programme">
                 <span class="material-symbols-outlined text-base">${isSaved ? 'bookmark_added' : 'bookmark_border'}</span>

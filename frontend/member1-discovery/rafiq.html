@@ -52,6 +52,7 @@
   </main>
 
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let currentUser = null;
@@ -106,6 +107,10 @@
               <div>
                 <div class="font-display font-bold text-base text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</div>
                 <div class="text-xs text-[#777B8C]">${p.date} • ${p.timeRange} • Departure: <strong>${window.MulaAPI.escapeHtml(p.departureGate)}</strong></div>
+              </div>
+              <div class="relative h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+                ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
+                <span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)} • Malaysia</span>
               </div>
               <form id="${formId}" class="grid sm:grid-cols-3 gap-2.5 pt-1 text-xs">
                 <div class="p-2.5 rounded-xl bg-white border border-slate-200">
