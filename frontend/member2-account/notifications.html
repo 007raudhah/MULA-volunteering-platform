@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed top-0 left-0 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div>
+      <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">Inbox & Alerts</span>
+      <h1 class="font-display text-3xl font-extrabold text-[#25283B] mt-1">Notifications</h1>
+      <p class="text-sm text-[#777B8C]">Roll-call reminders, registration updates, and governance alerts from the MULA platform.</p>
+    </div>
+
+    <div id="notif-list" class="space-y-3 mula-stagger"></div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    (async function init() {
+      window.MulaNav.renderVolunteerShell('notifications');
+      const user = window.MulaAPI.getCurrentUser() || { userId: 'VOL-1001' };
+
+      let regs = [];
+      try {
+        regs = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(user.userId)}`);
+      } catch (e) { console.warn('Backend offline:', e.message); }
+
+      const items = [];
+      for (const item of regs) {
+        const r = item.registration;
+        const p = item.programme;
+        if (r.status === 'CONFIRMED') {
+          items.push({
+            icon: 'event_available', tone: 'mint',
+            title: `Upcoming shift: ${r.programmeTitle}`,
+            body: `You're confirmed for ${p?.date || 'the scheduled date'} (${p?.timeRange || ''}). Open your Digital QR Pass before roll-call.`,
+            href: './member1-discovery/registrations.html'
+          });
+        } else if (r.status === 'CHECKED_IN') {
+          items.push({
+            icon: 'verified', tone: 'blue',
+            title: `Checked in at ${r.programmeTitle}`,
+            body: 'Attendance recorded. Submit your 2-hour post-event vibe check-in to update the NGO Trust Score.',
+            href: './member1-discovery/registrations.html'
+          });
+        } else if (r.status === 'NOT_CHECKED_IN') {
+          items.push({
+            icon: 'warning', tone: 'pink',
+            title: `Absence recorded: ${r.programmeTitle}`,
+            body: 'You were marked absent after the event closed. Submit an appeal if this was an excused absence.',
+            href: './member2-account/suspended.html'
+          });
+        } else if (r.status === 'CANCELLED') {
+          items.push({
+            icon: 'event_busy', tone: 'grey',
+            title: `Registration cancelled: ${r.programmeTitle}`,
+            body: 'Your slot was released cleanly with 0 strikes.',
+            href: './member1-discovery/explore.html'
+          });
+        }
+      }
+      if (user.accountStatus === 'FLAGGED' || user.accountStatus === 'SUSPENDED') {
+        items.unshift({
+          icon: 'gavel', tone: 'pink',
+          title: `Account ${user.accountStatus} — action required`,
+          body: 'Your account reached the 3-strike governance threshold. Submit an appeal to the Admin desk.',
+          href: './member2-account/suspended.html'
+        });
+      }
+      if (items.length === 0) {
+        items.push({ icon: 'notifications_off', tone: 'grey', title: 'No notifications yet', body: 'Register for a verified programme to start receiving roll-call and impact alerts.', href: './member1-discovery/explore.html' });
+      }
+
+      const tones = {
+        mint: 'bg-[#BCEBD8]/50 text-[#234e41]',
+        blue: 'bg-[#AFC8FF]/40 text-[#25283B]',
+        pink: 'bg-[#F3C5DB]/50 text-[#7a2e4e]',
+        grey: 'bg-slate-100 text-slate-500'
+      };
+      document.getElementById('notif-list').innerHTML = items.map(n => `
+        <a href="${n.href}" class="glass-card squircle p-5 flex items-start gap-4 mula-hover-lift block">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${tones[n.tone]}">
+            <span class="material-symbols-outlined text-xl">${n.icon}</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(n.title)}</div>
+            <div class="text-sm text-[#777B8C] mt-0.5">${window.MulaAPI.escapeHtml(n.body)}</div>
+          </div>
+          <span class="material-symbols-outlined text-[#777B8C] ml-auto shrink-0">chevron_right</span>
+        </a>`).join('');
+    })();
+  </script>
+</body>
+</html>
