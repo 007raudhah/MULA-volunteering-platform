@@ -7,27 +7,78 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen relative overflow-x-hidden">
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD]">
   <div class="fixed top-0 left-0 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="font-display text-3xl font-extrabold text-[#25283B]">My Registrations & Digital QR Passes</h1>
-        <p class="text-sm text-[#777B8C]">Manage your active shifts, roll-call countdowns, Digital QR Passes, and 2-hour post-event check-ins.</p>
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- ============ HEADER + STATS ============ -->
+    <section class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+      <div class="space-y-3">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-slate-200/80 text-[11px] font-bold text-[#777B8C] shadow-sm" id="user-id-pill">
+          <span class="w-2 h-2 rounded-full bg-[#25283B]"></span>Volunteer Portal
+        </span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B]">My Registrations</h1>
+        <p class="text-sm text-[#777B8C] max-w-lg">Keep track of your volunteering journey, view check-in passes, and stay updated on the social impact initiatives you have committed to.</p>
       </div>
-      <div class="glass-card-navy text-white px-5 py-3 rounded-2xl flex items-center gap-3">
-        <span class="material-symbols-outlined text-[#BCEBD8]">timer</span>
-        <div>
-          <div class="text-[10px] uppercase tracking-wider text-[#AFC8FF] font-bold">Next Roll-Call Countdown</div>
-          <div id="countdown-clock" class="font-display font-extrabold text-base">--d --h --m</div>
+      <div class="space-y-3 w-full lg:w-96 shrink-0">
+        <div id="stat-offer" class="hidden p-4 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-[#CBB8F2]/50 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">hourglass_top</span></span>
+          <div class="flex-1 min-w-0">
+            <div class="font-display font-extrabold text-sm text-[#25283B]" id="stat-offer-title">1 Offer Ready</div>
+            <div class="text-[11px] text-[#777B8C]" id="stat-offer-sub">Action required - Confirm attendance</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#F3C5DB]/60 text-[#7a2e4e] text-[10px] font-extrabold shrink-0">● Pending</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm space-y-1">
+            <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined text-sm">event_available</span></span><span id="stat-confirmed">0 Confirmed</span></div>
+            <div class="text-[11px] text-[#777B8C]" id="stat-confirmed-sub">Next: —</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm space-y-1">
+            <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="w-6 h-6 rounded-lg bg-[#AFC8FF]/50 text-[#25283B] flex items-center justify-center"><span class="material-symbols-outlined text-sm">check_circle</span></span><span id="stat-completed">0 Completed</span></div>
+            <div class="text-[11px] text-[#777B8C]" id="stat-completed-sub">0.0 hrs verified</div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="regs-list" class="grid md:grid-cols-2 gap-6 mula-stagger"></div>
+    <!-- ============ FILTER TABS + SEARCH ============ -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div id="filter-tabs" class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-white border border-slate-100 shadow-sm">
+        <button data-filter="ALL" class="filter-tab px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer">All (0)</button>
+        <button data-filter="UPCOMING" class="filter-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer">Upcoming (0)</button>
+        <button data-filter="COMPLETED" class="filter-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer">Completed (0)</button>
+        <button data-filter="CANCELLED" class="filter-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer">Cancelled (0)</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 lg:w-64">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg">search</span>
+          <input id="reg-search" type="text" placeholder="Search registered initiatives..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-100 shadow-sm text-xs focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+        </div>
+        <div class="relative">
+          <select id="month-filter" class="pl-4 pr-8 py-2.5 rounded-full bg-white border border-slate-100 shadow-sm text-xs font-bold text-[#25283B] focus:outline-none cursor-pointer appearance-none">
+            <option value="ALL">All Months</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#777B8C] text-base pointer-events-none">expand_more</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REGISTRATION CARDS ============ -->
+    <section id="regs-list" class="space-y-4 mula-stagger"></section>
   </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5" id="regs-footer-brand"></div>
+        <p class="text-xs text-[#777B8C] leading-relaxed">Empowering communities through smart, purpose-driven volunteering and impact acceleration.</p>
+      </div>
+      <div class="md:text-right text-xs text-[#777B8C]">© 2025 MULA Volunteer Portal. All rights reserved.</div>
+    </div>
+  </footer>
 
   <!-- Digital Volunteer QR Pass Modal -->
   <div id="qr-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
@@ -86,82 +137,226 @@
 
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
+  <script src="../shared/programme-content.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let currentUser = null;
     let activePass = null;
+    let allRows = [];
+    let currentFilter = 'ALL';
+    let searchText = '';
+    let monthFilter = 'ALL';
 
-    function startCountdown(targetDateStr) {
-      const target = new Date((targetDateStr || '2026-12-06') + 'T07:30:00');
-      const tick = () => {
-        const diff = target - new Date();
-        if (diff <= 0) {
-          document.getElementById('countdown-clock').textContent = 'ROLL-CALL OPEN';
-          return;
-        }
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        document.getElementById('countdown-clock').textContent = `${d}d ${h}h ${m}m`;
-      };
-      tick();
-      setInterval(tick, 30000);
+    document.getElementById('regs-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
+      '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
+
+    function fmtDate(dateStr) {
+      const d = new Date((dateStr || '2026-12-06') + 'T00:00:00');
+      return d.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function fmtShort(dateStr) {
+      const d = new Date((dateStr || '2026-12-06') + 'T00:00:00');
+      return d.toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function daysUntil(dateStr) {
+      const target = new Date((dateStr || '2026-12-06') + 'T07:30:00');
+      return Math.ceil((target - new Date()) / 86400000);
+    }
+    function categoryLabel(cat) {
+      return (cat || 'Community').toUpperCase();
+    }
+
+    // Card classification: no waitlist statuses in this platform
+    function classify(status) {
+      if (status === 'CONFIRMED') return 'UPCOMING';
+      if (status === 'CHECKED_IN') return 'COMPLETED';
+      if (status === 'NOT_CHECKED_IN') return 'COMPLETED';
+      if (status === 'CANCELLED') return 'CANCELLED';
+      return 'UPCOMING';
     }
 
     async function loadRegistrations() {
       const rows = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(currentUser.userId)}`);
+      allRows = rows || [];
+
+      // Build month filter options from data
+      const months = new Set();
+      for (const item of allRows) {
+        const dateStr = item.programme?.date || '';
+        if (dateStr) months.add(dateStr.slice(0, 7));
+      }
+      const monthSel = document.getElementById('month-filter');
+      const current = monthSel.value;
+      monthSel.innerHTML = '<option value="ALL">All Months</option>' +
+        [...months].sort().map(m => {
+          const d = new Date(m + '-01T00:00:00');
+          const label = d.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+          return `<option value="${m}" ${m === current ? 'selected' : ''}>${label}</option>`;
+        }).join('');
+
+      // Stats
+      const upcoming = allRows.filter(r => r.registration.status === 'CONFIRMED');
+      const completed = allRows.filter(r => r.registration.status === 'CHECKED_IN');
+      document.getElementById('stat-confirmed').textContent = `${upcoming.length} Confirmed`;
+      const nextUp = upcoming.sort((a, b) => (a.programme?.date || '').localeCompare(b.programme?.date || ''))[0];
+      document.getElementById('stat-confirmed-sub').textContent = nextUp?.programme ? `Next: ${fmtShort(nextUp.programme.date)}` : 'Next: —';
+      document.getElementById('stat-completed').textContent = `${completed.length} Completed`;
+      document.getElementById('stat-completed-sub').textContent = `${(completed.length * 4).toFixed(1)} hrs verified`;
+      document.getElementById('user-id-pill').innerHTML = `<span class="w-2 h-2 rounded-full bg-[#25283B]"></span>Volunteer Portal • ${window.MulaAPI.escapeHtml(currentUser.fullName)} • ID: ${window.MulaAPI.escapeHtml(currentUser.userId)}`;
+
+      renderCards();
+    }
+
+    function filteredRows() {
+      let rows = allRows;
+      if (currentFilter !== 'ALL') rows = rows.filter(item => classify(item.registration.status) === currentFilter);
+      if (searchText) rows = rows.filter(item => (item.registration.programmeTitle || '').toLowerCase().includes(searchText.toLowerCase()));
+      if (monthFilter !== 'ALL') rows = rows.filter(item => (item.programme?.date || '').startsWith(monthFilter));
+      // Upcoming first by date, then others
+      return rows.sort((a, b) => (a.programme?.date || '').localeCompare(b.programme?.date || ''));
+    }
+
+    function updateTabCounts() {
+      const counts = { ALL: allRows.length, UPCOMING: 0, COMPLETED: 0, CANCELLED: 0 };
+      for (const item of allRows) counts[classify(item.registration.status)]++;
+      document.querySelectorAll('.filter-tab').forEach(b => {
+        const f = b.dataset.filter;
+        b.textContent = b.textContent.replace(/\s*\(\d+\)$/, ` (${counts[f]})`);
+      });
+    }
+
+    function renderCards() {
+      updateTabCounts();
       const container = document.getElementById('regs-list');
+      const rows = filteredRows();
       if (rows.length === 0) {
-        container.innerHTML = `<div class="col-span-full glass-card squircle p-10 text-center space-y-3">
-          <p class="text-[#777B8C]">No registrations yet.</p>
+        container.innerHTML = `<div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-10 text-center space-y-3">
+          <p class="text-[#777B8C] text-sm">No registrations in this view yet.</p>
           <a href="./explore.html" class="inline-block px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold">Explore Programmes</a>
         </div>`;
-        startCountdown('2026-12-06');
         return;
       }
-      const nextActive = rows.find(r => r.registration.status === 'CONFIRMED' && r.programme);
-      startCountdown(nextActive?.programme?.date || '2026-12-06');
 
       container.innerHTML = rows.map(item => {
         const r = item.registration;
         const p = item.programme;
-        // Privacy & status rule: QR pass only for CONFIRMED (or already CHECKED_IN) registrations
-        const canShowPass = r.status === 'CONFIRMED' || r.status === 'CHECKED_IN';
-        const statusColor = r.status === 'CHECKED_IN' ? 'bg-[#BCEBD8] text-[#234e41]' : r.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-[#AFC8FF]/50 text-[#25283B]';
+        const C = p ? window.MulaProgrammeContent.getContent(p.programmeId) : window.MulaProgrammeContent.getContent('');
+        const status = r.status;
+        const cls = classify(status);
+        const isPast = cls === 'COMPLETED';
+        const isCancelled = cls === 'CANCELLED';
+        const days = p ? daysUntil(p.date) : 0;
+
+        // Status pill on the photo
+        const pill = status === 'CHECKED_IN' ? '<span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Completed & Verified</span>'
+          : isCancelled ? '<span class="px-3 py-1.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold shadow-sm">Cancelled</span>'
+          : `<span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#3B6758]"></span>Confirmed Spot #${r.regId.slice(-1)}</span>`;
+
+        // Top alert line (upcoming only)
+        const alertLine = cls === 'UPCOMING' && p ? `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3C5DB]/40 text-[#7a2e4e] text-[11px] font-bold">
+            <span class="material-symbols-outlined text-sm">schedule</span>Happening in ${Math.max(0, days)} day${days === 1 ? '' : 's'}
+            <span class="text-[#7a2e4e]/60">•</span> ${window.MulaAPI.escapeHtml(p.shuttleInfo || C.shuttleTitle)}
+          </span>` : '';
+
+        // Credit badge (completed)
+        const creditBadge = status === 'CHECKED_IN' ? `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#BCEBD8]/50 text-[#234e41] text-[11px] font-bold">
+            <span class="material-symbols-outlined text-sm">school</span>+4.0 Hours Credited to Co-Curricular Transcript
+          </span>` : '';
+
+        // Cancelled notice
+        const cancelNotice = isCancelled ? `
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8F9FE] border border-slate-100 text-xs text-[#777B8C]">
+            <span class="material-symbols-outlined text-sm">info</span>Withdrawn with timely notice (&gt;48 hours). Your volunteer standing remains <strong class="text-[#25283B]">Excellent</strong>.
+          </div>` : '';
+
+        // Action buttons per state
+        let actions = '';
+        if (cls === 'UPCOMING') {
+          actions = `
+            <button onclick='openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})' class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition">
+              <span class="material-symbols-outlined text-sm">qr_code_2</span>View QR Code
+            </button>
+            <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/20 transition">
+              <span class="material-symbols-outlined text-sm">info</span>Programme Briefing
+            </a>
+            <button onclick="cancelReg('${r.regId}')" class="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">cancel</span>Cancel Registration
+            </button>`;
+        } else if (status === 'CHECKED_IN') {
+          actions = `
+            <button onclick="openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#AFC8FF]/20 transition">
+              <span class="material-symbols-outlined text-sm">qr_code_2</span>View QR Code
+            </button>
+            <button onclick="openFbModal('${r.programmeId}')" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#AFC8FF]/20 transition">
+              <span class="material-symbols-outlined text-sm">star</span>2h Vibe Check-In
+            </button>
+            <a href="./programme-details.html?id=${encodeURIComponent(r.programmeId)}" class="inline-flex items-center gap-1 text-xs font-bold text-[#455E8E] hover:underline">
+              <span class="material-symbols-outlined text-sm">receipt_long</span>View in Transcript
+            </a>`;
+        } else if (isCancelled) {
+          actions = `
+            <a href="./explore.html" class="px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[#25283B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/20 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span>Re-register for Future Dates
+            </a>`;
+        } else if (status === 'NOT_CHECKED_IN') {
+          actions = `
+            <a href="../member2-account/suspended.html" class="px-5 py-2.5 rounded-full bg-red-50 text-red-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-red-100 transition">
+              <span class="material-symbols-outlined text-sm">gavel</span>Absence Recorded — Submit Appeal
+            </a>`;
+        }
+
         return `
-          <div class="glass-card squircle overflow-hidden flex flex-col">
-            <div class="relative h-28 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+          <article class="rounded-3xl bg-white border border-slate-100 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-5 ${isCancelled ? 'opacity-90' : ''}">
+            <div class="relative sm:w-60 h-44 sm:h-auto sm:min-h-[180px] rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
               ${p ? window.MulaImages.programmeImg(p, 'w-full h-full object-cover') : ''}
-              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor} shadow-sm">${r.status}</span>
+              <div class="absolute top-2.5 left-2.5">${pill}</div>
+              <div class="absolute bottom-2.5 left-2.5 text-[10px] font-bold text-white/90 drop-shadow">${status === 'CHECKED_IN' ? 'Attended' : isCancelled ? 'Cancelled' : 'Registered'} ${fmtShort(p?.date || r.registeredAt?.slice(0, 10))}</div>
             </div>
-            <div class="p-6 space-y-4 flex-1">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h2 class="font-display font-bold text-lg text-[#25283B] mt-2">${window.MulaAPI.escapeHtml(r.programmeTitle)}</h2>
-                <div class="text-xs text-[#777B8C]">${p ? `${p.date} • ${p.timeRange} • ${window.MulaAPI.escapeHtml(p.departureGate)}` : ''}</div>
+            <div class="flex-1 space-y-2.5 min-w-0">
+              ${alertLine}
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#455E8E] inline-flex items-center gap-1.5">
+                ${categoryLabel(p?.category)} <span class="text-[#777B8C] font-semibold normal-case">• ${window.MulaAPI.escapeHtml(p?.ngoName || '')}</span>
               </div>
-              <span class="text-xs font-mono font-bold text-[#455E8E]">${r.regId}</span>
+              <h2 class="font-display font-extrabold text-xl text-[#25283B] leading-snug ${isCancelled ? 'line-through decoration-2 text-[#777B8C]' : ''}">${window.MulaAPI.escapeHtml(r.programmeTitle)}</h2>
+              ${creditBadge}
+              ${cancelNotice}
+              <div class="grid sm:grid-cols-2 gap-2 pt-1">
+                <div class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-base text-[#455E8E] mt-0.5">calendar_month</span>
+                  <div>
+                    <div class="text-sm font-bold text-[#25283B]">${p ? fmtDate(p.date) : ''}</div>
+                    <div class="text-[11px] text-[#777B8C]">${p ? window.MulaAPI.escapeHtml(p.timeRange) : ''} ${isPast ? '(Completed)' : '(4.0 hrs accredited)'}</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-base text-[#455E8E] mt-0.5">location_on</span>
+                  <div>
+                    <div class="text-sm font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(p?.venue || p?.hub || '—')}</div>
+                    <div class="text-[11px] text-[#777B8C]">${window.MulaAPI.escapeHtml(p?.hub || '')}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 pt-2">${actions}</div>
             </div>
-            <div class="p-3 rounded-xl bg-white/80 border border-slate-100 text-xs flex flex-wrap gap-3 text-[#25283B]">
-              <span>Shirt: <strong>${r.tshirtSize}</strong></span>
-              <span>Meal: <strong>${r.dietaryPref}</strong></span>
-              <span>Allergy: <strong>${window.MulaAPI.escapeHtml(r.allergies)}</strong></span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${canShowPass
-                ? `<button onclick='openQrModal(${JSON.stringify(r)}, ${JSON.stringify(p)})' class="px-4 py-2 rounded-xl bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">qr_code_2</span>View QR Pass
-              </button>`
-                : `<button disabled class="px-4 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold inline-flex items-center gap-1.5 cursor-not-allowed">
-                <span class="material-symbols-outlined text-sm">qr_code_off</span>QR Pass Unavailable
-              </button>`}
-              <button onclick="openFbModal('${r.programmeId}')" class="px-4 py-2 rounded-xl bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold cursor-pointer">2h Vibe Check-In</button>
-              ${r.status === 'CONFIRMED' ? `<button onclick="cancelReg('${r.regId}')" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold cursor-pointer">Cancel</button>` : ''}
-            </div>
-            </div>
-          </div>`;
+          </article>`;
       }).join('');
     }
+
+    // Filter tab handling
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach(b => {
+          const active = b === btn;
+          b.className = `filter-tab px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${active ? 'bg-[#25283B] text-white' : 'text-[#25283B] hover:bg-[#AFC8FF]/20'}`;
+        });
+        renderCards();
+      });
+    });
+    document.getElementById('reg-search').addEventListener('input', (e) => { searchText = e.target.value; renderCards(); });
+    document.getElementById('month-filter').addEventListener('change', (e) => { monthFilter = e.target.value; renderCards(); });
 
     function openQrModal(reg, prog) {
       activePass = reg;
@@ -210,8 +405,15 @@
     }
 
     (async function init() {
-      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      currentUser = window.MulaAPI.getCurrentUser() || await window.MulaAPI.ensureDemoUser('VOL-1001');
       window.MulaNav.renderVolunteerShell('registrations');
+      if (!currentUser) {
+        document.getElementById('regs-list').innerHTML = `<div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-10 text-center space-y-3">
+          <p class="text-[#777B8C] text-sm">Please log in to view your registrations.</p>
+          <a href="../member2-account/auth.html" class="inline-block px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold">Log In</a>
+        </div>`;
+        return;
+      }
       await loadRegistrations();
     })();
   </script>
