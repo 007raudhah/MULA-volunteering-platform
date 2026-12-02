@@ -86,38 +86,29 @@
   }
 
   const GUEST_DRAWER_ITEMS = (base) => [
-    { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
-    { key: 'explore', icon: 'explore', label: 'Explore Programmes', href: `${base}/member1-discovery/explore.html` },
-    { key: 'rafiq', icon: 'neurology', label: 'BUDI / RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'Guest' },
-    { key: 'partner', icon: 'handshake', label: 'Partner with MULA', href: `${base}/member3-admin-ngo/partner.html` },
+    // De-duplication rule: Home / Explore / Partner / Log In / Get Started live in the top bar only
+    { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'Demo' },
     { divider: true },
-    { key: 'auth', icon: 'login', label: 'Log In', href: `${base}/member2-account/auth.html` },
-    { key: 'signup', icon: 'person_add', label: 'Create Volunteer Account', href: `${base}/member2-account/auth.html?mode=signup` },
     { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
   ];
 
   const PUBLIC_DRAWER_ITEMS = (base) => [
+    // Logged-in volunteer sidebar — de-duplicated against the top bar
+    // (Home / Explore / Partner live in the top bar; My Passes pill covers quick access)
     { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
-    { key: 'rafiq', icon: 'neurology', label: 'BUDI / RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
-    { key: 'explore', icon: 'explore', label: 'Explore Programmes', href: `${base}/member1-discovery/explore.html` },
+    { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
     { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
     { key: 'notifications', icon: 'notifications', label: 'Notifications', href: `${base}/member2-account/notifications.html` },
     { divider: true },
     { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
     { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
-    { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` },
-    { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
+    { key: 'scanner', icon: 'qr_code_scanner', label: 'Event-Day QR Scanner', href: `${base}/member1-discovery/qr-scanner.html` },
+    { key: 'onboarding', icon: 'checklist', label: '5-Step Onboarding', href: `${base}/member2-account/onboarding.html` },
+    { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
+    { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
   ];
 
-  const ADMIN_DRAWER_ITEMS = (base) => [
-    { key: 'overview', icon: 'grid_view', label: 'Admin Overview', href: `${base}/member3-admin-ngo/admin-dashboard.html` },
-    { key: 'proposals', icon: 'campaign', label: 'Programme Management', href: `${base}/member3-admin-ngo/admin-proposals.html` },
-    { key: 'logistics', icon: 'inventory_2', label: 'Registration Management', href: `${base}/member3-admin-ngo/admin-logistics.html` },
-    { key: 'organisations', icon: 'corporate_fare', label: 'Organisation Management', href: `${base}/member3-admin-ngo/admin-organisations.html` },
-    { key: 'governance', icon: 'diversity_3', label: 'Volunteer Management', href: `${base}/member2-account/governance.html` },
-    { key: 'reports', icon: 'monitoring', label: 'Reports & Analytics', href: `${base}/member3-admin-ngo/admin-dashboard.html#reports` },
-    { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` }
-  ];
+  const ADMIN_DRAWER_ITEMS = null; // Admin pages use a fixed sidebar only — no drawer per navigation spec
 
   function renderPublicHeader(activeKey = 'home') {
     const base = getBasePath();
@@ -148,9 +139,7 @@
           <nav class="hidden md:flex items-center gap-1">
             ${navLink('home', 'Home', `${base}/member1-discovery/index.html`)}
             ${navLink('explore', 'Explore Programmes', `${base}/member1-discovery/explore.html`)}
-            ${navLink('rafiq', 'RAFIQ AI', `${base}/member1-discovery/rafiq.html`)}
             ${navLink('partner', 'Partner with MULA', `${base}/member3-admin-ngo/partner.html`)}
-            ${navLink('admin', 'Admin Console', `${base}/member3-admin-ngo/admin-login.html`)}
           </nav>
           <div class="flex items-center gap-2">
             ${user ? `
@@ -192,8 +181,7 @@
 
     const items = [
       { key: 'home', icon: 'dashboard', label: 'Dashboard', href: `${base}/member1-discovery/index.html` },
-      { key: 'rafiq', icon: 'neurology', label: 'BUDI / RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
-      { key: 'explore', icon: 'explore', label: 'Explore Programmes', href: `${base}/member1-discovery/explore.html` },
+      { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
       { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
       { key: 'notifications', icon: 'notifications', label: 'Notifications', href: `${base}/member2-account/notifications.html` },
       { divider: true },
@@ -202,8 +190,7 @@
       { key: 'scanner', icon: 'qr_code_scanner', label: 'Event-Day QR Scanner', href: `${base}/member1-discovery/qr-scanner.html` },
       { key: 'onboarding', icon: 'checklist', label: '5-Step Onboarding', href: `${base}/member2-account/onboarding.html` },
       { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
-      { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` },
-      { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Command Suite', href: `${base}/member3-admin-ngo/admin-login.html` }
+      { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
     ];
 
     root.innerHTML = `
@@ -234,8 +221,8 @@
             </div>
 
             ${activeKey !== 'rafiq' ? `
-            <a href="${base}/member1-discovery/rafiq.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/70 transition">
-              <span class="material-symbols-outlined text-base">auto_awesome</span>Ask RAFIQ
+            <a href="${base}/member1-discovery/rafiq.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/70 transition" title="Open RAFIQ AI assistant">
+              <span class="material-symbols-outlined text-base">auto_awesome</span>
             </a>` : ''}
             ${activeKey !== 'registrations' ? `
             <a href="${base}/member1-discovery/registrations.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold hover:bg-[#BCEBD8] transition">
@@ -338,29 +325,16 @@
     };
 
     const links = [
-      { key: 'overview', icon: 'grid_view', label: 'Overview Dashboard', href: `${base}/member3-admin-ngo/admin-dashboard.html` },
-      { key: 'proposals', icon: 'campaign', label: 'Programme Proposals', href: `${base}/member3-admin-ngo/admin-proposals.html` },
-      { key: 'logistics', icon: 'inventory_2', label: 'Logistics & Prep Dispatch', href: `${base}/member3-admin-ngo/admin-logistics.html` },
-      { key: 'organisations', icon: 'corporate_fare', label: 'All Organisations', href: `${base}/member3-admin-ngo/admin-organisations.html` },
-      { key: 'governance', icon: 'diversity_3', label: 'Flagged Volunteers', href: `${base}/member2-account/governance.html` },
-      { key: 'scanner', icon: 'qr_code_scanner', label: 'Event-Day QR Scanner', href: `${base}/member1-discovery/qr-scanner.html` }
+      { key: 'overview', icon: 'grid_view', label: 'Admin Overview', href: `${base}/member3-admin-ngo/admin-dashboard.html` },
+      { key: 'proposals', icon: 'campaign', label: 'Programme Management', href: `${base}/member3-admin-ngo/admin-proposals.html` },
+      { key: 'logistics', icon: 'inventory_2', label: 'Registration Management', href: `${base}/member3-admin-ngo/admin-logistics.html` },
+      { key: 'organisations', icon: 'corporate_fare', label: 'Organisation Management', href: `${base}/member3-admin-ngo/admin-organisations.html` },
+      { key: 'governance', icon: 'diversity_3', label: 'Volunteer Management', href: `${base}/member2-account/governance.html` },
+      { key: 'reports', icon: 'monitoring', label: 'Reports & Analytics', href: `${base}/member3-admin-ngo/admin-dashboard.html#reports` },
+      { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` }
     ];
 
     root.innerHTML = `
-      <div class="sticky top-0 z-40 glass-card border-b border-white/70 no-print">
-        <div class="flex items-center justify-between px-4 h-14">
-          <div class="flex items-center gap-3">
-            <button id="mula-drawer-open" type="button" class="w-10 h-10 rounded-xl bg-white/80 hover:bg-[#AFC8FF]/30 border border-slate-200/70 flex items-center justify-center text-[#25283B] transition cursor-pointer" aria-label="Open admin navigation menu">
-              <span class="material-symbols-outlined">menu</span>
-            </button>
-            <a href="${base}/member3-admin-ngo/admin-dashboard.html" class="flex items-center gap-2.5">
-              ${MULA_LOGO_MARK}
-              <span class="font-display font-extrabold text-lg text-[#25283B]">MULA ADMIN</span>
-            </a>
-          </div>
-          <div class="w-9 h-9 rounded-full bg-[#CBB8F2] text-[#25283B] flex items-center justify-center font-extrabold text-xs">${window.MulaAPI.escapeHtml((admin.fullName || 'A').split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>
-        </div>
-      </div>
       <aside class="w-full lg:w-72 shrink-0 bg-[#25283B] text-white p-5 lg:min-h-screen flex flex-col justify-between">
         <div>
           <a href="${base}/member3-admin-ngo/admin-dashboard.html" class="flex items-center gap-3 pb-5 border-b border-white/10">
@@ -388,9 +362,9 @@
             </a>
           </div>
         </div>
-        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-full bg-[#CBB8F2] text-[#25283B] flex items-center justify-center font-extrabold text-xs">SC</div>
+        <div class="mt-6 pt-4 border-t border-white/10">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-full bg-[#CBB8F2] text-[#25283B] flex items-center justify-center font-extrabold text-xs">${window.MulaAPI.escapeHtml((admin.fullName || 'A').split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>
             <div>
               <div class="text-xs font-bold">${window.MulaAPI.escapeHtml(admin.fullName)}</div>
               <div class="text-[10px] text-[#BCEBD8] font-semibold flex items-center gap-1">
@@ -398,19 +372,17 @@
               </div>
             </div>
           </div>
-          <a href="${base}/member3-admin-ngo/admin-login.html" class="p-2 rounded-lg hover:bg-white/10 text-white/70" title="Admin Login">
-            <span class="material-symbols-outlined text-lg">logout</span>
-          </a>
+          <button id="mula-admin-logout" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 text-red-200 font-semibold text-sm hover:bg-red-500/30 transition cursor-pointer">
+            <span class="material-symbols-outlined text-lg">logout</span>Log Out
+          </button>
         </div>
       </aside>`;
 
-    // Universal admin drawer: hamburger available on every admin sub-page
-    const adminActiveKey = activeKey === 'governance' ? 'governance' : activeKey;
-    buildDrawer(adminActiveKey, ADMIN_DRAWER_ITEMS(base), {
-      fullName: admin.fullName || 'Sarah Chen',
-      email: admin.adminTitle || 'Super Admin'
+    // Admin POV: fixed sidebar only — no hamburger, no drawer (per navigation spec)
+    document.getElementById('mula-admin-logout')?.addEventListener('click', () => {
+      window.MulaAPI.setActiveAdmin(null);
+      window.MulaAPI.navigateTo(`${base}/member3-admin-ngo/admin-login.html`);
     });
-
     const titleEl = document.getElementById('mula-admin-page-title');
     if (titleEl) titleEl.textContent = pageTitle;
   }
