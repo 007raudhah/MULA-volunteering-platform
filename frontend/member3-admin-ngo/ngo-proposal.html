@@ -340,7 +340,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
-                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Programme Info</button>
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
                   <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3">Next: Volunteers &amp; Logistics<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
                 </div>
                 <!-- SECTION 3: Volunteer & Logistics -->
@@ -413,7 +413,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
-                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Event &amp; Venue</button>
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
                   <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="4">Next: Documents &amp; Submit<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
                 </div>
                 <!-- SECTION 4: Documents & Submit -->
@@ -835,13 +835,11 @@
           const num = b.querySelector('span');
           num.className = `w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center ${active ? 'bg-[#25283B] text-white' : 'bg-slate-200 text-[#777B8C]'}`;
         });
-        updateSectionNavLabels();
         for (let i = 1; i <= 4; i++) {
           document.getElementById('psec-' + i).classList.toggle('hidden', btn.dataset.tab !== String(i));
         }
       });
     });
-    updateSectionNavLabels();
 
     // ===== SDG tags =====
     document.querySelectorAll('.sdg-tag').forEach(t => {
