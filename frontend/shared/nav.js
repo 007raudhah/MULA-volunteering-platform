@@ -346,6 +346,7 @@
     });
 
 
+    initNotificationPopout(user, base);
   }
 function initNotificationPopout(user, base) {
 // ===== Notification pop-out engine (live from volunteer registrations) =====
@@ -436,6 +437,21 @@ async function buildNotifications(user) {
   }
   return items;
 }
+    let notifOpen = false;
+    function openNotifPopout() {
+      notifOpen = true;
+      document.getElementById('mula-notif-popout').classList.add('notif-open');
+      renderNotifList();
+      buildNotifications(user)
+        .then(items => { notifItems = items; renderNotifList(); })
+        .catch(err => window.MulaAPI.showToast('Could not load notifications: ' + err.message, 'error'));
+    }
+    function closeNotifPopout() {
+      notifOpen = false;
+      document.getElementById('mula-notif-popout').classList.remove('notif-open');
+    }
+    window.openNotifPopout = openNotifPopout;
+    window.closeNotifPopout = closeNotifPopout;
 const TONE_STYLES = {
   mint: 'bg-[#BCEBD8]/50 text-[#234e41]', blue: 'bg-[#AFC8FF]/60 text-[#25283B]',
   lavender: 'bg-[#CBB8F2]/50 text-[#25283B]', pink: 'bg-[#F3C5DB]/60 text-[#7a2e4e]',
@@ -489,6 +505,17 @@ function renderNotifList() {
     });
   });
 }
+  document.getElementById('mula-notif-btn').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const pop = document.getElementById('mula-notif-popout');
+    if (pop.classList.contains('notif-open')) { closeNotifPopout(); return; }
+    openNotifPopout();
+  });
+  document.getElementById('notif-close-btn').addEventListener('click', closeNotifPopout);
+  document.addEventListener('click', (e) => {
+    const anchor = document.getElementById('mula-notif-anchor');
+    if (anchor && !anchor.contains(e.target)) closeNotifPopout();
+  });
 }
   function renderAdminShell(activeKey = 'overview', pageTitle = 'Admin Command Suite') {
     const base = getBasePath();
