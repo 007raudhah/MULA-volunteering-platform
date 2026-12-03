@@ -460,9 +460,11 @@ public class AdminAndNgoService {
         StringBuilder pastJson = new StringBuilder("[");
         int activeCount = 0, pastCount = 0;
         int volunteersMobilised = 0, hoursCertified = 0;
+        String latestProgrammeId = "";
         for (int i = 0; i < fm.programmeCount; i++) {
             Programme p = fm.programmes[i];
             if (!p.getNgoId().equalsIgnoreCase(n.getNgoId())) continue;
+            latestProgrammeId = p.getProgrammeId();
             boolean isOpen = "OPEN".equalsIgnoreCase(p.getStatus()) || "FULL".equalsIgnoreCase(p.getStatus());
             if (isOpen) {
                 if (activeCount > 0) activeJson.append(",");
@@ -502,6 +504,14 @@ public class AdminAndNgoService {
         // Trust score label
         String ranking = n.getTrustScore() >= 90 ? "Top 2% NGO Ranking" : n.getTrustScore() >= 75 ? "Trusted Partner" : "Provisional Partner";
 
+        // Profile picture: image-type registration upload (jpg/png) if provided,
+        // otherwise fall back to the latest programme's cover image via images.js mapping.
+        String profileImage = "";
+        String docsLower = (n.getDocuments() == null ? "" : n.getDocuments()).toLowerCase();
+        if (docsLower.endsWith(".jpg") || docsLower.endsWith(".jpeg") || docsLower.endsWith(".png")) {
+            profileImage = "../data/" + n.getDocuments();
+        }
+
         return "{"
             + "\"found\":true,"
             + "\"ngoId\":" + JsonHelper.jsonStr(n.getNgoId()) + ","
@@ -524,7 +534,9 @@ public class AdminAndNgoService {
             + "\"completionRate\":" + (volunteersMobilised > 0 ? 100 : 0) + ","
             + "\"hoursCertified\":" + hoursCertified
             + "},"
-            + "\"completedDrives\":" + completedDrives
+            + "\"completedDrives\":" + completedDrives + ","
+            + "\"profileImage\":" + JsonHelper.jsonStr(profileImage) + ","
+            + "\"latestProgrammeId\":" + JsonHelper.jsonStr(latestProgrammeId)
             + "}";
     }
 

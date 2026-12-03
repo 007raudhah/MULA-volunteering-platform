@@ -341,6 +341,13 @@
           <div class="space-y-3 text-sm text-[#25283B]/85 leading-relaxed">
             ${C.overview.map(par => `<p>${par}</p>`).join('')}
           </div>
+          <div class="flex items-center gap-2 text-xs text-[#25283B]/80">
+            <span class="material-symbols-outlined text-sm text-[#455E8E]">apartment</span>
+            Organised by
+            <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="font-bold text-[#455E8E] hover:underline">${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)}</a>
+            — view their full
+            <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="font-bold text-[#455E8E] hover:underline">organisation profile</a>
+          </div>
           <div class="grid sm:grid-cols-3 gap-3 pt-1">
             ${C.impactStats.map(s => `
               <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 text-center">
@@ -348,6 +355,14 @@
                 <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(s.label)}</div>
               </div>`).join('')}
           </div>
+          <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="flex items-center gap-3 p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 hover:bg-white transition group">
+            <span class="w-10 h-10 rounded-full bg-[#AFC8FF]/60 text-[#25283B] flex items-center justify-center font-display font-extrabold text-xs shrink-0">${window.MulaAPI.escapeHtml((ngo?.name || p.ngoName || 'NG').split(' ').map(w => w[0]).slice(0,2).join(''))}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold text-[#25283B] group-hover:underline">Learn more about ${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)}</div>
+              <div class="text-[10px] text-[#777B8C]">View the organisation's verified profile, impact record & all their programmes</div>
+            </div>
+            <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">arrow_forward</span>
+          </a>
         </section>
 
         <!-- ============ WHAT YOU'LL BE DOING ============ -->
