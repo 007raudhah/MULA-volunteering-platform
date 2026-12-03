@@ -142,6 +142,35 @@
           </nav>
           <div class="flex items-center gap-2">
             ${user ? `
+              <div class="relative" id="mula-notif-anchor">
+                <button type="button" id="mula-notif-btn" class="relative w-10 h-10 rounded-full bg-white/80 hover:bg-[#AFC8FF]/30 border border-slate-200/70 flex items-center justify-center text-[#25283B] transition cursor-pointer" aria-label="Notifications">
+                  <span class="material-symbols-outlined text-base">notifications</span>
+                  <span id="mula-notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F3C5DB] text-[#7a2e4e] text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">0</span>
+                </button>
+                <div id="mula-notif-popout" class="hidden absolute right-0 top-12 w-[380px] max-w-[92vw] bg-white rounded-3xl shadow-2xl border border-slate-100 z-[60] overflow-hidden">
+                  <div class="p-5 pb-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-lg text-[#25283B]">Notifications</span>
+                        <span id="notif-new-pill" class="hidden px-2.5 py-0.5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold">0 New</span>
+                      </div>
+                      <button type="button" id="notif-close-btn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <div class="flex gap-1.5">
+                        <button type="button" id="notif-tab-all" class="notif-tab px-3.5 py-1.5 rounded-full bg-[#F4F2FF] text-[#25283B] text-[11px] font-bold cursor-pointer">All (0)</button>
+                        <button type="button" id="notif-tab-unread" class="notif-tab px-3.5 py-1.5 rounded-full text-[#777B8C] text-[11px] font-bold cursor-pointer hover:bg-slate-50">Unread (0)</button>
+                      </div>
+                      <button type="button" id="notif-mark-read" class="text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">Mark all as read</button>
+                    </div>
+                  </div>
+                  <div id="mula-notif-list" class="max-h-[420px] overflow-y-auto px-3 pb-3 space-y-2.5"></div>
+                  <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between text-[10px] font-semibold text-[#777B8C] bg-[#FAFAFD]">
+                    <span>Notifications synced in real time</span>
+                    <a href="${base}/member2-account/notifications.html" class="font-bold text-[#455E8E] hover:underline">Notification Settings</a>
+                  </div>
+                </div>
+              </div>
               <a href="${base}/member1-discovery/registrations.html" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#BCEBD8]/50 text-[#234e41] text-sm font-semibold hover:bg-[#BCEBD8] transition">
                 <span class="material-symbols-outlined text-base">qr_code_2</span>My Passes
               </a>
@@ -163,6 +192,7 @@
     // Guest vs Volunteer drawer links (role-adaptive)
     const drawerItems = user ? PUBLIC_DRAWER_ITEMS(base) : GUEST_DRAWER_ITEMS(base);
     buildDrawer(activeKey, drawerItems, drawerUser);
+    if (user) initNotificationPopout(user, base);
   }
 
   function renderVolunteerShell(activeKey = 'explore') {
@@ -318,6 +348,92 @@
       window.MulaAPI.navigateTo(`${base}/member2-account/auth.html`);
     });
 
+
+  }
+  function renderAdminShell(activeKey = 'overview', pageTitle = 'Admin Command Suite') {
+    const base = getBasePath();
+    const root = document.getElementById('mula-admin-nav');
+    if (!root) return;
+    const admin = (window.MulaAPI && window.MulaAPI.getActiveAdmin()) || {
+      fullName: 'Sarah Chen',
+      adminTitle: 'Super Admin'
+    };
+
+    const links = [
+      { key: 'overview', icon: 'grid_view', label: 'Admin Overview', href: `${base}/member3-admin-ngo/admin-dashboard.html` },
+      { key: 'proposals', icon: 'campaign', label: 'Programme Management', href: `${base}/member3-admin-ngo/admin-proposals.html` },
+      { key: 'logistics', icon: 'inventory_2', label: 'Registration Management', href: `${base}/member3-admin-ngo/admin-logistics.html` },
+      { key: 'organisations', icon: 'corporate_fare', label: 'Organisation Management', href: `${base}/member3-admin-ngo/admin-organisations.html` },
+      { key: 'governance', icon: 'diversity_3', label: 'Volunteer Management', href: `${base}/member2-account/governance.html` },
+      { key: 'reports', icon: 'monitoring', label: 'Reports & Analytics', href: `${base}/member3-admin-ngo/admin-dashboard.html#reports` },
+      { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` }
+    ];
+
+    root.innerHTML = `
+      <aside class="w-full lg:w-72 shrink-0 bg-[#25283B] text-white p-5 lg:min-h-screen flex flex-col justify-between">
+        <div>
+          <a href="${base}/member3-admin-ngo/admin-dashboard.html" class="flex items-center gap-3 pb-5 border-b border-white/10">
+            ${MULA_LOGO_MARK}
+            <div>
+              <div class="font-display font-extrabold text-lg tracking-tight">MULA ADMIN</div>
+              <div class="text-[11px] text-[#AFC8FF] font-semibold">AI Diagnostic Copilot</div>
+            </div>
+          </a>
+          <nav class="mt-5 space-y-1.5">
+            ${links.map(l => {
+              const active = l.key === activeKey;
+              return `<a href="${l.href}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-[#AFC8FF] text-[#25283B]' : 'text-white/80 hover:bg-white/10'}">
+                <span class="material-symbols-outlined text-lg">${l.icon}</span>
+                <span>${l.label}</span>
+              </a>`;
+            }).join('')}
+          </nav>
+          <div class="mt-6 pt-5 border-t border-white/10 space-y-1.5">
+            <a href="${base}/member3-admin-ngo/partner.html" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-white/70 hover:bg-white/10">
+              <span class="material-symbols-outlined text-base">handshake</span>NGO Partner Portal
+            </a>
+            <a href="${base}/member1-discovery/index.html" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-white/70 hover:bg-white/10">
+              <span class="material-symbols-outlined text-base">public</span>Public Volunteer Site
+            </a>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-white/10">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-full bg-[#CBB8F2] text-[#25283B] flex items-center justify-center font-extrabold text-xs">${window.MulaAPI.escapeHtml((admin.fullName || 'A').split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>
+            <div>
+              <div class="text-xs font-bold">${window.MulaAPI.escapeHtml(admin.fullName)}</div>
+              <div class="text-[10px] text-[#BCEBD8] font-semibold flex items-center gap-1">
+                <span class="material-symbols-outlined text-[12px]">verified_user</span>${window.MulaAPI.escapeHtml(admin.adminTitle || 'Super Admin')}
+              </div>
+            </div>
+          </div>
+          <button id="mula-admin-logout" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 text-red-200 font-semibold text-sm hover:bg-red-500/30 transition cursor-pointer">
+            <span class="material-symbols-outlined text-lg">logout</span>Log Out
+          </button>
+        </div>
+      </aside>`;
+
+    // Admin POV: fixed sidebar only — no hamburger, no drawer (per navigation spec)
+    document.getElementById('mula-admin-logout')?.addEventListener('click', () => {
+      window.MulaAPI.setActiveAdmin(null);
+      window.MulaAPI.navigateTo(`${base}/member3-admin-ngo/admin-login.html`);
+    });
+    const titleEl = document.getElementById('mula-admin-page-title');
+    if (titleEl) titleEl.textContent = pageTitle;
+  }
+
+  // ===== Pending booking intent: preserve guest's selected programme across login/signup =====
+  function setPendingProgramme(programmeId) {
+    try { localStorage.setItem('mula_pending_programme', programmeId || ''); } catch {}
+  }
+  function getPendingProgramme() {
+    try { return localStorage.getItem('mula_pending_programme') || ''; } catch { return ''; }
+  }
+  function clearPendingProgramme() {
+    try { localStorage.removeItem('mula_pending_programme'); } catch {}
+  }
+
+    function initNotificationPopout(user, base) {
     // ===== Notification pop-out engine (live from volunteer registrations) =====
     const NOTIF_READ_KEY = 'mula_notif_read_ids';
     function getReadIds() {
@@ -499,91 +615,7 @@
       badge.classList.toggle('hidden', unread === 0);
       badge.textContent = unread;
     })();
-  }
-
-  function renderAdminShell(activeKey = 'overview', pageTitle = 'Admin Command Suite') {
-    const base = getBasePath();
-    const root = document.getElementById('mula-admin-nav');
-    if (!root) return;
-    const admin = (window.MulaAPI && window.MulaAPI.getActiveAdmin()) || {
-      fullName: 'Sarah Chen',
-      adminTitle: 'Super Admin'
-    };
-
-    const links = [
-      { key: 'overview', icon: 'grid_view', label: 'Admin Overview', href: `${base}/member3-admin-ngo/admin-dashboard.html` },
-      { key: 'proposals', icon: 'campaign', label: 'Programme Management', href: `${base}/member3-admin-ngo/admin-proposals.html` },
-      { key: 'logistics', icon: 'inventory_2', label: 'Registration Management', href: `${base}/member3-admin-ngo/admin-logistics.html` },
-      { key: 'organisations', icon: 'corporate_fare', label: 'Organisation Management', href: `${base}/member3-admin-ngo/admin-organisations.html` },
-      { key: 'governance', icon: 'diversity_3', label: 'Volunteer Management', href: `${base}/member2-account/governance.html` },
-      { key: 'reports', icon: 'monitoring', label: 'Reports & Analytics', href: `${base}/member3-admin-ngo/admin-dashboard.html#reports` },
-      { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` }
-    ];
-
-    root.innerHTML = `
-      <aside class="w-full lg:w-72 shrink-0 bg-[#25283B] text-white p-5 lg:min-h-screen flex flex-col justify-between">
-        <div>
-          <a href="${base}/member3-admin-ngo/admin-dashboard.html" class="flex items-center gap-3 pb-5 border-b border-white/10">
-            ${MULA_LOGO_MARK}
-            <div>
-              <div class="font-display font-extrabold text-lg tracking-tight">MULA ADMIN</div>
-              <div class="text-[11px] text-[#AFC8FF] font-semibold">AI Diagnostic Copilot</div>
-            </div>
-          </a>
-          <nav class="mt-5 space-y-1.5">
-            ${links.map(l => {
-              const active = l.key === activeKey;
-              return `<a href="${l.href}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-[#AFC8FF] text-[#25283B]' : 'text-white/80 hover:bg-white/10'}">
-                <span class="material-symbols-outlined text-lg">${l.icon}</span>
-                <span>${l.label}</span>
-              </a>`;
-            }).join('')}
-          </nav>
-          <div class="mt-6 pt-5 border-t border-white/10 space-y-1.5">
-            <a href="${base}/member3-admin-ngo/partner.html" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-white/70 hover:bg-white/10">
-              <span class="material-symbols-outlined text-base">handshake</span>NGO Partner Portal
-            </a>
-            <a href="${base}/member1-discovery/index.html" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-white/70 hover:bg-white/10">
-              <span class="material-symbols-outlined text-base">public</span>Public Volunteer Site
-            </a>
-          </div>
-        </div>
-        <div class="mt-6 pt-4 border-t border-white/10">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-full bg-[#CBB8F2] text-[#25283B] flex items-center justify-center font-extrabold text-xs">${window.MulaAPI.escapeHtml((admin.fullName || 'A').split(' ').map(w => w[0]).slice(0, 2).join(''))}</div>
-            <div>
-              <div class="text-xs font-bold">${window.MulaAPI.escapeHtml(admin.fullName)}</div>
-              <div class="text-[10px] text-[#BCEBD8] font-semibold flex items-center gap-1">
-                <span class="material-symbols-outlined text-[12px]">verified_user</span>${window.MulaAPI.escapeHtml(admin.adminTitle || 'Super Admin')}
-              </div>
-            </div>
-          </div>
-          <button id="mula-admin-logout" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 text-red-200 font-semibold text-sm hover:bg-red-500/30 transition cursor-pointer">
-            <span class="material-symbols-outlined text-lg">logout</span>Log Out
-          </button>
-        </div>
-      </aside>`;
-
-    // Admin POV: fixed sidebar only — no hamburger, no drawer (per navigation spec)
-    document.getElementById('mula-admin-logout')?.addEventListener('click', () => {
-      window.MulaAPI.setActiveAdmin(null);
-      window.MulaAPI.navigateTo(`${base}/member3-admin-ngo/admin-login.html`);
-    });
-    const titleEl = document.getElementById('mula-admin-page-title');
-    if (titleEl) titleEl.textContent = pageTitle;
-  }
-
-  // ===== Pending booking intent: preserve guest's selected programme across login/signup =====
-  function setPendingProgramme(programmeId) {
-    try { localStorage.setItem('mula_pending_programme', programmeId || ''); } catch {}
-  }
-  function getPendingProgramme() {
-    try { return localStorage.getItem('mula_pending_programme') || ''; } catch { return ''; }
-  }
-  function clearPendingProgramme() {
-    try { localStorage.removeItem('mula_pending_programme'); } catch {}
-  }
-
+    }
   window.MulaNav = {
     MULA_LOGO_MARK,
     renderPublicHeader,
