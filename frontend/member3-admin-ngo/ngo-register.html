@@ -383,8 +383,22 @@
       }
       return 'sec-4';
     }
+    // The section the user is currently viewing on screen (scroll-based)
+    let viewedSection = null;
+    function viewedSectionId() {
+      const sections = ['sec-1','sec-2','sec-3','sec-4'];
+      const marker = window.scrollY + 180; // a bit below the sticky header
+      let current = sections[0];
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= marker) current = id;
+      }
+      return current;
+    }
     function renderFlowNav() {
-      const cur = currentSection();
+      // Highlight follows the viewport while scrolling; falls back to the first
+      // incomplete section until the user starts scrolling within the form.
+      const cur = viewedSection || currentSection();
       document.querySelectorAll('.flow-step').forEach(btn => {
         const secId = btn.dataset.target;
         const done = sectionComplete(secId);
@@ -431,6 +445,30 @@
       } catch (_) {}
     })();
     renderFlowNav();
+
+    // Scroll-follow: highlight tracks the section currently in view.
+    // Smooth-scrolling the sidebar buttons sets a lock so the highlight lands on the target.
+    let scrollLock = null;
+    document.querySelectorAll('.flow-step').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scrollLock = btn.dataset.target;
+        setTimeout(() => { scrollLock = null; }, 900);
+      });
+    });
+    let scrollTick = false;
+    window.addEventListener('scroll', () => {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(() => {
+        scrollTick = false;
+        if (scrollLock) return;
+        const viewed = viewedSectionId();
+        if (viewed !== viewedSection) {
+          viewedSection = viewed;
+          renderFlowNav();
+        }
+      });
+    }, { passive: true });
 
     // ===== Application Status Check (for already-registered NGOs — no account needed) =====
     const STATUS_META = {
