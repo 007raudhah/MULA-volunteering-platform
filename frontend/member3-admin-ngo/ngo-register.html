@@ -518,14 +518,12 @@
         const meta = STATUS_META[res.status] || { label: res.status, cls: 'bg-slate-100 text-slate-600', icon: 'info', note: 'Contact the MULA Admin desk for details.' };
         box.innerHTML = `
           <div class="p-4 rounded-xl bg-[#F8F9FE] border border-slate-100 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C]">Your MULA NGO ID</div>
-                <div class="font-display text-lg font-extrabold text-[#25283B] font-mono truncate">${window.MulaAPI.escapeHtml(res.ngoId)}</div>
-                <div class="text-[11px] text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(res.name)} • ${window.MulaAPI.escapeHtml(res.category)}</div>
-              </div>
-              <span class="px-3 py-1.5 rounded-full text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 ${meta.cls}"><span class="material-symbols-outlined text-xs">${meta.icon}</span>${meta.label}</span>
+            <div>
+              <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C]">Your MULA NGO ID</div>
+              <div class="font-display text-xl font-extrabold text-[#25283B] font-mono break-all leading-tight mt-0.5">${window.MulaAPI.escapeHtml(res.ngoId)}</div>
+              <div class="text-[11px] text-[#777B8C]">${window.MulaAPI.escapeHtml(res.name)} • ${window.MulaAPI.escapeHtml(res.category)}</div>
             </div>
+            <span class="px-3 py-1.5 rounded-full text-[10px] font-extrabold inline-flex items-center gap-1 ${meta.cls}"><span class="material-symbols-outlined text-xs">${meta.icon}</span>${meta.label}</span>
             <p class="text-[11px] text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(meta.note)}</p>
             <div class="text-[10px] text-[#777B8C]">Submitted ${window.MulaAPI.escapeHtml(res.submittedAt)} • Contact: ${window.MulaAPI.escapeHtml(res.liaisonName)}</div>
           </div>`;
