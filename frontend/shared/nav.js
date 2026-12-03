@@ -489,53 +489,6 @@ function renderNotifList() {
     });
   });
 }
-document.getElementById('mula-notif-btn').addEventListener('click', async (e) => {
-  e.stopPropagation();
-  const pop = document.getElementById('mula-notif-popout');
-  const opening = pop.classList.contains('hidden');
-  document.querySelectorAll('#mula-notif-popout').forEach(p => { if (p !== pop) p.classList.add('hidden'); });
-  if (opening) {
-    pop.classList.toggle('hidden');
-    notifItems = await buildNotifications(user);
-    renderNotifList();
-  } else {
-    pop.classList.add('hidden');
-  }
-});
-document.getElementById('notif-close-btn').addEventListener('click', () => {
-  document.getElementById('mula-notif-popout').classList.add('hidden');
-});
-document.getElementById('notif-tab-all').addEventListener('click', () => {
-  notifFilter = 'ALL';
-  document.getElementById('notif-tab-all').className = 'notif-tab px-3.5 py-1.5 rounded-full bg-[#F4F2FF] text-[#25283B] text-[11px] font-bold cursor-pointer';
-  document.getElementById('notif-tab-unread').className = 'notif-tab px-3.5 py-1.5 rounded-full text-[#777B8C] text-[11px] font-bold cursor-pointer hover:bg-slate-50';
-  renderNotifList();
-});
-document.getElementById('notif-tab-unread').addEventListener('click', () => {
-  notifFilter = 'UNREAD';
-  document.getElementById('notif-tab-unread').className = 'notif-tab px-3.5 py-1.5 rounded-full bg-[#F4F2FF] text-[#25283B] text-[11px] font-bold cursor-pointer';
-  document.getElementById('notif-tab-all').className = 'notif-tab px-3.5 py-1.5 rounded-full text-[#777B8C] text-[11px] font-bold cursor-pointer hover:bg-slate-50';
-  renderNotifList();
-});
-document.getElementById('notif-mark-read').addEventListener('click', () => {
-  saveReadIds(notifItems.map(n => n.id));
-  renderNotifList();
-});
-document.addEventListener('click', (e) => {
-  const anchor = document.getElementById('mula-notif-anchor');
-  if (anchor && !anchor.contains(e.target)) {
-    document.getElementById('mula-notif-popout')?.classList.add('hidden');
-  }
-});
-// Preload unread badge count on page load
-(async () => {
-  notifItems = await buildNotifications(user);
-  const readIds = getReadIds();
-  const unread = notifItems.filter(n => !readIds.includes(n.id)).length;
-  const badge = document.getElementById('mula-notif-badge');
-  badge.classList.toggle('hidden', unread === 0);
-  badge.textContent = unread;
-})();
 }
   function renderAdminShell(activeKey = 'overview', pageTitle = 'Admin Command Suite') {
     const base = getBasePath();
