@@ -75,3 +75,6 @@ LOG-9073|Aina Sofea binti Razak (Executive Director)|NGO_REGISTERED|NGO-3009|Sub
 LOG-9074|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T16:14:19.1600453
 LOG-9075|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T16:14:47.2387035
 LOG-9076|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T16:15:06.7007329
+LOG-9077|h (h)|NGO_REGISTERED|NGO-3010|Submitted ROS/SSM h for h|2026-12-03T16:17:38.6207428
+LOG-9078|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-03T16:18:31.3011861
+LOG-9079|Sarah Chen (Super Admin)|NGO_STATUS_VERIFIED|NGO-3010|Updated h to VERIFIED|2026-12-03T16:18:45.119801
