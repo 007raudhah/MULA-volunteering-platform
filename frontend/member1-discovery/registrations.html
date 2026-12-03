@@ -217,6 +217,25 @@
       document.getElementById('user-id-pill').innerHTML = `<span class="w-2 h-2 rounded-full bg-[#25283B]"></span>Volunteer Portal • ${window.MulaAPI.escapeHtml(currentUser.fullName)} • ID: ${window.MulaAPI.escapeHtml(currentUser.userId)}`;
 
       renderCards();
+      handleHighlight();
+    }
+
+    // Deep-link support: ?highlight=<programmeId> scrolls to that programme's card and flashes it
+    function handleHighlight() {
+      const progId = new URLSearchParams(window.location.search).get('highlight');
+      if (!progId) return;
+      currentFilter = 'ALL'; searchText = ''; monthFilter = 'ALL';
+      document.getElementById('reg-search').value = '';
+      const monthSel = document.getElementById('month-filter');
+      if (monthSel) monthSel.value = 'ALL';
+      renderCards();
+      setTimeout(() => {
+        const card = document.querySelector(`[data-prog="${progId}"]`);
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('mula-highlight-flash', 'ring-2', 'ring-[#AFC8FF]');
+        setTimeout(() => card.classList.remove('mula-highlight-flash', 'ring-2', 'ring-[#AFC8FF]'), 5000);
+      }, 350);
     }
 
     function filteredRows() {
@@ -336,7 +355,7 @@
         }
 
         return `
-          <article class="rounded-3xl bg-white border border-slate-100 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-5 ${isCancelled ? 'opacity-90' : ''}">
+          <article data-prog="${r.programmeId}" class="rounded-3xl bg-white border border-slate-100 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row gap-5 ${isCancelled ? 'opacity-90' : ''}">
             <div class="relative sm:w-60 h-44 sm:h-auto sm:min-h-[180px] rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
               ${p ? window.MulaImages.programmeImg(p, 'w-full h-full object-cover') : ''}
               <div class="absolute top-2.5 left-2.5">${pill}</div>
