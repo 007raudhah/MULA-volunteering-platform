@@ -11,71 +11,244 @@
   <div class="fixed -top-24 right-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <a href="./partner.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#455E8E] hover:underline">
-      <span class="material-symbols-outlined text-base">arrow_back</span>Back to Partner With MULA
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <a href="./partner.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#25283B] hover:underline">
+      <span class="material-symbols-outlined text-base">arrow_back</span>Back to Partner Overview
     </a>
 
-    <!-- NGO Registration Form -->
-    <section class="rounded-3xl p-6 sm:p-8 space-y-6 bg-white border border-slate-100 shadow-sm">
-      <div class="space-y-1">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[11px] font-bold">
-          <span class="material-symbols-outlined text-sm text-[#455E8E]">auto_awesome</span>Pathway 01 • First-Time Partners
+    <!-- ============ HERO ============ -->
+    <section class="flex flex-col lg:flex-row lg:items-start gap-6">
+      <div class="flex-1 space-y-4">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E4F3EA] text-[#234e41] text-[11px] font-extrabold uppercase tracking-wider">
+          <span class="material-symbols-outlined text-sm">verified</span>New NGO Onboarding • Verified Partner Network
         </span>
-        <h1 class="font-display text-3xl font-extrabold text-[#25283B]">Register Your NGO with MULA</h1>
-        <p class="text-sm text-[#777B8C]">Zero passwords required. Submit your ROS/SSM statutory registration and safety documents below to receive your unique MULA NGO ID.</p>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B] leading-tight">Register Your Organisation</h1>
+        <p class="text-sm text-[#777B8C] max-w-lg">Tell us about your organisation. Our team will review your details before confirming your partnership with MULA and issuing your verified MULA NGO ID.</p>
+        <div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm flex gap-4 max-w-xl">
+          <span class="w-11 h-11 rounded-full bg-[#AFC8FF]/50 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-xl">key_off</span></span>
+          <div class="text-xs text-[#25283B]/85 leading-relaxed">
+            <div class="font-display font-extrabold text-sm mb-1">Zero Passwords. One Unique NGO ID.</div>
+            NGOs do not have login accounts or passwords on MULA. Your application enters our <strong>Admin Organisation Management</strong> module for verification. Once approved, MULA generates a unique <strong class="text-[#455E8E]">NGO ID</strong> and emails it directly to your registered contact person.
+          </div>
+        </div>
       </div>
-      <form id="ngo-reg-form" class="space-y-4">
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Organisation Legal Name</label>
-            <input id="ngo-name" type="text" required placeholder="e.g. Persatuan Alam Sekitar Klang" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">ROS / SSM Registration Number</label>
-            <input id="ngo-ros" type="text" required placeholder="e.g. PPM-014-14-12082022" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Primary Liaison Name</label>
-            <input id="ngo-liaison" type="text" required placeholder="e.g. Nurul Huda" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Official Liaison Email (for 6-digit OTP)</label>
-            <input id="ngo-email" type="email" required placeholder="liaison@ngo.org.my" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Liaison Phone</label>
-            <input id="ngo-phone" type="text" required placeholder="03-7728-0099" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Primary Cause Category</label>
-            <select id="ngo-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-              <option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
-            </select>
+
+      <!-- Verification flow visual -->
+      <div class="w-full lg:w-96 shrink-0 space-y-3">
+        <div class="rounded-3xl overflow-hidden shadow-lg relative h-48 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
+          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80" alt="NGO team planning a programme together"
+               class="w-full h-full object-cover"
+               onerror="this.onerror=null;this.src=window.MulaImages.svgFallback('Verification Flow');" />
+          <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(37,40,59,0.05) 30%, rgba(37,40,59,0.75) 100%);"></div>
+          <div class="absolute bottom-3 left-4 right-4 text-white flex items-end justify-between gap-2">
+            <div>
+              <div class="text-[9px] font-extrabold uppercase tracking-wider text-white/80">Verification Flow</div>
+              <div class="font-display text-lg font-extrabold">3-Step Approval</div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-extrabold shadow-sm">2–3 Business Days</span>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Operating Location / Klang Valley Hub</label>
-          <input id="ngo-loc" type="text" required placeholder="e.g. Bangsar, Kuala Lumpur" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-3 rounded-2xl bg-white border border-slate-100 shadow-sm text-center">
+            <div class="text-[10px] font-extrabold text-[#777B8C]">01</div>
+            <div class="text-[11px] font-bold text-[#25283B]">Submit Form</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white border border-slate-100 shadow-sm text-center">
+            <div class="text-[10px] font-extrabold text-[#777B8C]">02</div>
+            <div class="text-[11px] font-bold text-[#25283B]">Admin Review</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#BCEBD8]/60 border border-[#BCEBD8] shadow-sm text-center">
+            <div class="text-[10px] font-extrabold text-[#234e41]">03</div>
+            <div class="text-[11px] font-bold text-[#234e41]">Receive NGO ID</div>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Mission Statement</label>
-          <textarea id="ngo-mission" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="Describe your youth volunteering impact and safeguarding standards..."></textarea>
+      </div>
+    </section>
+
+    <!-- ============ MAIN GRID: SIDEBAR + FORM ============ -->
+    <section class="grid lg:grid-cols-[280px_1fr] gap-6 items-start">
+
+      <!-- Sidebar -->
+      <aside class="space-y-4 lg:sticky lg:top-24">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C]">Registration Flow</span>
+            <span class="w-8 h-8 rounded-full bg-[#F4F2FF] flex items-center justify-center"><span class="material-symbols-outlined text-base text-[#455E8E]">checklist</span></span>
+          </div>
+          <div class="font-display text-2xl font-extrabold text-[#25283B]"><span id="progress-pct">0%</span> Complete</div>
+          <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="progress-bar" class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:0%"></div></div>
+          <nav class="space-y-1.5 pt-2" id="flow-nav">
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F4F2FF] text-xs font-bold text-[#25283B]"><span class="w-5 h-5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold flex items-center justify-center">1</span>Organisation Information</div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">2</span>Authorised Contact Person</div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">3</span>Supporting Documents</div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">4</span>Review &amp; Declaration</div>
+          </nav>
         </div>
 
-        <!-- Drag & Drop Document Vault -->
-        <div id="doc-dropzone" class="p-6 rounded-2xl border-2 border-dashed border-[#AFC8FF] bg-[#F8F9FE] text-center space-y-2 cursor-pointer">
-          <span class="material-symbols-outlined text-3xl text-[#455E8E]">cloud_upload</span>
-          <div class="text-sm font-bold text-[#25283B]">Upload ROS/SSM Certificate & Safety SOP (Click or Drop PDFs)</div>
-          <input id="doc-input" type="file" multiple class="hidden" />
-          <div id="doc-list" class="text-xs font-semibold text-[#3B6758]">Attached: ROS_Cert_2026.pdf, Safety_SOP.pdf</div>
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+          <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg text-[#455E8E]">schedule</span>What Happens Next?</div>
+          <ul class="space-y-2.5 text-[11px] text-[#777B8C]">
+            <li class="flex gap-2"><span class="material-symbols-outlined text-sm text-[#3B6758] shrink-0 mt-0.5">check_circle</span><span><strong class="text-[#25283B]">Admin Verification:</strong> Our compliance team reviews your statutory ROS/SSM filings in 2–3 business days.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-sm text-[#3B6758] shrink-0 mt-0.5">check_circle</span><span><strong class="text-[#25283B]">Permanent NGO ID:</strong> Approved partners receive a unique MULA NGO ID via email.</span></li>
+            <li class="flex gap-2"><span class="material-symbols-outlined text-sm text-[#3B6758] shrink-0 mt-0.5">check_circle</span><span><strong class="text-[#25283B]">Launch Initiatives:</strong> Propose volunteer activities immediately with verified community trust.</span></li>
+          </ul>
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-full bg-[#455E8E] text-white font-bold text-sm cursor-pointer hover:opacity-95 transition inline-flex items-center justify-center gap-2">
-          Register Your Organisation <span class="material-symbols-outlined text-base">arrow_forward</span>
-        </button>
+        <div class="rounded-3xl bg-[#E4F3EA] border border-[#BCEBD8] p-5 space-y-1.5">
+          <div class="font-display font-extrabold text-sm text-[#234e41] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg">verified_user</span>Why Register with MULA?</div>
+          <p class="text-[11px] text-[#234e41]/80 leading-relaxed">Connect with top-tier student talents from premier universities, access intelligent skill-matching tools, and build verified social impact records without administrative overhead.</p>
+        </div>
+      </aside>
+
+      <!-- ============ FORM ============ -->
+      <form id="ngo-reg-form" class="space-y-6 rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8" novalidate>
+        <!-- 01 Organisation Identity -->
+        <div class="space-y-4" id="sec-1">
+          <div class="flex items-start gap-3 pb-2 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-full bg-[#AFC8FF]/60 text-[#25283B] text-xs font-extrabold flex items-center justify-center shrink-0">01</span>
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-[#25283B]">Organisation Identity &amp; Information</h2>
+              <p class="text-xs text-[#777B8C]">Statutory credentials and registered cause background</p>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Official Organisation Name <span class="text-red-500">*</span></label>
+            <input id="ngo-name" type="text" required placeholder="e.g., EcoYouth Malaysia Society" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">NGO Registration Number (ROS / SSM) <span class="text-red-500">*</span></label>
+              <input id="ngo-ros" type="text" required placeholder="e.g., PPM-001-10-12345678" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Organisation Primary Sector / Type <span class="text-red-500">*</span></label>
+              <select id="ngo-cat" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]">
+                <option value="" disabled selected>Select primary cause area</option>
+                <option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
+              </select>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Registered Physical Address <span class="text-red-500">*</span></label>
+            <input id="ngo-loc" type="text" required placeholder="Full street address, postal code, city, and state" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Official Organisation Email Address <span class="text-red-500">*</span></label>
+              <input id="ngo-email" type="email" required placeholder="hello@ecoyouth.org" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Website &amp; Social Media <span class="text-[#777B8C] font-semibold">(Optional)</span></label>
+              <input id="ngo-web" type="text" placeholder="https://ecoyouth.org or @ecoyouth" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Organisation Mission &amp; Volunteering Initiatives <span class="text-red-500">*</span></label>
+            <textarea id="ngo-mission" rows="4" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="Summarise your core mission, youth engagement scope, and recent community initiatives..."></textarea>
+          </div>
+        </div>
+
+        <!-- 02 Authorised Contact Person -->
+        <div class="space-y-4 pt-4 border-t border-slate-100" id="sec-2">
+          <div class="flex items-start gap-3 pb-2 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-extrabold flex items-center justify-center shrink-0">02</span>
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-[#25283B]">Authorised Contact Person</h2>
+              <p class="text-xs text-[#777B8C]">This person will receive verification updates and the organisation's permanent MULA NGO ID upon approval.</p>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Full Legal Name <span class="text-red-500">*</span></label>
+              <input id="ngo-liaison" type="text" required placeholder="e.g., Aina Sofea binti Razak" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Position / Role in Organisation <span class="text-red-500">*</span></label>
+              <input id="ngo-role" type="text" required placeholder="e.g., Executive Director / Volunteer Coordinator" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Official Contact Email Address <span class="text-red-500">*</span></label>
+              <input id="ngo-contact-email" type="email" required placeholder="aina@ecoyouth.org" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Direct Phone / Mobile Number <span class="text-red-500">*</span></label>
+              <input id="ngo-phone" type="text" required placeholder="+60 12-345 6789" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Supporting Documents -->
+        <div class="space-y-4 pt-4 border-t border-slate-100" id="sec-3">
+          <div class="flex items-start gap-3 pb-2 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-full bg-[#CBB8F2]/60 text-[#25283B] text-xs font-extrabold flex items-center justify-center shrink-0">03</span>
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-[#25283B]">Supporting Documents &amp; Credentials</h2>
+              <p class="text-xs text-[#777B8C]">Attach your statutory certificate (ROS/SSM) and optional audited profile brief</p>
+            </div>
+          </div>
+          <div id="doc-dropzone" class="p-8 rounded-2xl border-2 border-dashed border-[#AFC8FF] bg-[#F4F2FF] text-center space-y-2 cursor-pointer">
+            <span class="w-12 h-12 rounded-full bg-[#AFC8FF] text-white flex items-center justify-center mx-auto"><span class="material-symbols-outlined text-2xl">cloud_upload</span></span>
+            <div class="text-sm font-bold text-[#25283B]">Drag &amp; drop your registration certificate here, or click to browse</div>
+            <div class="text-[11px] text-[#777B8C]">Accepted formats: Official ROS/SSM Registration Certificate (PDF, JPG, PNG up to 10MB)</div>
+            <input id="doc-input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" class="hidden" />
+            <div id="doc-list" class="space-y-1.5 text-left max-w-sm mx-auto hidden"></div>
+          </div>
+        </div>
+
+        <!-- 04 Review & Declaration -->
+        <div class="space-y-4 pt-4 border-t border-slate-100" id="sec-4">
+          <div class="flex items-start gap-3 pb-2 border-b border-slate-100">
+            <span class="w-9 h-9 rounded-full bg-[#F3C5DB]/70 text-[#7a2e4e] text-xs font-extrabold flex items-center justify-center shrink-0">04</span>
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-[#25283B]">Review &amp; Statutory Declaration</h2>
+              <p class="text-xs text-[#777B8C]">Confirm accuracy and safeguarding commitment prior to verification dispatch</p>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C]">Pre-Submission Snapshot</span>
+              <span class="text-[11px] font-bold text-[#455E8E] inline-flex items-center gap-1 cursor-pointer" id="review-all"><span class="material-symbols-outlined text-sm">arrow_outward</span>Review All Fields</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-white border border-slate-100">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C]">Organisation</div>
+                <div class="text-sm font-extrabold text-[#25283B] truncate" id="snap-org">—</div>
+                <div class="text-[11px] text-[#777B8C] truncate" id="snap-org-sub">—</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-100">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C]">Authorised Contact</div>
+                <div class="text-sm font-extrabold text-[#25283B] truncate" id="snap-contact">—</div>
+                <div class="text-[11px] text-[#777B8C] truncate" id="snap-contact-sub">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 flex gap-3">
+            <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">info</span>
+            <p class="text-xs text-[#25283B]/85">Upon submission, your application enters status: <strong>Pending Verification</strong>. No password is created; your MULA NGO ID will be emailed upon admin approval.</p>
+          </div>
+          <label class="flex items-start gap-2.5 text-xs text-[#25283B]/85 cursor-pointer">
+            <input id="decl-accuracy" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-[#25283B]" />
+            <span>I declare that the information provided in this registration form is accurate, complete, and authentic in accordance with statutory filings. <span class="text-red-500">*</span></span>
+          </label>
+          <label class="flex items-start gap-2.5 text-xs text-[#25283B]/85 cursor-pointer">
+            <input id="decl-consent" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-[#25283B]" />
+            <span>I consent to MULA using this submitted information to conduct organisation background verification and youth safeguarding screening. <span class="text-red-500">*</span></span>
+          </label>
+        </div>
+
+        <!-- Error display -->
+        <div id="form-error" class="hidden p-4 rounded-2xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-xs font-bold text-[#7a2e4e]"></div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" id="save-draft-btn" class="px-6 py-3 rounded-full bg-[#F4F2FF] border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-white transition cursor-pointer">Save Draft</button>
+          <button type="submit" id="submit-btn" class="px-7 py-3.5 rounded-full bg-[#455E8E] text-white text-sm font-extrabold shadow-md hover:opacity-95 transition cursor-pointer inline-flex items-center gap-2">
+            Submit Registration for Verification <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>
+
+        <div id="ngo-reg-result" class="hidden p-5 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 text-sm space-y-1"></div>
       </form>
-      <div id="ngo-reg-result" class="hidden p-4 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 text-sm"></div>
     </section>
   </main>
 
@@ -131,42 +304,132 @@
     window.MulaNav.renderPublicHeader('partner');
     document.getElementById('register-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
       '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
-    let attachedDocs = 'ROS_Cert_2026.pdf,Safety_SOP.pdf';
+
+    // ===== Document vault =====
+    let attachedDocs = [];
     const dz = document.getElementById('doc-dropzone');
     const di = document.getElementById('doc-input');
+    const docList = document.getElementById('doc-list');
     dz.addEventListener('click', () => di.click());
-    di.addEventListener('change', () => {
-      if (di.files.length > 0) {
-        attachedDocs = Array.from(di.files).map(f => f.name).join(',');
-        document.getElementById('doc-list').textContent = 'Attached: ' + attachedDocs;
-      }
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('border-[#455E8E]'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('border-[#455E8E]'));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+    di.addEventListener('change', () => { if (di.files.length) handleFiles(di.files); });
+    function handleFiles(files) {
+      attachedDocs = Array.from(files).map(f => f.name);
+      docList.classList.remove('hidden');
+      docList.innerHTML = attachedDocs.map(name => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-100 shadow-sm">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-lg text-[#455E8E]">description</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(name)}</div>
+              <div class="text-[10px] text-[#777B8C]">Statutory filing attached</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shrink-0">Ready</span>
+        </div>`).join('');
+    }
+
+    // ===== Live progress + snapshot =====
+    const fieldIds = ['ngo-name','ngo-ros','ngo-cat','ngo-loc','ngo-email','ngo-web','ngo-mission','ngo-liaison','ngo-role','ngo-contact-email','ngo-phone'];
+    function updateProgress() {
+      const filled = fieldIds.filter(id => (document.getElementById(id).value || '').trim() !== '').length;
+      const pct = Math.round((filled / fieldIds.length) * 100);
+      document.getElementById('progress-pct').textContent = pct + '%';
+      document.getElementById('progress-bar').style.width = pct + '%';
+      // snapshot
+      document.getElementById('snap-org').textContent = document.getElementById('ngo-name').value || '—';
+      document.getElementById('snap-org-sub').textContent =
+        (document.getElementById('ngo-ros').value || 'ROS/SSM pending') + ' • ' + (document.getElementById('ngo-cat').value || 'Sector pending');
+      document.getElementById('snap-contact').textContent = document.getElementById('ngo-liaison').value || '—';
+      document.getElementById('snap-contact-sub').textContent =
+        (document.getElementById('ngo-contact-email').value || 'email pending') + ' • ' + (document.getElementById('ngo-role').value || 'role pending');
+    }
+    fieldIds.forEach(id => document.getElementById(id).addEventListener('input', updateProgress));
+    document.getElementById('review-all').addEventListener('click', () => {
+      document.getElementById('sec-1').scrollIntoView({ behavior: 'smooth' });
     });
 
+    // ===== Save Draft (localStorage, no account involved) =====
+    document.getElementById('save-draft-btn').addEventListener('click', () => {
+      const draft = {};
+      fieldIds.forEach(id => draft[id] = document.getElementById(id).value);
+      localStorage.setItem('mula_ngo_reg_draft', JSON.stringify(draft));
+      window.MulaAPI.showToast('Draft saved on this device. You can return anytime — no account needed.', 'success');
+    });
+    (function restoreDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('mula_ngo_reg_draft') || 'null');
+        if (draft) fieldIds.forEach(id => { if (draft[id]) document.getElementById(id).value = draft[id]; });
+      } catch (_) {}
+    })();
+
+    // ===== Submit — maps onto the same /ngos/register backend (no account creation) =====
     document.getElementById('ngo-reg-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errBox = document.getElementById('form-error');
+      errBox.classList.add('hidden');
+
+      // Required-field validation
+      const missing = fieldIds.filter(id => id !== 'ngo-web' && (document.getElementById(id).value || '').trim() === '');
+      if (missing.length) {
+        errBox.textContent = 'Please complete all required fields marked with * before submitting.';
+        errBox.classList.remove('hidden');
+        document.getElementById('sec-1').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (!document.getElementById('decl-accuracy').checked || !document.getElementById('decl-consent').checked) {
+        errBox.textContent = 'Please confirm both statutory declarations before submitting.';
+        errBox.classList.remove('hidden');
+        document.getElementById('sec-4').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      // Compose backend payload — NGO registration creates NO login account.
+      const website = document.getElementById('ngo-web').value.trim();
+      const role = document.getElementById('ngo-role').value.trim();
+      const mission = document.getElementById('ngo-mission').value.trim()
+        + (website ? ` | Web/Social: ${website}` : '');
+      const location = document.getElementById('ngo-loc').value.trim();
+
       try {
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
         const ngo = await window.MulaAPI.request('/ngos/register', {
           method: 'POST',
           body: {
             name: document.getElementById('ngo-name').value,
             rosNumber: document.getElementById('ngo-ros').value,
-            liaisonName: document.getElementById('ngo-liaison').value,
-            liaisonEmail: document.getElementById('ngo-email').value,
+            liaisonName: document.getElementById('ngo-liaison').value + (role ? ` (${role})` : ''),
+            liaisonEmail: document.getElementById('ngo-contact-email').value || document.getElementById('ngo-email').value,
             liaisonPhone: document.getElementById('ngo-phone').value,
             category: document.getElementById('ngo-cat').value,
-            location: document.getElementById('ngo-loc').value,
-            mission: document.getElementById('ngo-mission').value,
-            documents: attachedDocs
+            location: location,
+            mission: mission,
+            documents: attachedDocs.length ? attachedDocs.join(',') : 'ROS_Certificate.pdf'
           }
         });
         window.MulaAPI.setActiveNgo(ngo);
+        localStorage.removeItem('mula_ngo_reg_draft');
         const res = document.getElementById('ngo-reg-result');
         res.classList.remove('hidden');
         res.classList.add('mula-fade-up');
-        res.innerHTML = `<strong>Registered Successfully!</strong> Your unique MULA NGO ID is <code class="font-bold bg-white px-2 py-0.5 rounded">${ngo.ngoId}</code> (Status: ${ngo.status}). <a href="./ngo-verify.html" class="underline font-bold ml-2">Proceed to Zero-Password Email OTP →</a>`;
-        window.MulaAPI.showToast(`NGO Registered: ${ngo.ngoId}`, 'success');
+        res.innerHTML = `
+          <div class="font-display font-extrabold text-base text-[#234e41]">Application Submitted — Pending Verification</div>
+          <div>Your unique MULA NGO ID is <code class="font-bold bg-white px-2 py-0.5 rounded">${ngo.ngoId}</code> (Status: ${ngo.status}). No password was created — your NGO ID and verification updates will be emailed to <strong>${window.MulaAPI.escapeHtml(document.getElementById('ngo-contact-email').value)}</strong> once admin review completes.</div>
+          <div class="pt-1"><a href="./ngo-verify.html" class="underline font-bold">Check verification status via Email OTP →</a></div>`;
+        window.MulaAPI.showToast(`Application received: ${ngo.ngoId}`, 'success');
+        res.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
         window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = false;
+        btn.innerHTML = 'Submit Registration for Verification <span class="material-symbols-outlined text-base">arrow_forward</span>';
       }
     });
   </script>
