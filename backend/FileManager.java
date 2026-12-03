@@ -468,6 +468,17 @@ public class FileManager {
         return null;
     }
 
+    /** Status-check lookup: finds an NGO application by its statutory ROS/SSM registration number. */
+    public synchronized NGO findNgoByRos(String rosNumber) {
+        if (rosNumber == null) return null;
+        String needle = rosNumber.trim();
+        if (needle.isEmpty()) return null;
+        for (int i = 0; i < ngoCount; i++) {
+            if (ngos[i].getRosNumber().equalsIgnoreCase(needle)) return ngos[i];
+        }
+        return null;
+    }
+
     public synchronized Programme findProgrammeById(String programmeId) {
         for (int i = 0; i < programmeCount; i++) {
             if (programmes[i].getProgrammeId().equalsIgnoreCase(programmeId)) return programmes[i];

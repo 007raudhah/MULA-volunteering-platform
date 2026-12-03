@@ -78,11 +78,24 @@
           <div class="font-display text-2xl font-extrabold text-[#25283B]"><span id="progress-pct">0%</span> Complete</div>
           <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="progress-bar" class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:0%"></div></div>
           <nav class="space-y-1.5 pt-2" id="flow-nav">
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F4F2FF] text-xs font-bold text-[#25283B]"><span class="w-5 h-5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold flex items-center justify-center">1</span>Organisation Information</div>
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">2</span>Authorised Contact Person</div>
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">3</span>Supporting Documents</div>
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C]"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">4</span>Review &amp; Declaration</div>
+            <button type="button" data-target="sec-1" data-step="1" class="flow-step w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F4F2FF] text-xs font-bold text-[#25283B] cursor-pointer text-left transition"><span class="step-num w-5 h-5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold flex items-center justify-center">1</span>Organisation Information<span class="step-done material-symbols-outlined text-sm text-[#3B6758] hidden ml-auto">check_circle</span></button>
+            <button type="button" data-target="sec-2" data-step="2" class="flow-step w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C] cursor-pointer text-left transition hover:bg-[#AFC8FF]/10"><span class="step-num w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">2</span>Authorised Contact Person<span class="step-done material-symbols-outlined text-sm text-[#3B6758] hidden ml-auto">check_circle</span></button>
+            <button type="button" data-target="sec-3" data-step="3" class="flow-step w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C] cursor-pointer text-left transition hover:bg-[#AFC8FF]/10"><span class="step-num w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">3</span>Supporting Documents<span class="step-done material-symbols-outlined text-sm text-[#3B6758] hidden ml-auto">check_circle</span></button>
+            <button type="button" data-target="sec-4" data-step="4" class="flow-step w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#777B8C] cursor-pointer text-left transition hover:bg-[#AFC8FF]/10"><span class="step-num w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">4</span>Review &amp; Declaration<span class="step-done material-symbols-outlined text-sm text-[#3B6758] hidden ml-auto">check_circle</span></button>
           </nav>
+        </div>
+
+        <!-- Check Application Status (for already-registered NGOs, no account needed) -->
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+          <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg text-[#455E8E]">manage_search</span>Already Registered?</div>
+          <p class="text-[11px] text-[#777B8C] leading-snug">Check your application status by entering the ROS / SSM registration number you submitted.</p>
+          <form id="status-form" class="space-y-2">
+            <input id="status-ros" type="text" placeholder="e.g., PPM-001-10-12345678" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            <button type="submit" class="w-full py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">search</span>Check Application Status
+            </button>
+          </form>
+          <div id="status-result" class="hidden text-xs space-y-1.5"></div>
         </div>
 
         <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
@@ -329,6 +342,7 @@
           </div>
           <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shrink-0">Ready</span>
         </div>`).join('');
+      renderFlowNav();
     }
 
     // ===== Live progress + snapshot =====
@@ -347,6 +361,58 @@
         (document.getElementById('ngo-contact-email').value || 'email pending') + ' • ' + (document.getElementById('ngo-role').value || 'role pending');
     }
     fieldIds.forEach(id => document.getElementById(id).addEventListener('input', updateProgress));
+
+    // ===== Sidebar section tracking: which part the user is in + which parts are complete =====
+    const SECTION_FIELDS = {
+      'sec-1': ['ngo-name','ngo-ros','ngo-cat','ngo-loc','ngo-email','ngo-mission'],
+      'sec-2': ['ngo-liaison','ngo-role','ngo-contact-email','ngo-phone'],
+      'sec-3': [], // complete when at least one document is attached
+      'sec-4': ['decl-accuracy','decl-consent']
+    };
+    function sectionComplete(secId) {
+      if (secId === 'sec-3') return attachedDocs.length > 0;
+      return SECTION_FIELDS[secId].every(id => {
+        const el = document.getElementById(id);
+        return el.type === 'checkbox' ? el.checked : (el.value || '').trim() !== '';
+      });
+    }
+    function currentSection() {
+      // The section the user is "in" = first incomplete section; all complete -> sec-4
+      for (const secId of ['sec-1','sec-2','sec-3','sec-4']) {
+        if (!sectionComplete(secId)) return secId;
+      }
+      return 'sec-4';
+    }
+    function renderFlowNav() {
+      const cur = currentSection();
+      document.querySelectorAll('.flow-step').forEach(btn => {
+        const secId = btn.dataset.target;
+        const done = sectionComplete(secId);
+        const isActive = secId === cur;
+        const num = btn.querySelector('.step-num');
+        const doneIcon = btn.querySelector('.step-done');
+        doneIcon.classList.toggle('hidden', !done);
+        if (done) {
+          num.className = 'step-num w-5 h-5 rounded-full bg-[#3B6758] text-white text-[10px] font-extrabold flex items-center justify-center';
+          num.textContent = '✓';
+        } else {
+          num.textContent = btn.dataset.step;
+          num.className = 'step-num w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center ' +
+            (isActive ? 'bg-[#25283B] text-white' : 'bg-slate-200 text-[#777B8C]');
+        }
+        btn.className = `flow-step w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs cursor-pointer text-left transition ${
+          isActive ? 'bg-[#F4F2FF] font-bold text-[#25283B]' : 'font-semibold text-[#777B8C] hover:bg-[#AFC8FF]/10'
+        }`;
+      });
+    }
+    document.querySelectorAll('.flow-step').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.target).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    // Re-render on any input change and on checkbox toggles
+    fieldIds.forEach(id => document.getElementById(id).addEventListener('input', renderFlowNav));
+    ['decl-accuracy','decl-consent'].forEach(id => document.getElementById(id).addEventListener('change', renderFlowNav));
     document.getElementById('review-all').addEventListener('click', () => {
       document.getElementById('sec-1').scrollIntoView({ behavior: 'smooth' });
     });
@@ -364,6 +430,58 @@
         if (draft) fieldIds.forEach(id => { if (draft[id]) document.getElementById(id).value = draft[id]; });
       } catch (_) {}
     })();
+    renderFlowNav();
+
+    // ===== Application Status Check (for already-registered NGOs — no account needed) =====
+    const STATUS_META = {
+      'PENDING': { label: 'Pending Verification', cls: 'bg-amber-100 text-amber-800', icon: 'hourglass_top',
+        note: 'Your application is in the MULA Admin Organisation Management queue. Reviews complete within 2–3 business days; your NGO ID will be emailed on approval.' },
+      'VERIFIED': { label: 'Verified Partner', cls: 'bg-[#BCEBD8] text-[#234e41]', icon: 'verified',
+        note: 'Your organisation is a verified MULA partner. You can submit programme proposals anytime via Pathway 02.' },
+      'APPROVED': { label: 'Approved Partner', cls: 'bg-[#BCEBD8] text-[#234e41]', icon: 'verified',
+        note: 'Your organisation is an approved MULA partner. You can submit programme proposals anytime via Pathway 02.' },
+      'REJECTED': { label: 'Not Approved', cls: 'bg-red-100 text-red-700', icon: 'cancel',
+        note: 'Unfortunately this application was not approved. Contact the MULA Admin desk for details or to reapply.' },
+      'SUSPENDED': { label: 'Suspended', cls: 'bg-red-100 text-red-700', icon: 'pause_circle',
+        note: 'This partnership is currently suspended. Contact the MULA Admin desk for next steps.' }
+    };
+    document.getElementById('status-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ros = document.getElementById('status-ros').value.trim();
+      const box = document.getElementById('status-result');
+      if (!ros) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="p-3 rounded-xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-[#7a2e4e] font-bold">Please enter your ROS / SSM registration number.</div>';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-[#777B8C] font-semibold">Searching MULA registry...</div>';
+      try {
+        const res = await window.MulaAPI.request(`/ngos/status?ros=${encodeURIComponent(ros)}`);
+        if (!res.found) {
+          box.innerHTML = `<div class="p-3.5 rounded-xl bg-[#F8F9FE] border border-slate-100 space-y-1">
+            <div class="font-bold text-[#25283B]">No application found</div>
+            <div class="text-[#777B8C]">${window.MulaAPI.escapeHtml(res.message || 'No application found with that ROS/SSM registration number.')} Double-check the number on your statutory certificate, or <a href="mailto:admin@mula.org.my" class="underline font-bold text-[#455E8E]">contact the MULA Admin desk</a>.</div>
+          </div>`;
+          return;
+        }
+        const meta = STATUS_META[res.status] || { label: res.status, cls: 'bg-slate-100 text-slate-600', icon: 'info', note: 'Contact the MULA Admin desk for details.' };
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(res.name)}</div>
+                <div class="text-[11px] text-[#777B8C] font-mono">${window.MulaAPI.escapeHtml(res.ngoId)} • ${window.MulaAPI.escapeHtml(res.category)}</div>
+              </div>
+              <span class="px-3 py-1.5 rounded-full text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 ${meta.cls}"><span class="material-symbols-outlined text-xs">${meta.icon}</span>${meta.label}</span>
+            </div>
+            <p class="text-[11px] text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(meta.note)}</p>
+            <div class="text-[10px] text-[#777B8C]">Submitted ${window.MulaAPI.escapeHtml(res.submittedAt)} • Contact: ${window.MulaAPI.escapeHtml(res.liaisonName)}</div>
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-[#7a2e4e] font-bold">${window.MulaAPI.escapeHtml(err.message)}</div>`;
+      }
+    });
 
     // ===== Submit — maps onto the same /ngos/register backend (no account creation) =====
     document.getElementById('ngo-reg-form').addEventListener('submit', async (e) => {

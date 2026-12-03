@@ -403,8 +403,26 @@ public class AdminAndNgoService {
         return "{\"status\":\"SENT\",\"recipient\":" + JsonHelper.jsonStr(recipientEmail) + ",\"timestamp\":" + JsonHelper.jsonStr(FileManager.nowIso()) + "}";
     }
 
-    public String getNgosJson(String statusFilter) {
-        StringBuilder sb = new StringBuilder("[");
+    /**
+     * Public application-status check: NGOs (who have no accounts) look up their
+     * application by ROS/SSM registration number. Returns only non-sensitive fields.
+     */
+    public String checkApplicationStatus(String rosNumber) {
+        NGO n = fm.findNgoByRos(rosNumber);
+        if (n == null) return "";
+        return "{"
+                + "\"found\":true,"
+                + "\"ngoId\":" + JsonHelper.jsonStr(n.getNgoId()) + ","
+                + "\"name\":" + JsonHelper.jsonStr(n.getName()) + ","
+                + "\"category\":" + JsonHelper.jsonStr(n.getCategory()) + ","
+                + "\"status\":" + JsonHelper.jsonStr(n.getStatus()) + ","
+                + "\"submittedAt\":" + JsonHelper.jsonStr(n.getCreatedAt()) + ","
+                + "\"liaisonName\":" + JsonHelper.jsonStr(n.getLiaisonName()) + ","
+                + "\"liaisonEmail\":" + JsonHelper.jsonStr(n.getLiaisonEmail())
+                + "}";
+    }
+
+    public String getNgosJson(String statusFilter) {        StringBuilder sb = new StringBuilder("[");
         int count = 0;
         for (int i = 0; i < fm.ngoCount; i++) {
             NGO n = fm.ngos[i];

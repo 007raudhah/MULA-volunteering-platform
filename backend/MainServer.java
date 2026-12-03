@@ -389,6 +389,17 @@ public class MainServer {
                     sendJson(exchange, 200, adminNgoService.getNgosJson(status));
                     return;
                 }
+                // Public application-status check for accountless NGOs (by ROS/SSM number)
+                if ("/api/ngos/status".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String ros = getQueryParam(query, "ros");
+                    String json = adminNgoService.checkApplicationStatus(ros);
+                    if (json.isEmpty()) {
+                        sendJson(exchange, 200, "{\"found\":false,\"message\":\"No application found with that ROS/SSM registration number.\"}");
+                    } else {
+                        sendJson(exchange, 200, json);
+                    }
+                    return;
+                }
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");
