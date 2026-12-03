@@ -262,6 +262,12 @@
                   </div>
                 </div>
 
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="0"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2">Next: Event &amp; Venue<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
+                </div>
+
                 <!-- SECTION 2: Event Schedule & Location -->
                 <div id="psec-2" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -332,6 +338,10 @@
                       <input id="prp-quorum" type="number" min="1" value="10" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
                     </div>
                   </div>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Programme Info</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3">Next: Volunteers &amp; Logistics<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
                 </div>
 
                 <!-- SECTION 3: Volunteer & Logistics -->
@@ -403,6 +413,11 @@
                   </div>
                 </div>
 
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Event &amp; Venue</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="4">Next: Documents &amp; Submit<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
+
                 <!-- SECTION 4: Documents & Submit -->
                 <div id="psec-4" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -430,6 +445,7 @@
                     <span class="text-xs text-[#25283B]/85">I hereby confirm that I am authorized on behalf of <strong id="declare-org">this organisation</strong> to submit this proposal. The information, safety contingencies, and details provided are accurate to the best of my knowledge, and comply with MULA Child &amp; Vulnerable Person Safeguards.</span>
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Volunteers &amp; Logistics</button>
                     <button type="button" id="save-draft-btn" class="px-6 py-3 rounded-full bg-[#F4F2FF] border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-white transition cursor-pointer">Save Draft</button>
                     <div class="flex flex-wrap items-center gap-3">
                       <button type="button" id="preview-btn" class="px-6 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-[#F4F2FF] transition cursor-pointer">Preview Summary</button>
@@ -788,6 +804,14 @@
     }
 
     // ===== 4-section form tabs =====
+    function gotoProposalSection(n) {
+      document.querySelector(`.form-tab[data-tab="${n}"]`).click();
+      document.getElementById('psec-' + n).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.querySelectorAll('.sec-back, .sec-next').forEach(btn => {
+      btn.addEventListener('click', () => gotoProposalSection(+btn.dataset.goto));
+    });
+
     document.querySelectorAll('.form-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.form-tab').forEach(b => {
