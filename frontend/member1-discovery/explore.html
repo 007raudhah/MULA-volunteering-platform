@@ -57,6 +57,20 @@
       </div>
     </section>
 
+    <!-- ============ NGO SEARCH RESULTS ============ -->
+    <section id="ngo-search-results" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Matching Partner Organisations</h2>
+            <p class="text-sm text-[#777B8C]">Verified NGOs matching your search — view their full profile and all their programmes.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold">Verified Non-Profit Registry</span>
+        </div>
+        <div id="ngo-matches" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
     <!-- ============ RAFIQ AI CALLOUT BANNER ============ -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="squircle p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center gap-6 border border-white/80 shadow-sm"
@@ -292,7 +306,7 @@
             </div>
             <div class="p-6 space-y-3 flex-1 flex flex-col">
               <div class="flex items-center gap-1.5 text-xs font-bold text-[#455E8E]">
-                <span>${window.MulaAPI.escapeHtml(p.ngoName)}</span>
+                <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="hover:underline">${window.MulaAPI.escapeHtml(p.ngoName)}</a>
                 <span class="material-symbols-outlined text-sm text-[#3B6758]">verified</span>
                 <span class="text-[#777B8C] font-semibold">• ${window.MulaAPI.escapeHtml(p.hub)}</span>
               </div>
@@ -345,7 +359,7 @@
             </div>
             <div class="p-5 space-y-2.5 flex-1 flex flex-col">
               <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#455E8E]">
-                <span class="material-symbols-outlined text-sm">apartment</span>${window.MulaAPI.escapeHtml(p.ngoName)}
+                <span class="material-symbols-outlined text-sm">apartment</span><a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="hover:underline">${window.MulaAPI.escapeHtml(p.ngoName)}</a>
                 <span class="material-symbols-outlined text-sm text-[#3B6758]">verified</span>
               </div>
               <h3 class="font-display font-bold text-base text-[#25283B] leading-snug">${window.MulaAPI.escapeHtml(p.title)}</h3>
@@ -471,6 +485,33 @@
       });
     });
     document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); loadProgrammes(); });
+
+    // NGO name search: show verified NGO profile cards matching the search term
+    async function searchNgos(q) {
+      const section = document.getElementById('ngo-search-results');
+      const grid = document.getElementById('ngo-matches');
+      if (!q || q.length < 3) { section.classList.add('hidden'); return; }
+      try {
+        const ngos = await window.MulaAPI.request('/admin/ngos?status=VERIFIED');
+        const matches = ngos.filter(n => n.name.toLowerCase().includes(q.toLowerCase()));
+        if (matches.length === 0) { section.classList.add('hidden'); return; }
+        section.classList.remove('hidden');
+        grid.innerHTML = matches.slice(0, 4).map(n => `
+          <a href="./ngo-profile.html?id=${encodeURIComponent(n.ngoId)}" class="rounded-2xl bg-[#FAFAFD] border border-slate-100 p-4 flex items-center gap-3 hover:bg-white hover:shadow-md transition group">
+            <span class="w-11 h-11 rounded-full bg-[#AFC8FF]/60 text-[#25283B] flex items-center justify-center font-display font-extrabold text-xs shrink-0">${window.MulaAPI.escapeHtml(n.name.split(' ').map(w => w[0]).slice(0,2).join(''))}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-[#25283B] truncate group-hover:underline">${window.MulaAPI.escapeHtml(n.name)}</div>
+              <div class="text-[11px] text-[#777B8C]">${window.MulaAPI.escapeHtml(n.category || '')} • Trust Score: ${n.trustScore}/100</div>
+            </div>
+            <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">arrow_forward</span>
+          </a>`).join('');
+      } catch (_) { section.classList.add('hidden'); }
+    }
+    const _origLoadProgrammes = loadProgrammes;
+    loadProgrammes = async function(reset) {
+      await _origLoadProgrammes(reset);
+      searchNgos(document.getElementById('search-input').value.trim());
+    };
 
     document.querySelectorAll('.cat-tab').forEach(btn => {
       btn.addEventListener('click', () => {

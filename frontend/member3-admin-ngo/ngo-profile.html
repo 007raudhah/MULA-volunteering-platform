@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Profile — MULA Verified Non-Profit Registry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD]">
+  <div class="fixed -top-24 right-0 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Breadcrumb -->
+    <section class="flex flex-wrap items-center gap-1.5 text-xs text-[#777B8C]">
+      <a href="./explore.html" class="inline-flex items-center gap-1 hover:text-[#25283B] hover:underline"><span class="material-symbols-outlined text-sm">explore</span>Explore Programmes</a>
+      <span>/</span>
+      <a href="./explore.html" class="hover:text-[#25283B] hover:underline">Partner Organisations</a>
+      <span>/</span>
+      <span class="font-bold text-[#25283B]" id="crumb-name">—</span>
+    </section>
+
+    <!-- ============ HERO ============ -->
+    <section class="rounded-3xl overflow-hidden shadow-lg relative bg-[#25283B]">
+      <div class="relative h-96">
+        <div id="hero-visual" class="absolute inset-0 bg-gradient-to-br from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(37,40,59,0.2) 0%, rgba(37,40,59,0.08) 45%, rgba(250,250,253,0.97) 92%);"></div>
+        <div class="absolute top-4 left-4 right-4 flex flex-wrap gap-2">
+          <span id="badge-category" class="px-3 py-1.5 rounded-full bg-[#25283B]/70 backdrop-blur text-white text-[10px] font-extrabold inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-xs">park</span><span id="badge-cat-text">—</span></span>
+          <span id="badge-ros" class="px-3 py-1.5 rounded-full bg-white/90 text-[#25283B] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-[#3B6758]">verified</span><span id="badge-ros-text">ROS: —</span></span>
+          <span id="badge-accredited" class="ml-auto px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shadow-sm inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Accredited —</span>
+        </div>
+        <div class="absolute bottom-4 left-5 right-5 space-y-3">
+          <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B] leading-tight" id="ngo-name">—</h1>
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-2">
+              <div class="text-xs text-[#25283B]/80 flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">location_on</span><span id="ngo-location">—</span></div>
+              <div class="flex flex-wrap gap-2">
+                <span id="ngo-tag-mission" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-[10px] font-bold">—</span>
+                <span id="ngo-tag-liaison" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 text-[#25283B] text-[10px] font-bold">Liaison: —</span>
+                <button id="share-btn" class="px-4 py-1.5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition"><span class="material-symbols-outlined text-xs">share</span>Share Profile</button>
+                <button id="admin-edit-btn" class="hidden px-4 py-1.5 rounded-full bg-[#CBB8F2]/60 text-[#25283B] text-[10px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition"><span class="material-symbols-outlined text-xs">edit</span>Admin Edit</button>
+              </div>
+            </div>
+            <div class="w-16 h-16 rounded-full bg-white shadow-md flex items-center justify-center font-display font-extrabold text-[10px] text-center leading-tight text-[#455E8E] p-1" id="ngo-avatar">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STATS ROW ============ -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 -mt-1">
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-4 text-center">
+        <div class="font-display text-2xl font-extrabold text-[#25283B]" id="stat-hosted">—</div>
+        <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C] mt-0.5">MULA Programmes Hosted</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-4 text-center">
+        <div class="font-display text-2xl font-extrabold text-[#25283B]" id="stat-volunteers">—</div>
+        <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C] mt-0.5">Volunteers Mobilised</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-4 text-center">
+        <div class="font-display text-2xl font-extrabold text-[#25283B] inline-flex items-center gap-1"><span id="stat-completion">—</span><span class="material-symbols-outlined text-lg text-[#3B6758]">check_circle</span></div>
+        <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C] mt-0.5">Impact Completion Rate</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4 py-4 text-center">
+        <div class="font-display text-2xl font-extrabold text-[#25283B]" id="stat-hours">—</div>
+        <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C] mt-0.5">Hours Certified</div>
+      </div>
+    </section>
+
+    <!-- Auto-maintained note -->
+    <section class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex gap-2.5">
+      <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">fact_check</span>
+      <p class="text-xs text-[#777B8C] leading-relaxed"><strong class="text-[#25283B]">Auto-Maintained Profile:</strong> Roster data, attendance tallies, and volunteer accreditations are autonomously compiled from completed MULA event rosters. Non-profits do not self-edit operational stats.</p>
+    </section>
+
+    <!-- ============ ACTIVE OPPORTUNITIES + REGISTRY SIDEBAR ============ -->
+    <section class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-3xl font-extrabold text-[#25283B]">Active Opportunities</h2>
+          <span class="text-xs text-[#777B8C] inline-flex items-center gap-1.5"><span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold" id="active-count-badge">0 Programmes Open</span><span class="hidden sm:inline">Instant Verified Credit</span></span>
+        </div>
+        <div id="active-programmes" class="space-y-5"></div>
+      </div>
+
+      <aside class="space-y-4 lg:sticky lg:top-24">
+        <!-- Institutional Registry -->
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-[#BCEBD8] text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined text-lg">verified</span></span>
+            <div class="font-display font-extrabold text-[#25283B]">Institutional Registry</div>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-[#777B8C]">Registry Authority</span><span class="hidden"></span></div>
+            <div class="font-extrabold text-[#25283B]">Registrar of Societies Malaysia (ROS)</div>
+            <div class="flex justify-between pt-1"><span class="text-[#777B8C]">Registration Number</span><span class="hidden"></span></div>
+            <div class="font-mono font-bold text-[#25283B]" id="registry-ros">—</div>
+            <div class="flex justify-between pt-1"><span class="text-[#777B8C]">Accreditation Audit</span><span class="hidden"></span></div>
+            <div class="font-bold text-[#25283B]">Full Compliance • <span id="registry-date">—</span></div>
+            <div class="flex justify-between pt-1 items-center"><span class="text-[#777B8C]">MULA Trust Score</span></div>
+            <div class="font-display text-xl font-extrabold text-[#25283B]" id="registry-trust">— <span class="text-[11px] text-[#777B8C] font-sans" id="registry-ranking"></span></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F8F9FE] border border-slate-100 flex gap-2.5">
+            <span class="material-symbols-outlined text-base text-[#455E8E] shrink-0">verified_user</span>
+            <p class="text-[10px] text-[#777B8C] leading-relaxed">Identity verified via official e-ROS gazette. Volunteer logs cross-signed with digital attendance tokens.</p>
+          </div>
+        </div>
+
+        <!-- Location card -->
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-2">
+          <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg text-[#455E8E]">location_on</span><span id="location-card-name">—</span></div>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#25283B] text-[10px] font-bold" id="location-hub">—</span>
+          <div class="rounded-xl bg-[#F8F9FE] border border-slate-100 h-32 relative overflow-hidden mt-1" style="background: linear-gradient(135deg, #DCE9D8 0%, #C9DFC5 45%, #E8F0EA 100%);">
+            <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0 2px, transparent 2px 22px);"></div>
+            <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 material-symbols-outlined text-2xl text-[#455E8E]">location_on</span>
+          </div>
+          <div class="text-[11px] text-[#777B8C]" id="location-address">—</div>
+          <a id="get-directions" href="#" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 transition">Get Directions <span class="material-symbols-outlined text-sm">open_in_new</span></a>
+        </div>
+
+        <!-- Explore more initiatives -->
+        <div class="rounded-3xl bg-[#F4F2FF] border border-[#AFC8FF]/40 p-5 text-center space-y-2">
+          <span class="material-symbols-outlined text-2xl text-[#455E8E]">travel_explore</span>
+          <div class="font-display font-extrabold text-[#25283B]">Explore More Initiatives</div>
+          <p class="text-[11px] text-[#777B8C]">Browse 120+ verified community organisations across Malaysia</p>
+          <a href="./explore.html" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">Explore Verified CSOs <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ ABOUT + IMPACT TRACK RECORD ============ -->
+    <section class="space-y-6">
+      <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-4">
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B] inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#BCEBD8]"></span>About <span id="about-name">—</span></h2>
+        <div id="about-body" class="space-y-3 text-sm text-[#25283B]/85 leading-relaxed"></div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-[#25283B]">Target Communities &amp; Eco-Beneficiaries</div>
+          <div class="flex flex-wrap gap-2" id="communities-tags"></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-3xl font-extrabold text-[#25283B]">Impact Track Record</h2>
+          <span class="px-3 py-1.5 rounded-full bg-[#F8F9FE] border border-slate-100 text-[10px] font-extrabold text-[#25283B]" id="track-count">0 Archived Initiatives Shown</span>
+        </div>
+        <p class="text-xs text-[#777B8C]">Historical MULA volunteer rosters • All hours verified on-chain</p>
+        <div id="impact-track" class="grid md:grid-cols-2 gap-4"></div>
+
+        <div class="rounded-3xl bg-[#F4F2FF] border border-[#AFC8FF]/40 p-6 sm:p-7 space-y-4">
+          <h2 class="font-display text-xl font-extrabold text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-xl text-[#455E8E]">wb_incandescent</span>What to Expect When Volunteering Here</h2>
+          <div class="grid sm:grid-cols-2 gap-4" id="expect-grid">
+            <div class="p-4 rounded-2xl bg-white/80 border border-slate-100 space-y-1">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">wb_sunny</span>Outdoor Field Work</div>
+              <p class="text-[11px] text-[#777B8C]">Wear comfortable clothes and closed-toe shoes. Sunhat and insect repellent recommended.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/80 border border-slate-100 space-y-1">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">handyman</span>All Gear Provided</div>
+              <p class="text-[11px] text-[#777B8C]">Equipment and safety gear are provided and sanitised by the organising team.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/80 border border-slate-100 space-y-1">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">psychology</span>Skill Level: All Welcome</div>
+              <p class="text-[11px] text-[#777B8C]">No prior specialised knowledge required. Comprehensive on-site briefing included.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/80 border border-slate-100 space-y-1">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">water_drop</span>Zero-Waste Hydration</div>
+              <p class="text-[11px] text-[#777B8C]">Bring your reusable water bottle. Refill stations are available throughout the venue.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5" id="profile-footer-brand">
+        <span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold">Impact Ecosystem</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#25283B]">
+        <a href="./explore.html" class="hover:underline">Explore Initiatives</a>
+        <a href="./partner.html" class="hover:underline">Partner Verification</a>
+        <a href="./admin-dashboard.html" class="hover:underline">Impact Metrics</a>
+        <a href="#" class="hover:underline">Privacy</a>
+        <a href="#" class="hover:underline">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Admin edit modal -->
+  <div id="edit-modal" class="mula-modal fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white rounded-3xl max-w-lg w-full p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl font-extrabold text-[#25283B]">Edit Organisation Profile</h2>
+        <button id="edit-close-btn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="text-xs text-[#777B8C]">Admin desk only — updates the auto-generated public profile. Verification stats remain auto-maintained.</p>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-[#25283B]">Organisation Name</label>
+          <input id="edit-name" type="text" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-[#25283B]">Location</label>
+          <input id="edit-location" type="text" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-[#25283B]">Mission</label>
+          <textarea id="edit-mission" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]"></textarea>
+        </div>
+        <button id="edit-save-btn" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer hover:opacity-95 transition">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
+  <script src="../shared/programme-content.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    document.getElementById('edit-close-btn').addEventListener('click', () => window.MulaAPI.closeModal('edit-modal'));
+    document.getElementById('edit-save-btn').addEventListener('click', async () => {
+      try {
+        await window.MulaAPI.request('/admin/ngos/profile', {
+          method: 'POST',
+          body: {
+            ngoId,
+            name: document.getElementById('edit-name').value,
+            location: document.getElementById('edit-location').value,
+            mission: document.getElementById('edit-mission').value,
+            adminName: (window.MulaAPI.getActiveAdmin() || {}).fullName || 'Sarah Chen (Super Admin)'
+          }
+        });
+        window.MulaAPI.closeModal('edit-modal');
+        window.MulaAPI.showToast('Organisation profile updated!', 'success');
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+  </script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const ngoId = params.get('id') || 'NGO-3001';
+    // Admin edit visible only when the admin is logged in
+    const isAdmin = !!window.MulaAPI.getActiveAdmin();
+    if (!isAdmin) document.getElementById('admin-edit-btn').classList.add('hidden');
+
+    (async function init() {
+      window.MulaNav.renderPublicHeader('partner');
+      const data = await window.MulaAPI.request(`/ngos/profile?ngoId=${encodeURIComponent(ngoId)}`);
+
+      // Hero
+      document.getElementById('crumb-name').textContent = data.name;
+      document.getElementById('ngo-name').textContent = data.name;
+      document.getElementById('ngo-location').textContent = data.location;
+      document.getElementById('badge-cat-text').textContent = data.category + ' NGO';
+      document.getElementById('badge-ros-text').textContent = 'ROS: ' + data.rosNumber;
+      document.getElementById('badge-accredited').innerHTML =
+        '<span class="material-symbols-outlined text-xs">verified</span>Accredited ' + data.createdAt;
+      document.getElementById('ngo-tag-mission').textContent =
+        data.category === 'Conservation' ? 'Environmental Restoration NGO' :
+        data.category === 'Animal Welfare' ? 'Animal Rescue & Care NGO' :
+        data.category === 'Community Care' ? 'Community Welfare NGO' : data.category + ' NGO';
+      document.getElementById('ngo-tag-liaison').textContent = 'Liaison: ' + data.liaisonName;
+      document.getElementById('ngo-avatar').textContent =
+        data.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+      document.getElementById('share-btn').addEventListener('click', () => {
+        navigator.clipboard?.writeText(window.location.href);
+        window.MulaAPI.showToast('Profile link copied to clipboard!', 'success');
+      });
+
+      // Admin edit wiring
+      if (isAdmin) document.getElementById('admin-edit-btn').classList.remove('hidden');
+      document.getElementById('admin-edit-btn').addEventListener('click', () => {
+        document.getElementById('edit-name').value = data.name;
+        document.getElementById('edit-location').value = data.location;
+        document.getElementById('edit-mission').value = data.mission;
+        window.MulaAPI.openModal('edit-modal');
+      });
+
+      // Stats
+      document.getElementById('stat-hosted').textContent = data.stats.hosted;
+      document.getElementById('stat-volunteers').textContent = data.stats.volunteersMobilised;
+      document.getElementById('stat-completion').textContent = data.stats.completionRate + '%';
+      document.getElementById('stat-hours').textContent = data.stats.hoursCertified.toLocaleString() + '+';
+
+      // Registry sidebar
+      document.getElementById('registry-ros').textContent = data.rosNumber;
+      document.getElementById('registry-date').textContent = data.createdAt;
+      document.getElementById('registry-trust').innerHTML =
+        data.trustScore + '/100 <span class="text-[11px] text-[#777B8C] font-sans" >' + data.ranking + '</span>';
+      document.getElementById('location-card-name').textContent = data.location.split(',')[0];
+      document.getElementById('location-hub').textContent = data.location.split(',')[0];
+      document.getElementById('location-address').textContent = data.location;
+      document.getElementById('get-directions').href =
+        'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.location);
+
+      // About (mission broken into paragraphs by sentence groups)
+      const aboutBody = document.getElementById('about-body');
+      document.getElementById('about-name').textContent = data.name;
+      const missionParas = data.mission.split(/(?<=\.)\s+/).reduce((acc, s) => {
+        if (!acc.length || acc[acc.length - 1].length > 180) acc.push(s);
+        else acc[acc.length - 1] += ' ' + s;
+        return acc;
+      }, []);
+      aboutBody.innerHTML = missionParas.map(p =>
+        `<p>Established in ${data.createdAt.slice(0, 4)}, <strong>${window.MulaAPI.escapeHtml(data.name)}</strong> is a ${window.MulaAPI.escapeHtml(data.category.toLowerCase())} organisation dedicated to community impact. Based in ${window.MulaAPI.escapeHtml(data.location.split(',')[0])}, their programming directly engages youth volunteers across Klang Valley initiatives.</p><p>${window.MulaAPI.escapeHtml(p)}</p>`
+      ).join('');
+
+      // Communities tags (derived from category)
+      const communityTags = {
+        'Conservation': ['Klang Valley Urban Residents', 'Public School Eco-Clubs', 'Riparian Reserve Communities'],
+        'Animal Welfare': ['Pet Adoption Seekers', 'Animal Rescue Volunteers', 'Youth Animal Care Trainees'],
+        'Community Care': ['Urban Poor Households', 'Homeless Communities', 'Elderly Welfare Recipients'],
+        'Tutoring': ['B40 Primary School Pupils', 'Community Library Members']
+      };
+      document.getElementById('communities-tags').innerHTML = (communityTags[data.category] || ['Local Community Members'])
+        .map(t => `<span class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[11px] font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(t)}</span>`).join('');
+
+      // Active opportunities (programme cards)
+      const activeGrid = document.getElementById('active-programmes');
+      document.getElementById('active-count-badge').textContent = data.activeProgrammes.length + ' Programme' + (data.activeProgrammes.length === 1 ? '' : 's') + ' Open';
+      activeGrid.innerHTML = data.activeProgrammes.length === 0
+        ? '<div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-8 text-center text-sm text-[#777B8C]">No active programmes right now — check back soon.</div>'
+        : data.activeProgrammes.map(p => {
+            const pct = Math.min(100, Math.round((p.registeredCount / p.quota) * 100));
+            const isFull = p.status === 'FULL' || p.registeredCount >= p.quota;
+            const closing = p.slotsRemaining <= 5;
+            return `
+            <article class="rounded-3xl bg-white border border-slate-100 shadow-sm overflow-hidden">
+              <div class="relative h-52">
+                ${window.MulaImages.programmeImg(p, 'w-full h-full object-cover')}
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-bold shadow-sm">${window.MulaAPI.escapeHtml(p.category)}</span>
+                  ${isFull ? '<span class="px-2.5 py-1 rounded-full bg-[#F3C5DB] text-[#7a2e4e] text-[10px] font-bold shadow-sm">Full</span>' : (closing ? '<span class="px-2.5 py-1 rounded-full bg-[#F3C5DB]/90 text-[#7a2e4e] text-[10px] font-bold shadow-sm">Closing Soon</span>' : '')}
+                </div>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#25283B] text-white text-[10px] font-bold shadow-sm">${p.matchScore || 95} MULA Hours</span>
+              </div>
+              <div class="p-5 space-y-3">
+                <div class="text-[11px] font-bold text-[#455E8E] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">calendar_month</span>${p.date} • ${p.timeRange}</div>
+                <h3 class="font-display text-lg font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h3>
+                <p class="text-xs text-[#777B8C] leading-relaxed line-clamp-2">${window.MulaAPI.escapeHtml(p.description)}</p>
+                <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-[#25283B]">
+                  <span class="p-2 rounded-lg bg-[#F8F9FE] border border-slate-100 inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">handyman</span>Gear provided on-site</span>
+                  <span class="p-2 rounded-lg bg-[#F8F9FE] border border-slate-100 inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">restaurant</span>Halal meals included</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] font-bold text-[#777B8C] mb-1">
+                    <span>${p.registeredCount} of ${p.quota} Volunteers Registered</span>
+                    <span class="${isFull ? 'text-red-600 font-extrabold' : 'text-[#7a2e4e] font-extrabold'}">${isFull ? 'Waitlist Only' : 'Only ' + p.slotsRemaining + ' Slots Remaining'}</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-[#455E8E] mula-progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="w-full inline-flex items-center justify-center gap-1.5 py-3 rounded-full bg-[#25283B] text-white text-xs font-extrabold hover:opacity-90 transition">View Programme Details <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+              </div>
+            </article>`;
+          }).join('');
+
+      // Impact track record
+      document.getElementById('track-count').textContent = data.completedProgrammes.length + ' Archived Initiatives Shown';
+      document.getElementById('impact-track').innerHTML = data.completedProgrammes.length === 0
+        ? '<div class="col-span-full rounded-3xl bg-white border border-slate-100 shadow-sm p-8 text-center text-sm text-[#777B8C]">No completed initiatives on record yet.</div>'
+        : data.completedProgrammes.map(p => `
+          <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Verified Completed</span>
+              <span class="text-[10px] text-[#777B8C] font-semibold">${window.MulaAPI.escapeHtml(p.date)}</span>
+            </div>
+            <h3 class="font-display font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h3>
+            <p class="text-[11px] text-[#777B8C] line-clamp-2">Completed MULA initiative — verified roster with ${p.volunteers} volunteers credited on-chain.</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-bold text-[#25283B] pt-1">
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">groups</span>${p.volunteers} Volunteers</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">schedule</span>${p.hours} Hours Credited</span>
+            </div>
+            <a href="./programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#455E8E] hover:underline">View Archived Roster <span class="material-symbols-outlined text-xs">chevron_right</span></a>
+          </div>`).join('');
+    })();
+  </script>
+</body>
+</html>

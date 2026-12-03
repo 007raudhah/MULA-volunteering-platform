@@ -185,7 +185,7 @@
             <div class="absolute bottom-5 left-5 right-5 text-white space-y-2">
               <h1 class="font-display text-3xl sm:text-4xl font-extrabold leading-tight drop-shadow">${window.MulaAPI.escapeHtml(p.title)}</h1>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/90">
-                <span class="inline-flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-[9px] font-extrabold">${window.MulaAPI.escapeHtml((ngo?.name || p.ngoName || 'NG')[0] + (ngo?.name || p.ngoName || 'M').split(' ')[1]?.[0] || '')}</span>Organised by <strong>${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)}</strong></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-[9px] font-extrabold">${window.MulaAPI.escapeHtml((ngo?.name || p.ngoName || 'NG')[0] + (ngo?.name || p.ngoName || 'M').split(' ')[1]?.[0] || '')}</span>Organised by <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="underline decoration-[#BCEBD8] decoration-2 underline-offset-2 hover:text-[#BCEBD8] transition"><strong>${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)}</strong></a></span>
                 <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm">verified</span>ID: <span class="font-mono">${window.MulaAPI.escapeHtml(p.programmeId)}</span></span>
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#BCEBD8]"></span><strong>${p.registeredCount} / ${p.quota} Volunteers Registered</strong> <span class="text-[#BCEBD8] font-bold">• ${slotsLeft} Slots Left</span></span>
               </div>
@@ -306,7 +306,7 @@
             <div class="lg:col-span-2 flex items-start gap-4">
               <div class="w-14 h-14 rounded-full bg-[#F4F2FF] border border-[#AFC8FF]/40 flex items-center justify-center font-display font-extrabold text-[#25283B] shrink-0">${window.MulaAPI.escapeHtml((ngo?.name || p.ngoName || 'NG').split(' ').map(w => w[0]).slice(0,2).join(''))}</div>
               <div class="space-y-1">
-                <div class="font-display text-lg font-extrabold text-[#25283B] inline-flex items-center gap-1.5">${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)} <span class="material-symbols-outlined text-base text-[#3B6758]">verified</span></div>
+                <a href="./ngo-profile.html?id=${encodeURIComponent(p.ngoId)}" class="font-display text-lg font-extrabold text-[#25283B] inline-flex items-center gap-1.5 hover:text-[#455E8E] transition">${window.MulaAPI.escapeHtml(ngo?.name || p.ngoName)} <span class="material-symbols-outlined text-base text-[#3B6758]">verified</span></a>
                 <div class="text-[11px] text-[#777B8C] font-mono">Registration: ${window.MulaAPI.escapeHtml(ngo?.ngoId || 'MULA-NGO')} • Founded ${E.founded || '—'}</div>
                 <p class="text-xs text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(E.blurb || ngo?.mission || '')}</p>
               </div>

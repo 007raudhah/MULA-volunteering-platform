@@ -405,6 +405,25 @@ public class MainServer {
                     sendJson(exchange, 200, adminNgoService.getNgoProposalsJson(getQueryParam(query, "ngoId")));
                     return;
                 }
+                // Auto-generated public NGO profile (verification, stats, programmes)
+                if ("/api/ngos/profile".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String json = adminNgoService.getNgoProfileJson(getQueryParam(query, "ngoId"));
+                    if (json.isEmpty()) sendError(exchange, 404, "NGO not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                // Admin edit of NGO public profile details
+                if ("/api/admin/ngos/profile".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    NGO updated = adminNgoService.updateNgoProfile(
+                            JsonHelper.extractField(body, "ngoId"),
+                            JsonHelper.extractField(body, "name"),
+                            JsonHelper.extractField(body, "mission"),
+                            JsonHelper.extractField(body, "location"),
+                            JsonHelper.extractField(body, "adminName"));
+                    if (updated == null) sendError(exchange, 404, "NGO not found.");
+                    else sendJson(exchange, 200, updated.toJson());
+                    return;
+                }
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");

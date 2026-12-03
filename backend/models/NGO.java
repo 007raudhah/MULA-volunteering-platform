@@ -81,6 +81,9 @@ public class NGO {
     public String getCategory() { return category; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public void setName(String name) { this.name = name; }
+    public void setMission(String mission) { this.mission = mission; }
+    public void setLocation(String location) { this.location = location; }
     public int getTrustScore() { return trustScore; }
     public void setTrustScore(int trustScore) { this.trustScore = trustScore; }
     public String getLocation() { return location; }
