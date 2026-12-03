@@ -12,30 +12,22 @@
   <div id="mula-nav-root"></div>
 
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- ============ TOP BAR ============ -->
-    <section class="flex items-center justify-between gap-3">
-      <a href="./partner.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#25283B] hover:underline">
-        <span class="material-symbols-outlined text-base">arrow_back</span>Back to Partner Overview
-      </a>
-      <span class="px-3 py-1.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold uppercase tracking-wider">Accredited Partner Gateway v2.4</span>
-    </section>
-
-    <!-- ============ HERO + STEPPER ============ -->
-    <section class="text-center space-y-5">
-      <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold shadow-sm">
-        <span class="material-symbols-outlined text-sm text-[#455E8E]">verified_user</span>Accredited NGO Portal Access
+    <!-- ============ HERO + STEP 2 STEPPER ============ -->
+    <section class="text-center space-y-4">
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold shadow-sm">
+        <span class="material-symbols-outlined text-sm">mark_email_read</span>Zero-Password Security
       </span>
-      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B]">Verify Your Organisation</h1>
-      <p class="text-sm text-[#777B8C] max-w-lg mx-auto">Welcome back, MULA partner! Verify your organisation's identity to continue submitting your volunteering programme proposal.</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B]">Verify Your Email</h1>
+      <p class="text-sm text-[#777B8C] max-w-lg mx-auto">We've sent a one-time verification code to your registered email address. Enter the 6-digit code below to confirm your identity.</p>
 
-      <!-- Stepper -->
+      <!-- Stepper: step 1 done, step 2 active -->
       <div class="max-w-2xl mx-auto flex items-center gap-1 p-1.5 rounded-full bg-white border border-slate-100 shadow-sm">
-        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold">
-          <span class="w-5 h-5 rounded-full bg-white/20 text-white text-[10px] font-extrabold flex items-center justify-center">✓</span>Step 1: Organisation
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E4F3EA] text-[#234e41] text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-[#3B6758] text-white text-[10px] font-extrabold flex items-center justify-center">✓</span>1 Organisation
         </span>
         <span class="flex-1 h-px bg-slate-200"></span>
-        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[#777B8C]">
-          <span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">2</span>Email OTP
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#AFC8FF]/50 text-[#25283B] text-xs font-bold shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-[#455E8E] text-white text-[10px] font-extrabold flex items-center justify-center">2</span>Email OTP
         </span>
         <span class="flex-1 h-px bg-slate-200"></span>
         <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[#777B8C]">
@@ -55,7 +47,8 @@
         </div>
 
         <!-- Verify card -->
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-5">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]"></div>
           <form id="otp-req-form" class="space-y-4">
             <div class="space-y-1">
               <div class="flex items-center justify-between">
@@ -78,31 +71,27 @@
               </div>
               <div class="text-[11px] text-[#777B8C] inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm">lock</span>Must match the primary liaison email recorded in your MULA NGO directory.</div>
             </div>
-            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex gap-3">
-              <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">shield</span>
-              <p class="text-[11px] text-[#777B8C] leading-relaxed">Your details are encrypted and accessed solely to cross-reference active MULA accreditation status. Zero passwords stored; direct backend validation via one-time cryptosecure verification email.</p>
-            </div>
             <button type="submit" id="verify-btn" class="w-full py-3.5 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer hover:opacity-95 transition inline-flex items-center justify-center gap-2">
               Verify Organisation <span class="material-symbols-outlined text-base">arrow_forward</span>
             </button>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#777B8C]">
-              <span>Need assistance with your NGO credentials?</span>
-              <a href="mailto:admin@mula.org.my?subject=NGO%20Credential%20Assistance" class="px-4 py-2 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] inline-flex items-center gap-1.5 shadow-sm hover:bg-[#AFC8FF]/20 transition">
-                <span class="material-symbols-outlined text-sm">support_agent</span>Support Desk
-              </a>
-            </div>
           </form>
 
           <!-- Step 2: 6-Digit Split-Box OTP (revealed after request) -->
           <form id="otp-verify-form" class="hidden space-y-4 pt-5 border-t border-slate-100">
             <div id="demo-otp-banner" class="p-3 rounded-xl bg-[#F4F2FF] border border-[#AFC8FF] text-xs font-bold text-[#25283B]"></div>
-            <div class="flex justify-between gap-2" id="otp-boxes">
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
-              <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-[#25283B]">6-Digit Verification Code <span class="text-red-500">*</span></label>
+                <span class="text-[10px] font-semibold text-[#777B8C]">Sent to your email</span>
+              </div>
+              <div class="flex justify-between gap-2" id="otp-boxes">
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+                <input maxlength="1" class="otp-digit w-12 h-14 text-center text-xl font-display font-extrabold rounded-xl bg-white border-2 border-slate-200 focus:border-[#25283B] focus:outline-none" />
+              </div>
             </div>
             <div class="flex items-center justify-between text-xs text-[#777B8C]">
               <span id="otp-timer">Resend available in 60s</span>
@@ -110,19 +99,17 @@
             </div>
             <button type="submit" class="w-full py-3.5 rounded-full bg-[#3B6758] text-white font-bold text-sm cursor-pointer hover:opacity-95 transition">Verify &amp; Open Proposal Builder</button>
           </form>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#777B8C]">
+            <span>Need assistance with your NGO credentials?</span>
+            <a href="mailto:admin@mula.org.my?subject=NGO%20Credential%20Assistance" class="px-4 py-2 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] inline-flex items-center gap-1.5 shadow-sm hover:bg-[#AFC8FF]/20 transition">
+              <span class="material-symbols-outlined text-sm">support_agent</span>Support Desk
+            </a>
+          </div>
         </div>
 
-        <!-- Lookup strip -->
-        <div class="rounded-2xl bg-white border border-slate-100 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-9 h-9 rounded-full bg-[#F4F2FF] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg text-[#455E8E]">search</span></span>
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-[#25283B]">Can't find your MULA NGO ID?</div>
-              <div class="text-[11px] text-[#777B8C]">Check your approval confirmation email or contact your partner liaison.</div>
-            </div>
-          </div>
-          <a href="./ngo-register.html" class="px-4 py-2 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] inline-flex items-center gap-1.5 shadow-sm hover:bg-[#AFC8FF]/20 transition shrink-0">Register Organisation</a>
-        </div>
+        <!-- Official Partner Record strip (revealed after successful OTP) -->
+        <div id="partner-record-strip" class="hidden rounded-2xl bg-white border border-slate-100 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3"></div>
       </div>
 
       <!-- Right: Why verify first? -->
@@ -174,6 +161,19 @@
         </div>
       </aside>
     </section>
+
+    <!-- ============ TOO MANY ATTEMPTS MODAL ============ -->
+    <div id="attempts-modal" class="mula-modal fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+      <div class="mula-modal-dialog bg-white rounded-3xl max-w-md w-full p-8 space-y-5 shadow-2xl text-center">
+        <span class="inline-flex w-14 h-14 rounded-full bg-[#F4F2FF] items-center justify-center mx-auto"><span class="material-symbols-outlined text-3xl text-[#455E8E]">gpp_maybe</span></span>
+        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Too Many Failed Attempts</h2>
+        <p class="text-sm text-[#777B8C] leading-relaxed">For your organisation's security, a <strong class="text-[#25283B]">15-minute security cooldown</strong> is in effect. You cannot attempt verification until the timer ends.</p>
+        <div class="p-3.5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 text-sm font-extrabold text-[#25283B] inline-flex items-center justify-center gap-2 w-full">
+          <span class="material-symbols-outlined text-lg">timer</span>Cooling down: <span id="cooldown-clock">14:59</span>
+        </div>
+        <button id="attempts-ack" class="w-full py-3.5 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer hover:opacity-95 transition">Acknowledge &amp; Wait</button>
+      </div>
+    </div>
 
     <!-- ============ BENEFITS ROW ============ -->
     <section class="grid md:grid-cols-3 gap-4 mula-stagger">
@@ -245,6 +245,44 @@
 
     let cooldown = 60;
     let timerId = null;
+    let failedAttempts = 0;
+    const MAX_ATTEMPTS = 3;
+    const LOCKOUT_MS = 15 * 60 * 1000;
+    let lockoutUntil = 0;
+    let lockoutTimer = null;
+
+    // Top bar (matching image 1)
+    const topBar = document.createElement('section');
+    topBar.className = 'flex items-center justify-between gap-3';
+    topBar.innerHTML = `
+      <a href="./partner.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#25283B] hover:underline">
+        <span class="material-symbols-outlined text-base">arrow_back</span>Back to Organisation Verification
+      </a>
+      <a href="./ngo-proposal.html" class="px-3 py-1.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">north_east</span>Submit Proposal
+      </a>`;
+    document.querySelector('main').prepend(topBar);
+
+    // Failed-attempts cooldown modal
+    function showAttemptsModal() {
+      window.MulaAPI.openModal('attempts-modal');
+      lockoutUntil = Date.now() + LOCKOUT_MS;
+      lockoutTimer = setInterval(() => {
+        const left = lockoutUntil - Date.now();
+        if (left <= 0) {
+          clearInterval(lockoutTimer);
+          document.getElementById('cooldown-clock').textContent = '00:00';
+          failedAttempts = 0;
+          window.MulaAPI.closeModal('attempts-modal');
+          window.MulaAPI.showToast('Security cooldown lifted — you may verify again.', 'info');
+        } else {
+          const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+          document.getElementById('cooldown-clock').textContent =
+            `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+      }, 1000);
+    }
+    document.getElementById('attempts-ack').addEventListener('click', () => window.MulaAPI.closeModal('attempts-modal'));
 
     function fillNgo(id, email) {
       document.getElementById('v-ngo-id').value = id;
@@ -301,6 +339,10 @@
 
     document.getElementById('otp-verify-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (Date.now() < lockoutUntil) {
+        showAttemptsModal();
+        return;
+      }
       const code = boxes.map(b => b.value).join('');
       try {
         const ngo = await window.MulaAPI.request('/ngos/verify-otp', {
@@ -308,10 +350,25 @@
           body: { ngoId: document.getElementById('v-ngo-id').value, otpCode: code }
         });
         window.MulaAPI.setActiveNgo(ngo);
+        failedAttempts = 0;
         window.MulaAPI.showToast(`Verified ${ngo.name}!`, 'success');
+        // Official Partner Record strip
+        const strip = document.getElementById('partner-record-strip');
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-[#AFC8FF] text-[#25283B] flex items-center justify-center font-extrabold text-xs shrink-0">${window.MulaAPI.escapeHtml((ngo.name || 'NG').split(' ').map(w => w[0]).slice(0,2).join(''))}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-[#25283B] truncate">Official Partner Status</div>
+              <div class="text-[11px] text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(ngo.name)} • ${window.MulaAPI.escapeHtml(ngo.ngoId)} • Trust Score: ${ngo.trustScore || 82}/100</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>${window.MulaAPI.escapeHtml(ngo.status || 'VERIFIED')}</span>`;
         setTimeout(() => { window.MulaAPI.navigateTo('./ngo-proposal.html'); }, 450);
       } catch (err) {
+        failedAttempts++;
         window.MulaAPI.showToast(err.message, 'error');
+        if (failedAttempts >= MAX_ATTEMPTS) showAttemptsModal();
       }
     });
   </script>

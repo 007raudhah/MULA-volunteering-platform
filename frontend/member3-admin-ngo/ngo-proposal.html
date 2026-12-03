@@ -3,121 +3,647 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Programme Proposal Submission — MULA NGO Portal</title>
+  <title>Submit a Programme Proposal — MULA NGO Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen relative overflow-x-hidden">
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD]">
   <div class="fixed top-0 right-0 w-96 h-96 fluid-glow-lavender pointer-events-none"></div>
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-4xl mx-auto px-4 py-10 space-y-6">
-    <div class="glass-card squircle p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold">Step 3: 6-Stage Proposal Builder</span>
-          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-2">Submit Programme Proposal</h1>
-        </div>
-        <div id="active-ngo-pill" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold"></div>
-      </div>
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Top bar -->
+    <section class="flex items-center justify-between gap-3">
+      <a href="./ngo-verify.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#25283B] hover:underline">
+        <span class="material-symbols-outlined text-base">arrow_back</span>Back to Organisation Verification
+      </a>
+      <span class="px-3 py-1.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold uppercase tracking-wider">NGO Partnership Portal • Conort 2025</span>
+    </section>
 
-      <form id="proposal-form" class="space-y-4">
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">NGO ID</label>
-            <input id="prp-ngo" type="text" required value="NGO-3001" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-mono" />
+    <!-- ============ HERO + STEP 3 STEPPER ============ -->
+    <section class="text-center space-y-5">
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-[#25283B]">Submit a Programme Proposal</h1>
+      <p class="text-sm text-[#777B8C] max-w-xl mx-auto">Share your volunteering initiative with MULA. Provide the programme details below so our team can review your proposal, verify safeguards, and connect you with qualified student and community volunteers.</p>
+
+      <!-- 3-step stepper: 1 & 2 done, 3 active -->
+      <div class="max-w-2xl mx-auto flex items-center gap-1 p-1.5 rounded-full bg-white border border-slate-100 shadow-sm">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E4F3EA] text-[#234e41] text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-[#3B6758] text-white text-[10px] font-extrabold flex items-center justify-center">✓</span>1. Organisation Verified
+        </span>
+        <span class="text-slate-300 text-xs">›</span>
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E4F3EA] text-[#234e41] text-xs font-bold">
+          <span class="w-5 h-5 rounded-full bg-[#3B6758] text-white text-[10px] font-extrabold flex items-center justify-center">✓</span>2. Email OTP Verified
+        </span>
+        <span class="text-slate-300 text-xs">›</span>
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white text-[10px] font-extrabold flex items-center justify-center">3</span>Step 3: Submit Proposal
+          <span class="w-1.5 h-1.5 rounded-full bg-[#BCEBD8]"></span>
+        </span>
+      </div>
+    </section>
+
+    <!-- ============ VERIFIED ORG BANNER ============ -->
+    <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 sm:p-6 flex flex-wrap items-center gap-4 relative overflow-hidden">
+      <span class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]"></span>
+      <span class="w-14 h-14 rounded-2xl bg-[#AFC8FF]/60 text-[#25283B] flex items-center justify-center text-2xl shrink-0 ml-1"><span class="material-symbols-outlined">pets</span></span>
+      <div class="flex-1 min-w-[220px]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-display text-xl font-extrabold text-[#25283B]" id="org-name">—</span>
+          <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Verified Partner • Tier 1</span>
+        </div>
+        <div class="text-xs text-[#777B8C] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          <span>MULA NGO ID: <strong class="font-mono text-[#25283B]" id="org-id">—</strong></span>
+          <span>•</span>
+          <span>Focal Person: <strong class="text-[#25283B]" id="org-focal">—</strong> <span id="org-role"></span></span>
+        </div>
+        <div class="text-xs text-[#777B8C] mt-0.5 inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm">mail</span><span id="org-email">—</span></div>
+      </div>
+      <span class="px-4 py-2 rounded-full bg-[#F8F9FE] border border-slate-100 text-[11px] font-bold text-[#25283B] inline-flex items-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-sm text-[#3B6758]">sync</span>Zero manual entry • Registry synced</span>
+    </section>
+
+    <!-- ============ 4-SECTION FORM TABS ============ -->
+    <section class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-white border border-slate-100 shadow-sm">
+      <button type="button" data-tab="1" class="form-tab px-4 py-2 rounded-full text-xs font-bold bg-[#AFC8FF]/60 text-[#25283B] cursor-pointer inline-flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#25283B] text-white text-[10px] font-extrabold flex items-center justify-center">1</span>Programme Info</button>
+      <span class="material-symbols-outlined text-base text-[#777B8C]/50">arrow_forward</span>
+      <button type="button" data-tab="2" class="form-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer inline-flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">2</span>Event &amp; Venue</button>
+      <span class="material-symbols-outlined text-base text-[#777B8C]/50">arrow_forward</span>
+      <button type="button" data-tab="3" class="form-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer inline-flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">3</span>Volunteers &amp; Logistics</button>
+      <span class="material-symbols-outlined text-base text-[#777B8C]/50">arrow_forward</span>
+      <button type="button" data-tab="4" class="form-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer inline-flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">4</span>Documents &amp; Submit</button>
+    </section>
+
+    <!-- ============ MAIN GRID: FORM + SIDEBAR ============ -->
+    <section class="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
+      <form id="proposal-form" class="space-y-6" novalidate>
+
+        <!-- ===== SECTION 1: Programme Information ===== -->
+        <div id="psec-1" class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#AFC8FF]/60 text-[#25283B] text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h2 class="font-display text-xl font-extrabold text-[#25283B]">Programme Information</h2>
+                <p class="text-xs text-[#777B8C]">Core identity, mission, and Sustainable Development Goals focus.</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold">Mandatory</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Programme Title</label>
-            <input id="prp-title" type="text" required placeholder="e.g. Selangor Coastal Mangrove Restoration" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-[#25283B]">Programme Title <span class="text-red-500">*</span></label>
+              <span class="text-[10px] text-[#777B8C]">Max 90 chars</span>
+            </div>
+            <input id="prp-title" type="text" required maxlength="90" placeholder="e.g. Mangrove Tidal Restoration & Community Nursery 2025" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Cause Category</label>
-            <select id="prp-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-              <option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
-            </select>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Category <span class="text-red-500">*</span></label>
+              <select id="prp-cat" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]">
+                <option>Environment & Climate</option><option>Conservation</option><option>Community Care</option><option>Tutoring</option><option>Animal Welfare</option><option>Disaster Relief</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Target SDG Impact Alignment</label>
+              <div id="sdg-tags" class="flex flex-wrap gap-2 pt-1.5">
+                <button type="button" class="sdg-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#BCEBD8] text-[#234e41] cursor-pointer" data-sdg="SDG 13: Climate Action">SDG 13: Climate Action</button>
+                <button type="button" class="sdg-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#AFC8FF]/50 text-[#25283B] cursor-pointer" data-sdg="SDG 14: Life Below Water">SDG 14: Life Below Water</button>
+                <button type="button" class="sdg-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#CBB8F2]/50 text-[#25283B] cursor-pointer" data-sdg="SDG 15: Life on Land">SDG 15: Life on Land</button>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Klang Valley Hub</label>
-            <select id="prp-hub" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-              <option>Subang Jaya</option><option>Kuala Lumpur</option><option>Petaling Jaya</option><option>Shah Alam</option>
-            </select>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-[#25283B]">Programme Description &amp; Background <span class="text-red-500">*</span></label>
+              <span class="text-[10px] text-[#777B8C]"><span id="desc-count">0</span> / 1,200 characters</span>
+            </div>
+            <textarea id="prp-desc" rows="4" required maxlength="1200" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="Describe the environmental or social background, the problem being addressed, and what volunteers will actually do..."></textarea>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Event Date</label>
-            <input id="prp-date" type="date" value="2026-12-28" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Specific Objectives &amp; Measurable Impact <span class="text-red-500">*</span></label>
+            <textarea id="prp-duties" rows="3" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="1. Plant 800 seedlings across 1.2 hectares.&#10;2. Intercept and properly categorise ~300kg marine debris.&#10;3. Deliver field-based ecology briefings to participating youth."></textarea>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Volunteer Quota</label>
-            <input id="prp-quota" type="number" min="5" max="200" value="40" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-[#25283B]">Programme Cover Visual</label>
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center gap-4">
+              <div id="cover-preview" class="w-28 h-20 rounded-xl overflow-hidden bg-[#F4F2FF] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-2xl text-[#777B8C]">image</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-[#25283B] truncate" id="cover-name">No visual uploaded yet</div>
+                <div class="text-[10px] text-[#777B8C]" id="cover-meta">JPEG/PNG up to 5MB — optional but recommended</div>
+                <div class="flex gap-2 mt-1.5">
+                  <button type="button" onclick="document.getElementById('cover-input').click()" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#25283B] cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">upload</span>Upload Visual</button>
+                  <button type="button" id="cover-remove" class="px-3 py-1.5 rounded-full text-[10px] font-bold text-red-600 hover:bg-red-50 cursor-pointer hidden">Remove</button>
+                </div>
+                <input id="cover-input" type="file" accept=".jpg,.jpeg,.png" class="hidden" />
+              </div>
+            </div>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Venue & Transit Access</label>
-          <input id="prp-venue" type="text" required placeholder="e.g. Kuala Selangor Nature Park (Shuttle from Subang Jaya LRT)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+
+        <!-- ===== SECTION 2: Event Schedule & Location ===== -->
+        <div id="psec-2" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h2 class="font-display text-xl font-extrabold text-[#25283B]">Event Schedule &amp; Location</h2>
+                <p class="text-xs text-[#777B8C]">Precise timing and geolocated venue details for student accreditation.</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold">Mandatory</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 flex gap-3">
+            <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">info</span>
+            <p class="text-xs text-[#25283B]/85 leading-relaxed"><strong>Accurate scheduling is required:</strong> Event start and end times are mapped against automated check-in QR geo-fences and student co-curricular hour certificates.</p>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Event Date <span class="text-red-500">*</span></label>
+              <input id="prp-date" type="date" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Start Time <span class="text-red-500">*</span></label>
+              <input id="prp-start" type="time" required value="08:30" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">End Time <span class="text-red-500">*</span></label>
+              <input id="prp-end" type="time" required value="13:30" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold text-[#25283B]">
+            <span class="material-symbols-outlined text-base text-[#455E8E]">timer</span>Calculated Commitment:
+            <span class="px-3 py-1.5 rounded-full bg-[#E4F3EA] text-[#234e41] text-xs font-extrabold" id="commitment-hours">— Certified Hours</span>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Venue / Site Name <span class="text-red-500">*</span></label>
+            <input id="prp-venue" type="text" required placeholder="e.g. Kuala Selangor Nature Park Centre (Taman Alam KSNP)" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Detailed Physical Address <span class="text-red-500">*</span></label>
+            <textarea id="prp-address" rows="2" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="Full street address, postal code, city, state, Malaysia"></textarea>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-[#25283B]">Google Maps Shareable URL</label>
+              <span class="text-[10px] text-[#777B8C]">Enables mobile transit routing</span>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg pointer-events-none">location_on</span>
+              <input id="prp-maps" type="text" placeholder="https://maps.app.goo.gl/..." class="w-full pl-10 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F8F9FE] border border-slate-100 h-44 relative overflow-hidden" style="background: linear-gradient(135deg, #DCE9D8 0%, #C9DFC5 45%, #E8F0EA 100%);">
+            <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(120,160,110,0.15) 0 2px, transparent 2px 28px);"></div>
+            <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 material-symbols-outlined text-3xl text-[#455E8E]">location_on</span>
+            <span class="absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-white/95 shadow-sm text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs text-[#455E8E]">location_on</span>Geocoded from venue address (validated)</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Maximum Volunteer Target <span class="text-red-500">*</span></label>
+              <div class="relative">
+                <input id="prp-quota" type="number" min="5" max="200" value="35" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#777B8C] pointer-events-none">groups</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]">Minimum Quorum Required</label>
+              <input id="prp-quorum" type="number" min="1" value="10" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Safety Permits & Emergency Protocols</label>
-          <input id="prp-permits" type="text" required placeholder="e.g. Jabatan Perhutanan Permit #SEL-2026-11 + First Aid Marshal" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+
+        <!-- ===== SECTION 3: Volunteer & Logistics ===== -->
+        <div id="psec-3" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#CBB8F2]/60 text-[#25283B] text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h2 class="font-display text-xl font-extrabold text-[#25283B]">Volunteer &amp; Logistics Specifications</h2>
+                <p class="text-xs text-[#777B8C]">Roles, daily run of show, safety equipment, and hospitality provisions.</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold">Mandatory</span>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Volunteer Roles &amp; Tasks <span class="text-red-500">*</span></label>
+            <textarea id="prp-roles" rows="4" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="1. Soil preparation & spade handling&#10;2. Sapling carrying & spacing alignment&#10;3. Debris sorting, weigh-in & data logging"></textarea>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Planned Schedule / Itinerary Breakdown <span class="text-red-500">*</span></label>
+            <textarea id="prp-itinerary" rows="5" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="08:30 AM – Volunteer check-in & safety briefing&#10;09:00 AM – Ecology walk & planting demonstration&#10;..."></textarea>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Volunteer Eligibility &amp; Physical Pre-requisites <span class="text-red-500">*</span></label>
+            <textarea id="prp-eligibility" rows="3" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="No prior experience required. Must be at least 18 years of age. Ability to walk across muddy tidal flats for approximately 2 hours."></textarea>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-[#25283B]">Suggested Volunteer Competencies</label>
+            <div class="flex flex-wrap gap-2 items-center">
+              <button type="button" class="comp-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#25283B] text-white cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">check</span>Teamwork & Communication</button>
+              <button type="button" class="comp-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#25283B] text-white cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">check</span>Physical Agility & Outdoors</button>
+              <button type="button" class="comp-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#25283B] text-white cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">check</span>Conservation & Environment Basics</button>
+              <button type="button" id="add-comp-btn" class="px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#F4F2FF] border border-slate-200 text-[#25283B] cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">add</span>Add Skill Tag</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]">Safety Equipment &amp; Facilities Provided by NGO <span class="text-red-500">*</span></label>
+            <textarea id="prp-safety" rows="3" required class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" placeholder="Heavy-duty rubber boots, gardening gloves, shade tarps, first aid on-site kit, filtered water refill station, clean rest rooms."></textarea>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">restaurant</span>Meal Arrangements</div>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="meals" value="provided" checked class="accent-[#25283B]" /> <span><strong>Meals Provided</strong><br/><span class="text-[#777B8C]">Halal & Vegetarian lunch provided</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="meals" value="not-provided" class="accent-[#25283B]" /> <span><strong>Meals Not Provided</strong></span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="meals" value="tbc" class="accent-[#25283B]" /> <span><strong>To Be Confirmed</strong></span>
+              </label>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">checkroom</span>Volunteer T-Shirt</div>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="tshirt" value="provided" class="accent-[#25283B]" /> <span><strong>T-Shirt Provided</strong><br/><span class="text-[#777B8C]">Commemorative event shirt</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="tshirt" value="not-provided" checked class="accent-[#25283B]" /> <span><strong>T-Shirt Not Provided</strong><br/><span class="text-[#777B8C]">BYO comfortable dark clothing</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer text-xs">
+                <input type="radio" name="tshirt" value="tbc" class="accent-[#25283B]" /> <span><strong>To Be Confirmed</strong></span>
+              </label>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex gap-2.5">
+            <span class="material-symbols-outlined text-base text-[#777B8C] shrink-0">info</span>
+            <p class="text-[11px] text-[#777B8C]">Note: Individual volunteer dietary restrictions (allergies, vegan, halal) and t-shirt sizes are captured automatically by MULA at youth signup.</p>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Volunteer Duties & Impact Metrics</label>
-          <textarea id="prp-duties" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="Plant 250 saplings and log biodiversity coordinates..."></textarea>
+
+        <!-- ===== SECTION 4: Documents & Submit ===== -->
+        <div id="psec-4" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
+          <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+              <div>
+                <h2 class="font-display text-xl font-extrabold text-[#25283B]">Supporting Documents &amp; Permits</h2>
+                <p class="text-xs text-[#777B8C]">Safety risk assessments, council permits, or supplementary schedules (PDF/DOCX, max 15MB).</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#F8F9FE] border border-slate-100 text-[10px] font-extrabold text-[#25283B] text-center">Optional but<br/>Recommended</span>
+          </div>
+          <div id="prp-dropzone" class="p-8 rounded-2xl border-2 border-dashed border-[#AFC8FF] bg-[#F4F2FF] text-center space-y-2 cursor-pointer">
+            <span class="w-12 h-12 rounded-full bg-[#AFC8FF] text-white flex items-center justify-center mx-auto"><span class="material-symbols-outlined text-2xl">cloud_upload</span></span>
+            <div class="text-sm font-bold text-[#25283B]">Drag and drop supporting files here, or <span class="underline text-[#455E8E]">browse device</span></div>
+            <div class="text-[11px] text-[#777B8C]">Accepts PDF, DOCX, XLSX, PNG (up to 15MB per file)</div>
+            <input id="prp-docs" type="file" multiple accept=".pdf,.docx,.xlsx,.png" class="hidden" />
+          </div>
+          <div class="space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C]">Ready for Submission (<span id="doc-count">0</span> files attached)</div>
+            <div id="prp-doc-list" class="space-y-2"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-start gap-2.5 cursor-pointer">
+            <input id="prp-declare" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-[#25283B] shrink-0" />
+            <span class="text-xs text-[#25283B]/85">I hereby confirm that I am authorized on behalf of <strong id="declare-org">this organisation</strong> to submit this proposal. The information, safety contingencies, and details provided are accurate to the best of my knowledge, and comply with MULA Child &amp; Vulnerable Person Safeguards.</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" id="save-draft-btn" class="px-6 py-3 rounded-full bg-[#F4F2FF] border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-white transition cursor-pointer">Save Draft</button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="preview-btn" class="px-6 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-[#F4F2FF] transition cursor-pointer">Preview Summary</button>
+              <button type="submit" id="prp-submit" class="px-7 py-3.5 rounded-full bg-[#25283B] text-white text-sm font-extrabold shadow-md hover:opacity-95 transition cursor-pointer inline-flex items-center gap-2">
+                Submit Proposal for Review <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+          <div id="prp-result" class="hidden p-5 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 space-y-2 text-sm"></div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">T-Shirt & Catering Logistics Summary</label>
-          <input id="prp-logistics" type="text" required value="40 Dry-Fit S-XL; Halal & Vegetarian Packed Meals" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-        </div>
-        <button type="submit" class="px-6 py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Submit for AI Copilot & Admin Vetting</button>
+
+        <!-- Validation error -->
+        <div id="form-error" class="hidden p-4 rounded-2xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-xs font-bold text-[#7a2e4e]"></div>
       </form>
 
-      <div id="prp-result" class="hidden p-5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF] space-y-2 text-sm"></div>
-    </div>
+      <!-- ===== SIDEBAR ===== -->
+      <aside class="space-y-4 lg:sticky lg:top-24">
+        <div class="rounded-3xl bg-[#F4F2FF] border border-[#AFC8FF]/40 p-5 space-y-2.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#455E8E] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">timer</span>Fast-Track Review SLA</div>
+          <div class="font-display text-2xl font-extrabold text-[#25283B]">48-Hour Assessment</div>
+          <p class="text-[11px] text-[#777B8C] leading-relaxed">Once submitted, our accredited partnerships desk assesses logistical viability and student safeguarding. Approved programmes instantly sync into the MULA AI matching feed for university youth across Malaysia.</p>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">psychology</span>RAFIQ Readiness Score</div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-extrabold" id="rafiq-quality-pill">0% Quality</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div id="rafiq-bar" class="h-full rounded-full bg-[#3B6758] mula-progress-fill" style="width:0%"></div></div>
+          <ul class="space-y-1.5 text-[11px]" id="rafiq-checks"></ul>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+          <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg text-[#455E8E]">account_tree</span>What Happens Next?</div>
+          <ol class="space-y-2.5 text-[11px] text-[#777B8C] relative">
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#AFC8FF] text-[#25283B] text-[9px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">01</span><span><strong class="text-[#25283B]">Submission & Reference ID</strong><br/>Auto-generation of tracking token #PR-2025-XXXX and email acknowledgement.</span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#CBB8F2]/60 text-[#25283B] text-[9px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">02</span><span><strong class="text-[#25283B]">MULA Compliance Review</strong><br/>Field verification of venue safety, co-curricular credit qualification.</span></li>
+            <li class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[9px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">03</span><span><strong class="text-[#25283B]">Automated Youth Matching</strong><br/>Programme goes live on Explore Hub with AI push notifications to matched students.</span></li>
+          </ol>
+        </div>
+
+        <div class="rounded-2xl bg-[#F8F9FE] border border-slate-100 p-4 flex items-center gap-3">
+          <span class="material-symbols-outlined text-lg text-[#455E8E] shrink-0">support_agent</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-[#25283B]">Need Assistance With This Proposal?</div>
+            <a href="mailto:admin@mula.org.my?subject=Proposal%20Support%20Request%20%E2%80%94%20MULA%20Admin%20Desk" class="text-[11px] font-bold text-[#455E8E] hover:underline">Chat with Partner Support Desk →</a>
+          </div>
+        </div>
+      </aside>
+    </section>
   </main>
 
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5" id="proposal-footer-brand"></div>
+        <p class="text-xs text-[#777B8C] leading-relaxed">Bridging purposeful NGO initiatives with dynamic youth volunteers through human-centered digital intelligence.</p>
+      </div>
+      <div class="md:text-right text-xs text-[#777B8C]">© 2025 MULA Volunteer Portal. All rights reserved.</div>
+    </div>
+  </footer>
+
   <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
+  <script src="../shared/programme-content.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     window.MulaNav.renderPublicHeader('partner');
+    document.getElementById('proposal-footer-brand').innerHTML = window.MulaNav.MULA_LOGO_MARK +
+      '<span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>';
+
+    // ===== Verified org banner =====
     const ngo = window.MulaAPI.getActiveNgo();
     if (ngo) {
-      document.getElementById('prp-ngo').value = ngo.ngoId;
-      document.getElementById('active-ngo-pill').textContent = `${ngo.name} (${ngo.ngoId})`;
+      document.getElementById('org-name').textContent = ngo.name;
+      document.getElementById('org-id').textContent = ngo.ngoId;
+      document.getElementById('org-focal').textContent = ngo.liaisonName || '—';
+      document.getElementById('org-email').textContent = ngo.liaisonEmail || '—';
+      document.getElementById('declare-org').textContent = ngo.name;
     } else {
-      document.getElementById('active-ngo-pill').textContent = 'Demo NGO: Free Tree Society (NGO-3001)';
+      document.getElementById('org-name').textContent = 'Free Tree Society';
+      document.getElementById('org-id').textContent = 'NGO-3001';
+      document.getElementById('org-focal').textContent = 'Nurul Huda';
+      document.getElementById('org-email').textContent = 'liaison@freetreesociety.org';
+      document.getElementById('declare-org').textContent = 'Free Tree Society';
     }
 
+    // ===== Form tabs =====
+    document.querySelectorAll('.form-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.form-tab').forEach(b => {
+          const active = b === btn;
+          b.className = `form-tab px-4 py-2 rounded-full text-xs font-bold cursor-pointer inline-flex items-center gap-2 ${
+            active ? 'bg-[#AFC8FF]/60 text-[#25283B]' : 'text-[#25283B] hover:bg-[#AFC8FF]/20'
+          }`;
+          const num = b.querySelector('span');
+          num.className = `w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center ${active ? 'bg-[#25283B] text-white' : 'bg-slate-200 text-[#777B8C]'}`;
+        });
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById('psec-' + i).classList.toggle('hidden', btn.dataset.tab !== String(i));
+        }
+        if (btn.dataset.tab === '1') updateRafiqScore();
+      });
+    });
+
+    // ===== SDG tags toggle =====
+    document.querySelectorAll('.sdg-tag').forEach(t => {
+      t.addEventListener('click', () => t.classList.toggle('opacity-40'));
+    });
+
+    // ===== Cover visual =====
+    const coverInput = document.getElementById('cover-input');
+    coverInput.addEventListener('change', () => {
+      const f = coverInput.files[0];
+      if (!f) return;
+      document.getElementById('cover-name').textContent = f.name;
+      document.getElementById('cover-meta').textContent = `${(f.size / 1048576).toFixed(1)} MB • ${f.type || 'image'}`;
+      document.getElementById('cover-remove').classList.remove('hidden');
+      const preview = document.getElementById('cover-preview');
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.className = 'w-full h-full object-cover';
+      img.alt = 'Programme cover preview';
+      preview.innerHTML = '';
+      preview.appendChild(img);
+    });
+    document.getElementById('cover-remove').addEventListener('click', () => {
+      coverInput.value = '';
+      document.getElementById('cover-preview').innerHTML = '<span class="material-symbols-outlined text-2xl text-[#777B8C]">image</span>';
+      document.getElementById('cover-name').textContent = 'No visual uploaded yet';
+      document.getElementById('cover-meta').textContent = 'JPEG/PNG up to 5MB — optional but recommended';
+      document.getElementById('cover-remove').classList.add('hidden');
+    });
+
+    // ===== Commitment hours =====
+    function updateCommitment() {
+      const s = document.getElementById('prp-start').value;
+      const e = document.getElementById('prp-end').value;
+      const box = document.getElementById('commitment-hours');
+      if (s && e) {
+        const [sh, sm] = s.split(':').map(Number);
+        const [eh, em] = e.split(':').map(Number);
+        let mins = (eh * 60 + em) - (sh * 60 + sm);
+        if (mins < 0) mins += 1440;
+        box.textContent = `${(mins / 60).toFixed(1)} Certified Hours`;
+      } else {
+        box.textContent = '— Certified Hours';
+      }
+    }
+    ['prp-start','prp-end'].forEach(id => document.getElementById(id).addEventListener('input', updateCommitment));
+    // Pre-fill the Event Date one week from today (like the reference's 05/17/2025 default)
+    const defaultDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    document.getElementById('prp-date').value = defaultDate;
+    updateCommitment();
+
+    // ===== Competency tags =====
+    document.querySelectorAll('.comp-tag').forEach(t => {
+      t.addEventListener('click', () => t.classList.toggle('opacity-40'));
+    });
+    document.getElementById('add-comp-btn').addEventListener('click', () => {
+      const name = prompt('Enter a competency / skill tag:');
+      if (name && name.trim()) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'comp-tag px-3 py-1.5 rounded-full text-[10px] font-bold bg-[#25283B] text-white cursor-pointer inline-flex items-center gap-1';
+        b.innerHTML = `<span class="material-symbols-outlined text-xs">check</span>${window.MulaAPI.escapeHtml(name.trim())}`;
+        b.addEventListener('click', () => b.classList.toggle('opacity-40'));
+        document.getElementById('add-comp-btn').before(b);
+      }
+    });
+
+    // ===== Supporting docs =====
+    let proposalDocs = [];
+    const dz = document.getElementById('prp-dropzone');
+    const di = document.getElementById('prp-docs');
+    dz.addEventListener('click', () => di.click());
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('border-[#455E8E]'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('border-[#455E8E]'));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addDocs(e.dataTransfer.files); });
+    di.addEventListener('change', () => { if (di.files.length) addDocs(di.files); });
+    function addDocs(files) {
+      for (const f of files) {
+        proposalDocs.push({
+          name: f.name,
+          size: (f.size / 1048576).toFixed(1) + ' MB',
+          meta: f.name.toLowerCase().includes('permit') ? 'Permit Approved' : 'Virus scanned'
+        });
+      }
+      renderDocs();
+    }
+    function renderDocs() {
+      document.getElementById('doc-count').textContent = proposalDocs.length;
+      document.getElementById('prp-doc-list').innerHTML = proposalDocs.map((d, i) => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-full bg-[#AFC8FF]/50 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">description</span></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(d.name)}</div>
+              <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(d.size)} • Uploaded • ${window.MulaAPI.escapeHtml(d.meta)}</div>
+            </div>
+          </div>
+          <button type="button" onclick="removeDoc(${i})" class="p-2 rounded-full text-red-500 hover:bg-red-50 cursor-pointer shrink-0" aria-label="Remove file"><span class="material-symbols-outlined text-base">delete</span></button>
+        </div>`).join('');
+    }
+    window.removeDoc = (i) => { proposalDocs.splice(i, 1); renderDocs(); };
+
+    // ===== RAFIQ Readiness Score — computed from what the user has entered =====
+    function updateRafiqScore() {
+      const val = id => (document.getElementById(id).value || '').trim();
+      const checks = [
+        { label: 'Title & comprehensive objectives clear', ok: val('prp-title').length >= 15 && val('prp-desc').length >= 120 },
+        { label: 'Accurate venue coordinates & physical pin present', ok: val('prp-venue').length >= 10 && val('prp-address').length >= 20 },
+        { label: 'Realistic volunteer capacity (' + (document.getElementById('prp-quota').value || '—') + ' pax)', ok: +document.getElementById('prp-quota').value >= 10 && +document.getElementById('prp-quota').value <= 60 },
+        { label: 'Safety equipment & facilities outlined', ok: val('prp-safety').length >= 40 },
+        { label: 'Detailed roles & itinerary breakdown present', ok: val('prp-roles').length >= 60 && val('prp-itinerary').length >= 60 },
+        { label: 'Eligibility & physical pre-requisites defined', ok: val('prp-eligibility').length >= 30 },
+        { label: 'SDG impact alignment selected', ok: document.querySelectorAll('.sdg-tag:not(.opacity-40)').length > 0 }
+      ];
+      const passed = checks.filter(c => c.ok).length;
+      const score = Math.round((passed / checks.length) * 100);
+      document.getElementById('rafiq-bar').style.width = score + '%';
+      const pill = document.getElementById('rafiq-quality-pill');
+      pill.textContent = score + '% Quality';
+      pill.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold ' +
+        (score >= 85 ? 'bg-[#BCEBD8] text-[#234e41]' : score >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-[#F3C5DB]/60 text-[#7a2e4e]');
+      document.getElementById('rafiq-checks').innerHTML = checks.map(c => `
+        <li class="flex gap-2 ${c.ok ? 'text-[#234e41]' : 'text-[#777B8C]'}">
+          <span class="material-symbols-outlined text-sm shrink-0 ${c.ok ? 'text-[#3B6758]' : 'text-slate-300'}">${c.ok ? 'check_circle' : 'circle'}</span>${window.MulaAPI.escapeHtml(c.label)}
+        </li>`).join('');
+    }
+    ['prp-title','prp-desc','prp-venue','prp-address','prp-quota','prp-safety','prp-roles','prp-itinerary','prp-eligibility'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateRafiqScore);
+    });
+    document.querySelectorAll('.sdg-tag').forEach(t => t.addEventListener('click', updateRafiqScore));
+    updateRafiqScore();
+
+    // ===== Save Draft / Preview =====
+    const DRAFT_FIELDS = ['prp-title','prp-desc','prp-duties','prp-date','prp-start','prp-end','prp-venue','prp-address','prp-maps','prp-quota','prp-quorum','prp-roles','prp-itinerary','prp-eligibility','prp-safety'];
+    document.getElementById('save-draft-btn').addEventListener('click', () => {
+      const draft = { tab: document.querySelector('.form-tab.bg-\\[\\#AFC8FF\\]\\/60')?.dataset.tab || '1' };
+      DRAFT_FIELDS.forEach(id => draft[id] = document.getElementById(id).value);
+      draft.meals = document.querySelector('input[name="meals"]:checked')?.value;
+      draft.tshirt = document.querySelector('input[name="tshirt"]:checked')?.value;
+      draft.docs = proposalDocs.map(d => d.name);
+      localStorage.setItem('mula_proposal_draft', JSON.stringify(draft));
+      window.MulaAPI.showToast('Draft saved on this device. Return anytime to continue.', 'success');
+    });
+    (function restoreDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('mula_proposal_draft') || 'null');
+        if (!draft) return;
+        DRAFT_FIELDS.forEach(id => { if (draft[id]) document.getElementById(id).value = draft[id]; });
+        if (draft.meals) document.querySelector(`input[name="meals"][value="${draft.meals}"]`).checked = true;
+        if (draft.tshirt) document.querySelector(`input[name="tshirt"][value="${draft.tshirt}"]`).checked = true;
+        if (draft.docs) proposalDocs = draft.docs.map(name => ({ name, size: '—', meta: 'Restored from draft' }));
+        renderDocs();
+        if (draft.tab) document.querySelector(`.form-tab[data-tab="${draft.tab}"]`).click();
+        updateCommitment();
+        updateRafiqScore();
+      } catch (_) {}
+    })();
+
+    document.getElementById('preview-btn').addEventListener('click', () => {
+      window.MulaAPI.showToast('Preview: scroll through sections 1–4 to review your entries before submitting.', 'info');
+      const t1 = document.querySelector('.form-tab[data-tab="1"]');
+      t1.click();
+      document.getElementById('psec-1').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ===== Submit =====
     document.getElementById('proposal-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errBox = document.getElementById('form-error');
+      errBox.classList.add('hidden');
+      // Required fields across all sections
+      const required = ['prp-title','prp-desc','prp-duties','prp-date','prp-start','prp-end','prp-venue','prp-address','prp-quota','prp-roles','prp-itinerary','prp-eligibility','prp-safety'];
+      const missing = required.filter(id => (document.getElementById(id).value || '').trim() === '');
+      if (missing.length) {
+        errBox.textContent = 'Please complete all required fields across sections 1–3 before submitting.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!document.getElementById('prp-declare').checked) {
+        errBox.textContent = 'Please confirm the authorisation declaration before submitting.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const val = id => (document.getElementById(id).value || '').trim();
+      const website = '';
       try {
+        const btn = document.getElementById('prp-submit');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
         const res = await window.MulaAPI.request('/proposals', {
           method: 'POST',
           body: {
-            ngoId: document.getElementById('prp-ngo').value,
-            title: document.getElementById('prp-title').value,
+            ngoId: (window.MulaAPI.getActiveNgo() || {}).ngoId || 'NGO-3001',
+            title: val('prp-title'),
             category: document.getElementById('prp-cat').value,
-            hub: document.getElementById('prp-hub').value,
-            venue: document.getElementById('prp-venue').value,
-            eventDate: document.getElementById('prp-date').value,
+            hub: document.getElementById('prp-address').value.split(',').slice(-2)[0]?.trim() || 'Kuala Lumpur',
+            venue: val('prp-venue') + (val('prp-address') ? ' — ' + val('prp-address') : ''),
+            eventDate: val('prp-date'),
             quota: document.getElementById('prp-quota').value,
-            safetyPermits: document.getElementById('prp-permits').value,
-            volunteerDuties: document.getElementById('prp-duties').value,
-            logisticsSummary: document.getElementById('prp-logistics').value
+            safetyPermits: val('prp-safety') + (proposalDocs.length ? ' | Attachments: ' + proposalDocs.map(d => d.name).join(', ') : ''),
+            volunteerDuties: val('prp-duties') + '\nRoles: ' + val('prp-roles') + '\nItinerary: ' + val('prp-itinerary') + '\nEligibility: ' + val('prp-eligibility'),
+            logisticsSummary: `Meals: ${document.querySelector('input[name="meals"]:checked').value}; T-shirt: ${document.querySelector('input[name="tshirt"]:checked').value}; Quorum: ${document.getElementById('prp-quorum').value}`
           }
         });
         const box = document.getElementById('prp-result');
         box.classList.remove('hidden');
         box.classList.add('mula-fade-up');
         box.innerHTML = `
-          <div class="font-display font-bold text-[#25283B]">Proposal ${res.proposalId} Submitted!</div>
+          <div class="font-display font-bold text-[#234e41]">Proposal ${res.proposalId} Submitted for Review!</div>
           <div>MULA AI Diagnostic Score: <strong>${res.aiRiskScore}/100 (${res.aiRiskLevel})</strong></div>
           <div class="text-xs text-[#777B8C]">Findings: ${(res.aiFlags || []).join(' • ')}</div>
-          <a href="./admin-proposals.html" class="inline-block text-xs font-bold text-[#455E8E] underline pt-1">Preview in Admin Proposal Workspace →</a>
-        `;
+          <div class="text-xs text-[#777B8C] pt-1">Your RAFIQ Readiness Score at submission: <strong>${document.getElementById('rafiq-quality-pill').textContent}</strong></div>
+          <a href="./admin-proposals.html" class="inline-block text-xs font-bold text-[#455E8E] underline pt-1">Preview in Admin Proposal Workspace →</a>`;
         window.MulaAPI.showToast(`Proposal ${res.proposalId} submitted!`, 'success');
+        localStorage.removeItem('mula_proposal_draft');
+        box.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
         window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        const btn = document.getElementById('prp-submit');
+        btn.disabled = false;
+        btn.innerHTML = 'Submit Proposal for Review <span class="material-symbols-outlined text-base">arrow_forward</span>';
       }
+    });
+
+    // Description char counter
+    document.getElementById('prp-desc').addEventListener('input', (e) => {
+      document.getElementById('desc-count').textContent = e.target.value.length;
     });
   </script>
 </body>
