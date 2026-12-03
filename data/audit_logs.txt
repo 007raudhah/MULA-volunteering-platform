@@ -100,3 +100,5 @@ LOG-9098|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gma
 LOG-9099|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:17:21.3262124
 LOG-9100|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:17:23.4292795
 LOG-9101|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T17:21:31.5097646
+LOG-9102|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:22:11.0353936
+LOG-9103|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:22:13.2679143

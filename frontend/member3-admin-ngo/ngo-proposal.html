@@ -460,7 +460,7 @@
                 <div id="form-error" class="hidden p-4 rounded-2xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-xs font-bold text-[#7a2e4e]"></div>
               </form>
 
-              <aside class="space-y-4 lg:sticky lg:top-24">
+              <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
                 <div class="rounded-3xl bg-[#F4F2FF] border border-[#AFC8FF]/40 p-5 space-y-2.5">
                   <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#455E8E] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">timer</span>Fast-Track Review SLA</div>
                   <div class="font-display text-2xl font-extrabold text-[#25283B]">48-Hour Assessment</div>
@@ -924,7 +924,7 @@
           <button type="button" onclick="removeDoc(${i})" class="p-2 rounded-full text-red-500 hover:bg-red-50 cursor-pointer shrink-0" aria-label="Remove file"><span class="material-symbols-outlined text-base">delete</span></button>
         </div>`).join('');
     }
-    window.removeDoc = (i) => { proposalDocs.splice(i, 1); renderDocs(); };
+    window.removeDoc = (i) => { proposalDocs.splice(i, 1); renderDocs(); updateRafiqScore(); };
 
     // ===== RAFIQ Readiness Score =====
     function updateRafiqScore() {
@@ -952,6 +952,13 @@
     }
     ['prp-title','prp-desc','prp-venue','prp-address','prp-quota','prp-safety','prp-roles','prp-itinerary','prp-eligibility'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateRafiqScore);
+    });
+    // Keep the score live on every other interaction: meals/tshirt radios, declaration, tab switches, docs
+    document.querySelectorAll('input[name="meals"], input[name="tshirt"], #prp-declare').forEach(el => {
+      el.addEventListener('change', updateRafiqScore);
+    });
+    document.querySelectorAll('.form-tab').forEach(btn => {
+      btn.addEventListener('click', updateRafiqScore);
     });
     updateRafiqScore();
 
