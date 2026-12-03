@@ -86,7 +86,7 @@
         </div>
 
         <!-- Check Application Status (for already-registered NGOs, no account needed) -->
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3">
+        <div id="status-card" class="rounded-3xl bg-white border border-slate-100 shadow-sm p-5 space-y-3 transition-all duration-500">
           <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-2"><span class="material-symbols-outlined text-lg text-[#455E8E]">manage_search</span>Already Registered?</div>
           <p class="text-[11px] text-[#777B8C] leading-snug">Check your application status by entering the ROS / SSM registration number you submitted.</p>
           <form id="status-form" class="space-y-2">
@@ -445,6 +445,18 @@
       } catch (_) {}
     })();
     renderFlowNav();
+
+    // Highlight the Application Status card when directed here via "How to find it"
+    // (e.g. from the Verify page's MULA NGO ID field) so users notice the status checker.
+    if (new URLSearchParams(window.location.search).get('highlight') === 'status') {
+      const card = document.getElementById('status-card');
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('ring-4', 'ring-[#AFC8FF]', 'bg-[#F4F2FF]');
+        window.MulaAPI.showToast('Check your application status here using your ROS / SSM number.', 'info');
+        setTimeout(() => card.classList.remove('ring-4', 'ring-[#AFC8FF]', 'bg-[#F4F2FF]'), 6000);
+      }, 400);
+    }
 
     // Scroll-follow: highlight tracks the section currently in view.
     // Smooth-scrolling the sidebar buttons sets a lock so the highlight lands on the target.
