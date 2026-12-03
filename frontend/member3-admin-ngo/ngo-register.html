@@ -508,8 +508,9 @@
           <div class="p-4 rounded-xl bg-[#F8F9FE] border border-slate-100 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(res.name)}</div>
-                <div class="text-[11px] text-[#777B8C] font-mono">${window.MulaAPI.escapeHtml(res.ngoId)} • ${window.MulaAPI.escapeHtml(res.category)}</div>
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#777B8C]">Your MULA NGO ID</div>
+                <div class="font-display text-lg font-extrabold text-[#25283B] font-mono truncate">${window.MulaAPI.escapeHtml(res.ngoId)}</div>
+                <div class="text-[11px] text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(res.name)} • ${window.MulaAPI.escapeHtml(res.category)}</div>
               </div>
               <span class="px-3 py-1.5 rounded-full text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 ${meta.cls}"><span class="material-symbols-outlined text-xs">${meta.icon}</span>${meta.label}</span>
             </div>
