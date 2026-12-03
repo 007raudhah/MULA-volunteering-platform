@@ -440,7 +440,7 @@ async function buildNotifications(user) {
     let notifOpen = false;
     function openNotifPopout() {
       notifOpen = true;
-      document.getElementById('mula-notif-popout').classList.add('notif-open');
+      document.getElementById('mula-notif-popout').classList.add('is-open');
       renderNotifList();
       buildNotifications(user)
         .then(items => { notifItems = items; renderNotifList(); })
@@ -448,7 +448,7 @@ async function buildNotifications(user) {
     }
     function closeNotifPopout() {
       notifOpen = false;
-      document.getElementById('mula-notif-popout').classList.remove('notif-open');
+      document.getElementById('mula-notif-popout').classList.remove('is-open');
     }
     window.openNotifPopout = openNotifPopout;
     window.closeNotifPopout = closeNotifPopout;
@@ -508,7 +508,7 @@ function renderNotifList() {
   document.getElementById('mula-notif-btn').addEventListener('click', async (e) => {
     e.stopPropagation();
     const pop = document.getElementById('mula-notif-popout');
-    if (pop.classList.contains('notif-open')) { closeNotifPopout(); return; }
+    if (pop.classList.contains('is-open')) { closeNotifPopout(); return; }
     openNotifPopout();
   });
   document.getElementById('notif-close-btn').addEventListener('click', closeNotifPopout);
