@@ -125,3 +125,16 @@ LOG-9123|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-1
 LOG-9124|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-03T18:09:21.2878096
 LOG-9125|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:09:35.3953629
 LOG-9126|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:09:37.9146396
+LOG-9127|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:13:11.041962
+LOG-9128|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:13:13.3764687
+LOG-9129|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:13:22.1027821
+LOG-9130|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:13:24.9652659
+LOG-9131|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:13:52.8712525
+LOG-9132|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T18:22:17.4417726
+LOG-9133|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T18:22:20.0729099
+LOG-9134|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T18:25:27.7847839
+LOG-9135|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T18:25:30.4178
+LOG-9136|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:28:02.1446942
+LOG-9137|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:28:03.7933273
+LOG-9138|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T18:33:03.172791
+LOG-9139|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T18:33:05.7835491

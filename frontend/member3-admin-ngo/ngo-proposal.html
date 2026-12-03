@@ -1,4 +1,22 @@
-<!DOCTYPE html>
+                  </div>
+                  <div id="prp-result" class="hidden p-5 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 space-y-2 text-sm"></div>
+
+                  <!-- My Submissions: proposal status tracking for this verified NGO -->
+                  <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">travel_explore</span>My Submissions — Proposal Status</div>
+                      <button type="button" id="refresh-status-btn" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[10px] font-bold text-[#25283B] cursor-pointer inline-flex items-center gap-1 hover:bg-[#AFC8FF]/20 transition"><span class="material-symbols-outlined text-xs">refresh</span>Refresh</button>
+                    </div>
+                    <div class="flex gap-2" id="guest-status-row">
+                      <input id="guest-ngo-id" type="text" placeholder="Your MULA NGO ID (e.g., NGO-3001)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+                      <button type="button" id="guest-check-btn" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer hover:opacity-95 transition shrink-0">Check</button>
+                    </div>
+                    <div id="my-submissions" class="space-y-2.5 text-xs"><div class="text-[#777B8C]">Loading your submissions...</div></div>
+                  </div>
+                </div>
+
+                <div id="form-error" class="hidden p-4 rounded-2xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-xs font-bold text-[#7a2e4e]"></div>
+              </form><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -259,14 +277,12 @@
                       </div>
                     </div>
                   </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                    <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                    <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2">Next: Event &amp; Venue<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                  </div>
                 </div>
 
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
-                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
-                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2">Next: Event &amp; Venue<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
-                </div>
                 <!-- SECTION 2: Event Schedule & Location -->
                 <div id="psec-2" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -337,12 +353,13 @@
                       <input id="prp-quorum" type="number" min="1" value="10" class="w-full px-4 py-3 rounded-xl bg-[#F8F9FE] border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
                     </div>
                   </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                    <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                    <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3">Next: Volunteers &amp; Logistics<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                  </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
-                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
-                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3">Next: Volunteers &amp; Logistics<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
-                </div>
                 <!-- SECTION 3: Volunteer & Logistics -->
                 <div id="psec-3" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -410,12 +427,13 @@
                     <span class="material-symbols-outlined text-base text-[#777B8C] shrink-0">info</span>
                     <p class="text-[11px] text-[#777B8C]">Note: Individual volunteer dietary restrictions (allergies, vegan, halal) and t-shirt sizes are captured automatically by MULA at youth signup.</p>
                   </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                    <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                    <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="4">Next: Documents &amp; Submit<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                  </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
-                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
-                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="4">Next: Documents &amp; Submit<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
-                </div>
                 <!-- SECTION 4: Documents & Submit -->
                 <div id="psec-4" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -442,6 +460,10 @@
                     <input id="prp-declare" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-[#25283B] shrink-0" />
                     <span class="text-xs text-[#25283B]/85">I hereby confirm that I am authorized on behalf of <strong id="declare-org">this organisation</strong> to submit this proposal. The information, safety contingencies, and details provided are accurate to the best of my knowledge, and comply with MULA Child &amp; Vulnerable Person Safeguards.</span>
                   </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <button type="button" id="save-draft-btn" class="px-6 py-3 rounded-full bg-[#F4F2FF] border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-white transition cursor-pointer">Save Draft</button>
                       <button type="button" id="preview-btn" class="px-6 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-[#F4F2FF] transition cursor-pointer">Preview Summary</button>
                       <button type="submit" id="prp-submit" class="px-7 py-3.5 rounded-full bg-[#25283B] text-white text-sm font-extrabold shadow-md hover:opacity-95 transition cursor-pointer inline-flex items-center gap-2">
                         Submit Proposal for Review <span class="material-symbols-outlined text-base">arrow_forward</span>
@@ -455,6 +477,10 @@
                     <div class="flex items-center justify-between">
                       <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">travel_explore</span>My Submissions — Proposal Status</div>
                       <button type="button" id="refresh-status-btn" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[10px] font-bold text-[#25283B] cursor-pointer inline-flex items-center gap-1 hover:bg-[#AFC8FF]/20 transition"><span class="material-symbols-outlined text-xs">refresh</span>Refresh</button>
+                    </div>
+                    <div class="flex gap-2" id="guest-status-row">
+                      <input id="guest-ngo-id" type="text" placeholder="Your MULA NGO ID (e.g., NGO-3001)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#AFC8FF]" />
+                      <button type="button" id="guest-check-btn" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer hover:opacity-95 transition shrink-0">Check</button>
                     </div>
                     <div id="my-submissions" class="space-y-2.5 text-xs"><div class="text-[#777B8C]">Loading your submissions...</div></div>
                   </div>
@@ -1047,9 +1073,12 @@
     };
     async function loadMySubmissions() {
       const box = document.getElementById('my-submissions');
-      const ngoId = (window.MulaAPI.getActiveNgo() || {}).ngoId || document.getElementById('v-ngo-id').value || '';
+      // Works for verified NGOs AND guests: falls back to the NGO ID entered in Step 1
+      const ngoId = (window.MulaAPI.getActiveNgo() || {}).ngoId
+        || document.getElementById('v-ngo-id').value
+        || window.__statusLookupNgoId || '';
       if (!ngoId) {
-        box.innerHTML = '<div class="text-[#777B8C]">Verify your organisation to view your proposal statuses.</div>';
+        box.innerHTML = '<div class="text-[#777B8C]">Enter your MULA NGO ID above (Step 1) to check your proposal statuses.</div>';
         return;
       }
       try {
@@ -1079,6 +1108,15 @@
       }
     }
     document.getElementById('refresh-status-btn').addEventListener('click', loadMySubmissions);
+    document.getElementById('guest-check-btn').addEventListener('click', () => {
+      const id = document.getElementById('guest-ngo-id').value.trim();
+      if (!id) {
+        window.MulaAPI.showToast('Enter your MULA NGO ID to check your submissions.', 'warning');
+        return;
+      }
+      window.__statusLookupNgoId = id;
+      loadMySubmissions();
+    });
     loadMySubmissions();
 
     // Start at step 1
