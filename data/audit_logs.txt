@@ -112,3 +112,11 @@ LOG-9110|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-1
 LOG-9111|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:33:16.255437
 LOG-9112|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:33:58.4522582
 LOG-9113|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:34:00.4704282
+LOG-9114|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:42:52.6711804
+LOG-9115|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:42:56.1483338
+LOG-9116|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:46:59.1297513
+LOG-9117|MULA Auto-Notifier|APPROVAL_EMAIL_SENT|PRP-4005|Approval notification emailed to aina@ecoyouth-test.org for Mangrove Tidal Restoration & Community Nursery 2025 (PRP-4005)|2026-12-03T17:53:11.1199011
+LOG-9118|MULA Auto-Notifier|APPROVAL_EMAIL_BODY|PRP-4005|Dear EcoYouth Malaysia Society Test, /  / Great news! Your programme proposal has been APPROVED by the MULA Admin desk. /  / Programme Title: Mangrove Tidal Restoration & Community Nursery 2025 / Proposal Reference ID: PRP-4005 / Event Date: 2026-12-10 • Venue: Kuala Selangor Nature Park Centre (Taman Alam KSNP) — Jalan Klinik, Taman Alam, 45000 Kuala Selangor, Selangor Darul Ehsan, Malaysia / Volunteer Capacity: 35 pax /  / Next steps: / 1. Your programme is now LIVE on the MULA Explore Hub and open for volunteer registration. / 2. Prepare your Volunteer Preparation Email via the Admin Logistics Desk ahead of event day. / 3. Use your MULA NGO ID (NGO-3009) to track attendance and issue verified co-curricular credits. /  / Warm regards, / MULA Admin Desk|2026-12-03T17:53:11.1237821
+LOG-9119|Sarah Chen|PROPOSAL_APPROVED|PRP-4005|Dispatched decision email to EcoYouth Malaysia Society Test|2026-12-03T17:53:11.1284536
+LOG-9120|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:59:02.797458
+LOG-9121|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:59:06.6295593

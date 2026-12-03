@@ -299,6 +299,29 @@ public class AdminAndNgoService {
             }
         }
         fm.saveProposals();
+        // Automated approval email notification to the NGO's verified registered email
+        if ("APPROVED".equals(normDecision)) {
+            NGO ngo = fm.findNgoById(p.getNgoId());
+            String recipient = ngo != null ? ngo.getLiaisonEmail() : "unknown@mula.org.my";
+            String emailBodyTxt = "Dear " + (ngo != null ? ngo.getName() : p.getNgoName()) + ",\n\n"
+                    + "Great news! Your programme proposal has been APPROVED by the MULA Admin desk.\n\n"
+                    + "Programme Title: " + p.getTitle() + "\n"
+                    + "Proposal Reference ID: " + p.getProposalId() + "\n"
+                    + "Event Date: " + p.getEventDate() + " • Venue: " + p.getVenue() + "\n"
+                    + "Volunteer Capacity: " + p.getQuota() + " pax\n\n"
+                    + "Next steps:\n"
+                    + "1. Your programme is now LIVE on the MULA Explore Hub and open for volunteer registration.\n"
+                    + "2. Prepare your Volunteer Preparation Email via the Admin Logistics Desk ahead of event day.\n"
+                    + "3. Use your MULA NGO ID (" + p.getNgoId() + ") to track attendance and issue verified co-curricular credits.\n\n"
+                    + "Warm regards,\nMULA Admin Desk";
+            fm.addAuditLog("MULA Auto-Notifier", "APPROVAL_EMAIL_SENT", p.getProposalId(),
+                    "Approval notification emailed to " + recipient + " for " + p.getTitle() + " (" + p.getProposalId() + ")");
+            fm.addAuditLog("MULA Auto-Notifier", "APPROVAL_EMAIL_BODY", p.getProposalId(),
+                    emailBodyTxt.replace("\n", " | "));
+        } else {
+            fm.addAuditLog("MULA Auto-Notifier", "STATUS_UPDATE_EMAILED", p.getProposalId(),
+                    "Status update (" + normDecision + ") emailed to " + p.getNgoName() + " — " + (p.getDecisionNotes() == null ? "" : p.getDecisionNotes()));
+        }
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
                 "PROPOSAL_" + normDecision, p.getProposalId(),
                 "Dispatched decision email to " + p.getNgoName());
@@ -420,6 +443,25 @@ public class AdminAndNgoService {
                 + "\"liaisonName\":" + JsonHelper.jsonStr(n.getLiaisonName()) + ","
                 + "\"liaisonEmail\":" + JsonHelper.jsonStr(n.getLiaisonEmail())
                 + "}";
+    }
+
+    /**
+     * Proposal status tracking for verified NGOs (no accounts): lists all proposals
+     * belonging to one NGO ID with reference, title, date, status badge and reviewer notes.
+     */
+    public String getNgoProposalsJson(String ngoId) {
+        if (ngoId == null || ngoId.trim().isEmpty()) return "[]";
+        StringBuilder sb = new StringBuilder("[");
+        int count = 0;
+        for (int i = 0; i < fm.proposalCount; i++) {
+            Proposal p = fm.proposals[i];
+            if (!p.getNgoId().equalsIgnoreCase(ngoId.trim())) continue;
+            if (count > 0) sb.append(",");
+            sb.append(p.toJson());
+            count++;
+        }
+        sb.append("]");
+        return sb.toString();
     }
 
     public String getNgosJson(String statusFilter) {        StringBuilder sb = new StringBuilder("[");

@@ -116,7 +116,6 @@
                     <div class="text-sm font-extrabold text-[#25283B] font-mono truncate" id="masked-email">—</div>
                   </div>
                 </div>
-                <button type="button" id="change-email-btn" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#25283B] cursor-pointer shadow-sm hover:bg-[#AFC8FF]/20 transition shrink-0">Change</button>
               </div>
 
               <form id="otp-verify-form" class="space-y-4">
@@ -194,17 +193,7 @@
               <button type="button" data-tab="4" class="form-tab px-4 py-2 rounded-full text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/20 cursor-pointer inline-flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-slate-200 text-[#777B8C] text-[10px] font-extrabold flex items-center justify-center">4</span>Documents &amp; Submit</button>
             </section>
 
-            <!-- Back / Next row (below tab bar, drives the 4 sections) -->
-            <section class="flex flex-wrap items-center justify-between gap-3 px-2">
-              <button type="button" id="sec-prev-btn" class="px-6 py-3 rounded-full bg-[#F4F2FF] border border-slate-200 text-sm font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-base">arrow_back</span><span id="sec-prev-label">Back</span>
-              </button>
-              <button type="button" id="sec-next-btn" class="px-6 py-3 rounded-full bg-[#455E8E] text-white text-sm font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5">
-                <span id="sec-next-label">Next: Event &amp; Venue</span><span class="material-symbols-outlined text-base">arrow_forward</span>
-              </button>
-            </section>
-
-            <div class="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
+            <div class="space-y-6">
               <form id="proposal-form" class="space-y-6" novalidate>
 
                 <!-- SECTION 1: Programme Information -->
@@ -274,6 +263,10 @@
 
                 </div>
 
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2">Next: Event &amp; Venue<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
                 <!-- SECTION 2: Event Schedule & Location -->
                 <div id="psec-2" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -346,6 +339,10 @@
                   </div>
                 </div>
 
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="1"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Programme Info</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="3">Next: Volunteers &amp; Logistics<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
                 <!-- SECTION 3: Volunteer & Logistics -->
                 <div id="psec-3" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -415,6 +412,10 @@
                   </div>
                 </div>
 
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-2">
+                  <button type="button" class="sec-back px-5 py-2.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-white transition cursor-pointer inline-flex items-center gap-1.5" data-goto="2"><span class="material-symbols-outlined text-sm">arrow_back</span>Back: Event &amp; Venue</button>
+                  <button type="button" class="sec-next px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-95 transition cursor-pointer inline-flex items-center gap-1.5" data-goto="4">Next: Documents &amp; Submit<span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+                </div>
                 <!-- SECTION 4: Documents & Submit -->
                 <div id="psec-4" class="hidden rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-7 space-y-4">
                   <div class="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
@@ -448,12 +449,21 @@
                     </div>
                   </div>
                   <div id="prp-result" class="hidden p-5 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 space-y-2 text-sm"></div>
+
+                  <!-- My Submissions: proposal status tracking for this verified NGO -->
+                  <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="font-display font-extrabold text-sm text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">travel_explore</span>My Submissions — Proposal Status</div>
+                      <button type="button" id="refresh-status-btn" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[10px] font-bold text-[#25283B] cursor-pointer inline-flex items-center gap-1 hover:bg-[#AFC8FF]/20 transition"><span class="material-symbols-outlined text-xs">refresh</span>Refresh</button>
+                    </div>
+                    <div id="my-submissions" class="space-y-2.5 text-xs"><div class="text-[#777B8C]">Loading your submissions...</div></div>
+                  </div>
                 </div>
 
                 <div id="form-error" class="hidden p-4 rounded-2xl bg-[#F3C5DB]/50 border border-[#F3C5DB] text-xs font-bold text-[#7a2e4e]"></div>
               </form>
 
-              <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+              <div class="grid md:grid-cols-3 gap-4 items-stretch">
                 <div class="rounded-3xl bg-[#F4F2FF] border border-[#AFC8FF]/40 p-5 space-y-2.5">
                   <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#455E8E] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">timer</span>Fast-Track Review SLA</div>
                   <div class="font-display text-2xl font-extrabold text-[#25283B]">48-Hour Assessment</div>
@@ -474,7 +484,7 @@
                     <a href="mailto:admin@mula.org.my?subject=Proposal%20Support%20Request%20%E2%80%94%20MULA%20Admin%20Desk" class="text-[11px] font-bold text-[#455E8E] hover:underline">Chat with Partner Support Desk →</a>
                   </div>
                 </div>
-              </aside>
+              </div>
             </div>
           </div>
         </div>
@@ -643,7 +653,6 @@
         btn.innerHTML = 'Verify Organisation <span class="material-symbols-outlined text-base">arrow_forward</span>';
       }
     });
-    document.getElementById('change-email-btn').addEventListener('click', () => goToWizardStep(1));
 
     // ===== Slide 2: OTP =====
     const boxes = Array.from(document.querySelectorAll('.otp-digit'));
@@ -788,36 +797,34 @@
       populateOrgBanner(verifiedNgo);
     }
 
-    // ===== 4-section form tabs + floating Back/Next row =====
+    // ===== 4-section form tabs + per-section Back/Next with validation gate =====
     const SECTION_NAMES = { 1: 'Programme Info', 2: 'Event & Venue', 3: 'Volunteers & Logistics', 4: 'Documents & Submit' };
+    const SECTION_REQUIRED = {
+      1: ['prp-title','prp-desc','prp-duties'],
+      2: ['prp-date','prp-start','prp-end','prp-venue','prp-address','prp-quota'],
+      3: ['prp-roles','prp-itinerary','prp-eligibility','prp-safety'],
+      4: []
+    };
     function gotoProposalSection(n) {
       document.querySelector(`.form-tab[data-tab="${n}"]`).click();
       document.getElementById('psec-' + n).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    function updateSectionNavLabels() {
-      const active = +document.querySelector('.form-tab.bg-\\[\\#AFC8FF\\]\\/60')?.dataset.tab || 1;
-      const prev = document.getElementById('sec-prev-btn');
-      const next = document.getElementById('sec-next-btn');
-      const prevLabel = document.getElementById('sec-prev-label');
-      const nextLabel = document.getElementById('sec-next-label');
-      prevLabel.textContent = active > 1 ? 'Back: ' + SECTION_NAMES[active - 1] : 'Back';
-      prev.style.visibility = active > 1 ? 'visible' : 'hidden';
-      if (active < 4) {
-        next.style.visibility = 'visible';
-        nextLabel.innerHTML = 'Next: ' + SECTION_NAMES[active + 1].replace('&', '&amp;');
-      } else {
-        next.style.visibility = 'hidden';
-      }
+    function sectionValid(n) {
+      return SECTION_REQUIRED[n].every(id => (document.getElementById(id).value || '').trim() !== '');
     }
-    document.getElementById('sec-prev-btn').addEventListener('click', () => {
-      const active = +document.querySelector('.form-tab.bg-\\[\\#AFC8FF\\]\\/60')?.dataset.tab || 1;
-      if (active > 1) gotoProposalSection(active - 1);
+    function syncSectionNavButtons() {
+      for (let n = 1; n <= 3; n++) {
+        const sec = document.getElementById('psec-' + n);
+        if (!sec) continue;
+        const nextBtn = sec.querySelector('.sec-next');
+        if (nextBtn) nextBtn.disabled = !sectionValid(n);
+      }
+      const submitBtn = document.getElementById('prp-submit');
+      if (submitBtn) submitBtn.disabled = !(sectionValid(1) && sectionValid(2) && sectionValid(3));
+    }
+    document.querySelectorAll('.sec-back, .sec-next').forEach(btn => {
+      btn.addEventListener('click', () => gotoProposalSection(+btn.dataset.goto));
     });
-    document.getElementById('sec-next-btn').addEventListener('click', () => {
-      const active = +document.querySelector('.form-tab.bg-\\[\\#AFC8FF\\]\\/60')?.dataset.tab || 1;
-      if (active < 4) gotoProposalSection(active + 1);
-    });
-
     document.querySelectorAll('.form-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.form-tab').forEach(b => {
@@ -881,6 +888,10 @@
       }
     }
     ['prp-start','prp-end'].forEach(id => document.getElementById(id).addEventListener('input', updateCommitment));
+    // Validation gate: keep Next/Submit disabled state in sync with every keystroke
+    const ALL_PROPOSAL_FIELDS = ['prp-title','prp-desc','prp-duties','prp-date','prp-start','prp-end','prp-venue','prp-address','prp-quota','prp-roles','prp-itinerary','prp-eligibility','prp-safety'];
+    ALL_PROPOSAL_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', syncSectionNavButtons));
+    syncSectionNavButtons();
     const defaultDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     document.getElementById('prp-date').value = defaultDate;
     updateCommitment();
@@ -1027,6 +1038,50 @@
     document.getElementById('prp-desc').addEventListener('input', (e) => {
       document.getElementById('desc-count').textContent = e.target.value.length;
     });
+
+    // ===== My Submissions: proposal status tracking =====
+    const STATUS_BADGE = {
+      'PENDING': { label: 'Submitted / Pending Review', cls: 'bg-amber-100 text-amber-800', icon: 'hourglass_top' },
+      'REVIEW': { label: 'Under Review', cls: 'bg-[#AFC8FF]/60 text-[#25283B]', icon: 'manage_search' },
+      'APPROVED': { label: 'Approved', cls: 'bg-[#BCEBD8] text-[#234e41]', icon: 'verified' },
+      'REJECTED': { label: 'Revision Needed', cls: 'bg-[#F3C5DB]/70 text-[#7a2e4e]', icon: 'cancel' },
+      'REVISION_REQUESTED': { label: 'Revision Needed', cls: 'bg-[#F3C5DB]/70 text-[#7a2e4e]', icon: 'edit_note' }
+    };
+    async function loadMySubmissions() {
+      const box = document.getElementById('my-submissions');
+      const ngoId = (window.MulaAPI.getActiveNgo() || {}).ngoId || document.getElementById('v-ngo-id').value || '';
+      if (!ngoId) {
+        box.innerHTML = '<div class="text-[#777B8C]">Verify your organisation to view your proposal statuses.</div>';
+        return;
+      }
+      try {
+        const list = await window.MulaAPI.request(`/ngos/proposals?ngoId=${encodeURIComponent(ngoId)}`);
+        if (!list.length) {
+          box.innerHTML = '<div class="text-[#777B8C]">No proposals submitted yet. Submit one above to start tracking.</div>';
+          return;
+        }
+        box.innerHTML = list.map(p => {
+          const meta = STATUS_BADGE[p.status] || { label: p.status, cls: 'bg-slate-100 text-slate-600', icon: 'info' };
+          const notes = p.decisionNotes ? `<div class="mt-1.5 p-2.5 rounded-lg bg-white border border-slate-100 text-[11px] text-[#777B8C]"><strong class="text-[#25283B]">Reviewer notes:</strong> ${window.MulaAPI.escapeHtml(p.decisionNotes)}</div>` : '';
+          return `
+            <div class="p-3.5 rounded-xl bg-[#F8F9FE] border border-slate-100 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-extrabold text-[#455E8E] font-mono">${window.MulaAPI.escapeHtml(p.proposalId)}</div>
+                  <div class="text-xs font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(p.title)}</div>
+                  <div class="text-[10px] text-[#777B8C]">Submitted ${window.MulaAPI.escapeHtml(p.submittedAt)}</div>
+                </div>
+                <span class="px-3 py-1.5 rounded-full text-[10px] font-extrabold shrink-0 inline-flex items-center gap-1 ${meta.cls}"><span class="material-symbols-outlined text-xs">${meta.icon}</span>${meta.label}</span>
+              </div>
+              ${notes}
+            </div>`;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="text-[#7a2e4e] font-bold">${window.MulaAPI.escapeHtml(err.message)}</div>`;
+      }
+    }
+    document.getElementById('refresh-status-btn').addEventListener('click', loadMySubmissions);
+    loadMySubmissions();
 
     // Start at step 1
     goToWizardStep(1);

@@ -400,6 +400,11 @@ public class MainServer {
                     }
                     return;
                 }
+                // Proposal status tracking for verified NGOs (by NGO ID)
+                if ("/api/ngos/proposals".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getNgoProposalsJson(getQueryParam(query, "ngoId")));
+                    return;
+                }
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");
