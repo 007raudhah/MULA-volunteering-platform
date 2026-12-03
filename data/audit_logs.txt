@@ -87,3 +87,8 @@ LOG-9085|Free Tree Society|NGO_OTP_DISPATCHED|NGO-3001|6-digit OTP issued to lia
 LOG-9086|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T16:50:32.6465019
 LOG-9087|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T16:50:35.3769665
 LOG-9088|EcoYouth Malaysia Society Test|PROPOSAL_SUBMITTED|PRP-4005|AI Copilot Risk Score=90/100 (LOW_RISK)|2026-12-03T16:59:02.6517165
+LOG-9089|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:01:04.9434336
+LOG-9090|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:01:07.2673248
+LOG-9091|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T17:13:09.9778361
+LOG-9092|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T17:13:25.6004437
+LOG-9093|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T17:13:47.8924881

@@ -586,7 +586,7 @@
         res.innerHTML = `
           <div class="font-display font-extrabold text-base text-[#234e41]">Application Submitted — Pending Verification</div>
           <div>Your unique MULA NGO ID is <code class="font-bold bg-white px-2 py-0.5 rounded">${ngo.ngoId}</code> (Status: ${ngo.status}). No password was created — your NGO ID and verification updates will be emailed to <strong>${window.MulaAPI.escapeHtml(document.getElementById('ngo-contact-email').value)}</strong> once admin review completes.</div>
-          <div class="pt-1"><a href="./ngo-verify.html" class="underline font-bold">Check verification status via Email OTP →</a></div>`;
+          <div class="pt-1"><a href="./ngo-proposal.html" class="underline font-bold">Check verification status via Email OTP →</a></div>`;
         window.MulaAPI.showToast(`Application received: ${ngo.ngoId}`, 'success');
         res.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
