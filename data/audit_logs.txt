@@ -142,3 +142,8 @@ LOG-9140|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gma
 LOG-9141|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:34:27.0368766
 LOG-9142|EcoYouth Malaysia Society Test|NGO_OTP_DISPATCHED|NGO-3009|6-digit OTP issued to aina@ecoyouth-test.org|2026-12-03T18:43:15.2845661
 LOG-9143|EcoYouth Malaysia Society Test|NGO_OTP_VERIFIED|NGO-3009|Passwordless portal session granted|2026-12-03T18:43:17.9098499
+LOG-9144|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:52:25.8062613
+LOG-9145|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:52:29.222711
+LOG-9146|hi|PROPOSAL_SUBMITTED|PRP-4006|AI Copilot Risk Score=90/100 (LOW_RISK)|2026-12-03T18:53:09.0607313
+LOG-9147|hi|NGO_OTP_DISPATCHED|NGO-3011|6-digit OTP issued to nicoletanhy123@gmail.com|2026-12-03T18:54:46.0761662
+LOG-9148|hi|NGO_OTP_VERIFIED|NGO-3011|Passwordless portal session granted|2026-12-03T18:54:48.1439399

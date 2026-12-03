@@ -845,12 +845,35 @@
     document.querySelectorAll('.sec-back, .sec-next').forEach(btn => {
       btn.addEventListener('click', () => gotoProposalSection(+btn.dataset.goto));
     });
+    // Tabs are locked until every earlier section's required fields are filled:
+    // step 1 is always open; step 2 unlocks when section 1 is valid; etc.
+    function isTabUnlocked(n) {
+      for (let i = 1; i < n; i++) {
+        if (!sectionValid(i)) return false;
+      }
+      return true;
+    }
+    function syncTabLocks() {
+      document.querySelectorAll('.form-tab').forEach(b => {
+        const n = +b.dataset.tab;
+        const unlocked = n === 1 || isTabUnlocked(n);
+        b.disabled = !unlocked;
+        b.classList.toggle('cursor-not-allowed', !unlocked);
+        b.classList.toggle('cursor-pointer', unlocked);
+        b.classList.toggle('opacity-60', !unlocked);
+      });
+    }
     document.querySelectorAll('.form-tab').forEach(btn => {
       btn.addEventListener('click', () => {
+        const n = +btn.dataset.tab;
+        if (!isTabUnlocked(n)) {
+          window.MulaAPI.showToast('Complete the required fields in the earlier step(s) first.', 'warning');
+          return;
+        }
         document.querySelectorAll('.form-tab').forEach(b => {
           const active = b === btn;
-          b.className = `form-tab px-4 py-2 rounded-full text-xs font-bold cursor-pointer inline-flex items-center gap-2 ${
-            active ? 'bg-[#AFC8FF]/60 text-[#25283B]' : 'text-[#25283B] hover:bg-[#AFC8FF]/20'
+          b.className = `form-tab px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-2 ${
+            active ? 'bg-[#AFC8FF]/60 text-[#25283B]' : 'text-[#25283B] ' + (+b.dataset.tab > n ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-[#AFC8FF]/20')
           }`;
           const num = b.querySelector('span');
           num.className = `w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center ${active ? 'bg-[#25283B] text-white' : 'bg-slate-200 text-[#777B8C]'}`;
@@ -858,8 +881,10 @@
         for (let i = 1; i <= 4; i++) {
           document.getElementById('psec-' + i).classList.toggle('hidden', btn.dataset.tab !== String(i));
         }
+        syncSectionNavButtons();
       });
     });
+    syncTabLocks();
 
     // ===== SDG tags =====
     document.querySelectorAll('.sdg-tag').forEach(t => {
@@ -908,8 +933,9 @@
     ['prp-start','prp-end'].forEach(id => document.getElementById(id).addEventListener('input', updateCommitment));
     // Validation gate: keep Next/Submit disabled state in sync with every keystroke
     const ALL_PROPOSAL_FIELDS = ['prp-title','prp-desc','prp-duties','prp-date','prp-start','prp-end','prp-venue','prp-address','prp-quota','prp-roles','prp-itinerary','prp-eligibility','prp-safety'];
-    ALL_PROPOSAL_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', syncSectionNavButtons));
+    ALL_PROPOSAL_FIELDS.forEach(id => document.getElementById(id).addEventListener('input', () => { syncSectionNavButtons(); syncTabLocks(); }));
     syncSectionNavButtons();
+    syncTabLocks();
     const defaultDate = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
     document.getElementById('prp-date').value = defaultDate;
     updateCommitment();
