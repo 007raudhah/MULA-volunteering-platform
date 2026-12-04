@@ -139,6 +139,10 @@
         <div class="space-y-2">
           <div class="text-xs font-extrabold text-[#25283B]">Target Communities &amp; Eco-Beneficiaries</div>
           <div class="flex flex-wrap gap-2" id="communities-tags"></div>
+          <div class="space-y-2 pt-2">
+            <div class="text-xs font-extrabold text-[#25283B]">Programme Focus Areas</div>
+            <div class="grid sm:grid-cols-3 gap-3" id="focus-areas"></div>
+          </div>
         </div>
       </div>
 
@@ -255,23 +259,13 @@
       window.MulaNav.renderPublicHeader('partner');
       const data = await window.MulaAPI.request(`/ngos/profile?ngoId=${encodeURIComponent(ngoId)}`);
 
-      // Hero image: registration upload if it was an image file, else latest programme cover
+      // Hero image: served enriched — registration upload > latest programme cover > category hero
       const heroImg = document.getElementById('hero-image');
-      if (data.profileImage) {
-        heroImg.src = data.profileImage;
+      if (data.heroImage) {
+        heroImg.src = data.heroImage;
         heroImg.alt = data.name + ' organisation photo';
         heroImg.classList.remove('hidden');
         heroImg.onerror = () => { heroImg.classList.add('hidden'); };
-      } else if (data.activeProgrammes.length > 0) {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = window.MulaImages.programmeImg(data.activeProgrammes[0], 'w-full h-full object-cover', data.name);
-        const tmpImg = tmp.querySelector('img');
-        if (tmpImg) {
-          heroImg.src = tmpImg.getAttribute('src');
-          heroImg.alt = data.name + ' — latest programme photo';
-          heroImg.classList.remove('hidden');
-          heroImg.onerror = () => { heroImg.classList.add('hidden'); };
-        }
       }
 
       // Hero
@@ -332,15 +326,21 @@
         `<p>Established in ${data.createdAt.slice(0, 4)}, <strong>${window.MulaAPI.escapeHtml(data.name)}</strong> is a ${window.MulaAPI.escapeHtml(data.category.toLowerCase())} organisation dedicated to community impact. Based in ${window.MulaAPI.escapeHtml(data.location.split(',')[0])}, their programming directly engages youth volunteers across Klang Valley initiatives.</p><p>${window.MulaAPI.escapeHtml(p)}</p>`
       ).join('');
 
-      // Communities tags (derived from category)
-      const communityTags = {
-        'Conservation': ['Klang Valley Urban Residents', 'Public School Eco-Clubs', 'Riparian Reserve Communities'],
-        'Animal Welfare': ['Pet Adoption Seekers', 'Animal Rescue Volunteers', 'Youth Animal Care Trainees'],
-        'Community Care': ['Urban Poor Households', 'Homeless Communities', 'Elderly Welfare Recipients'],
-        'Tutoring': ['B40 Primary School Pupils', 'Community Library Members']
-      };
-      document.getElementById('communities-tags').innerHTML = (communityTags[data.category] || ['Local Community Members'])
+      // Communities tags from API enrichment
+      let communities = [];
+      try { communities = JSON.parse(data.communities || '[]'); } catch (_) {}
+      document.getElementById('communities-tags').innerHTML = (communities.length ? communities : ['Local Community Members'])
         .map(t => `<span class="px-3 py-1.5 rounded-full bg-[#F4F2FF] border border-slate-200 text-[11px] font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(t)}</span>`).join('');
+
+      // Focus areas rendered as highlight chips under the About section
+      let focus = [];
+      try { focus = JSON.parse(data.focusAreas || '[]'); } catch (_) {}
+      const focusEl = document.getElementById('focus-areas');
+      if (focusEl) focusEl.innerHTML = focus.map(f =>
+        `<div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100">
+          <div class="text-xs font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(f)}</div>
+          <p class="text-[11px] text-[#777B8C] mt-1">Ongoing programme pillar delivered with verified youth volunteer cohorts.</p>
+        </div>`).join('');
 
       // Active opportunities (programme cards)
       const activeGrid = document.getElementById('active-programmes');

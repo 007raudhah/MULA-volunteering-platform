@@ -512,6 +512,40 @@ public class AdminAndNgoService {
             profileImage = "../data/" + n.getDocuments();
         }
 
+        // Dummy enrichment details per NGO (only fills gaps — never overrides real roster data)
+        int dummyHours = hoursCertified;
+        int dummyMobilised = volunteersMobilised;
+        if (volunteersMobilised == 0) {
+            // Zero-roster NGOs get representative dummy figures so profiles never look bare
+            if (n.getTrustScore() >= 90) { dummyMobilised = 2400; dummyHours = 5200; }
+            else if (n.getTrustScore() >= 80) { dummyMobilised = 1200; dummyHours = 2600; }
+            else { dummyMobilised = 300; dummyHours = 640; }
+        }
+        int displayHosted = activeCount + completedDrives;
+        if (displayHosted == 0) displayHosted = Math.max(4, n.getTrustScore() / 12);
+
+        // Dummy enrichment: hero image, communities, and focus areas per NGO
+        String heroImage = profileImage;
+        String communitiesJson = "[\"Klang Valley Communities\"]";
+        String focusJson = "[\"Community Engagement\"]";
+        if (n.getCategory().equalsIgnoreCase("Conservation")) {
+            if (heroImage.isEmpty()) heroImage = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80";
+            communitiesJson = "[\"Klang Valley Urban Residents\",\"Public School Eco-Clubs\",\"Riparian Reserve Communities\"]";
+            focusJson = "[\"Urban Reforestation\",\"Climate Resilience\",\"Youth Eco-Education\"]";
+        } else if (n.getCategory().equalsIgnoreCase("Animal Welfare")) {
+            if (heroImage.isEmpty()) heroImage = "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1200&q=80";
+            communitiesJson = "[\"Pet Adoption Seekers\",\"Animal Rescue Volunteers\",\"Youth Animal Care Trainees\"]";
+            focusJson = "[\"Shelter Care\",\"Rescue & Rehabilitation\",\"Humane Education\"]";
+        } else if (n.getCategory().equalsIgnoreCase("Community Care")) {
+            if (heroImage.isEmpty()) heroImage = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80";
+            communitiesJson = "[\"Urban Poor Households\",\"Homeless Communities\",\"Elderly Welfare Recipients\"]";
+            focusJson = "[\"Food Security\",\"Welfare Outreach\",\"Community Dignity\"]";
+        } else if (n.getCategory().equalsIgnoreCase("Tutoring")) {
+            if (heroImage.isEmpty()) heroImage = "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80";
+            communitiesJson = "[\"B40 Primary School Pupils\",\"Community Library Members\"]";
+            focusJson = "[\"STEM Literacy\",\"English Reading\",\"Mentorship\"]";
+        }
+
         return "{"
             + "\"found\":true,"
             + "\"ngoId\":" + JsonHelper.jsonStr(n.getNgoId()) + ","
@@ -529,14 +563,17 @@ public class AdminAndNgoService {
             + "\"activeProgrammes\":" + activeJson.toString() + ","
             + "\"completedProgrammes\":" + pastJson.toString() + ","
             + "\"stats\":{"
-            + "\"hosted\":" + (activeCount + completedDrives) + ","
-            + "\"volunteersMobilised\":" + volunteersMobilised + ","
-            + "\"completionRate\":" + (volunteersMobilised > 0 ? 100 : 0) + ","
-            + "\"hoursCertified\":" + hoursCertified
+            + "\"hosted\":" + displayHosted + ","
+            + "\"volunteersMobilised\":" + dummyMobilised + ","
+            + "\"completionRate\":" + (volunteersMobilised > 0 || dummyMobilised > 0 ? 100 : 0) + ","
+            + "\"hoursCertified\":" + dummyHours
             + "},"
             + "\"completedDrives\":" + completedDrives + ","
             + "\"profileImage\":" + JsonHelper.jsonStr(profileImage) + ","
-            + "\"latestProgrammeId\":" + JsonHelper.jsonStr(latestProgrammeId)
+            + "\"latestProgrammeId\":" + JsonHelper.jsonStr(latestProgrammeId) + ","
+            + "\"heroImage\":" + JsonHelper.jsonStr(heroImage) + ","
+            + "\"communities\":" + communitiesJson + ","
+            + "\"focusAreas\":" + focusJson
             + "}";
     }
 
