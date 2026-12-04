@@ -96,6 +96,25 @@ public class RafiqAgentTools {
         return Math.min(99, score);
     }
 
+    /** Detects greetings / small talk that shouldn't trigger a matchmaking pitch. */
+    private boolean isSmallTalk(String lower) {
+        if (lower == null || lower.trim().isEmpty()) return true;
+        String t = lower.trim();
+        // Any intent-bearing word means it's a real query
+        String[] intentWords = {"find", "cleanup", "register", "match", "programme", "event", "help",
+            "beach", "shelter", "tree", "plant", "animal", "tutor", "stem", "food", "meal", "volunteer",
+            "qr", "pass", "status", "book", "join", "weekend", "halal", "species", "seedling"};
+        for (String w : intentWords) {
+            if (t.contains(w)) return false;
+        }
+        // Greeting-ish or very short without any real request = small talk
+        String[] greetings = {"hi", "hello", "hey", "yo", "selamat", "apa khabar", "good morning", "good evening", "good afternoon", "how are you", "thanks", "thank you", "what's up", "sup"};
+        for (String g : greetings) {
+            if (t.contains(g)) return true;
+        }
+        return t.length() <= 6;
+    }
+
     /** Tool 2: volunteer profile snapshot for zero-typing pre-fill. */
     public String getVolunteerProfileJson(Volunteer vol) {
         if (vol == null) return "null";
@@ -259,6 +278,10 @@ public class RafiqAgentTools {
                     aiReply = "**" + best.getTitle() + "** is my top pick (" + matchScore
                         + "% match, " + best.getDate() + ", " + best.getShuttleInfo() + "). "
                         + "Your registration modal is open below — just hit confirm and you're booked!";
+                } else if (isSmallTalk(lower)) {
+                    aiReply = "Hey" + (vol != null ? " " + vol.getFullName().split(" ")[0] : "") + "! I'm RAFIQ, your volunteering companion. "
+                        + "Tell me what kind of cause you're into — beach cleanups, tree planting, animal shelters, STEM tutoring — "
+                        + "and I'll match you with a verified programme, pre-fill your registration, and get your QR pass ready.";
                 } else if ("REGISTRATION_STATUS".equals(intent) && existing != null && best != null) {
                     aiReply = "You're registered for **" + best.getTitle() + "** on **" + best.getDate()
                         + "** (" + existing.getStatus() + "). Your QR pass is ready — departure: **"
