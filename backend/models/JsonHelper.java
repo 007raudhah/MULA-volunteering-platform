@@ -79,6 +79,53 @@ public class JsonHelper {
     /**
      * Extracts a JSON string, number, or boolean value by key from a flat or nested JSON payload.
      */
+    /**
+     * Like extractField, but returns the COMPLETE raw JSON value for arrays and objects
+     * (brace/bracket balanced) instead of truncating at the first comma. Needed for
+     * structured payloads like the RAFIQ conversation history.
+     */
+    public static String extractJsonValue(String json, String key) {
+        if (json == null || key == null) return "";
+        String needle = "\"" + key + "\"";
+        int keyPos = json.indexOf(needle);
+        while (keyPos != -1) {
+            int colon = skipWhitespace(json, keyPos + needle.length());
+            if (colon < json.length() && json.charAt(colon) == ':') {
+                int valStart = skipWhitespace(json, colon + 1);
+                if (valStart >= json.length()) return "";
+                char first = json.charAt(valStart);
+                if (first == '[' || first == '{') {
+                    // Balanced scan for the matching close
+                    char open = first;
+                    char close = (open == '[') ? ']' : '}';
+                    int depth = 0;
+                    boolean inString = false;
+                    int i = valStart;
+                    while (i < json.length()) {
+                        char c = json.charAt(i);
+                        if (inString) {
+                            if (c == 92) { i += 2; continue; }  // 92 = backslash
+                            if (c == '"') inString = false;
+                        } else {
+                            if (c == '"') inString = true;
+                            else if (c == open) depth++;
+                            else if (c == close) {
+                                depth--;
+                                if (depth == 0) return json.substring(valStart, i + 1).trim();
+                            }
+                        }
+                        i++;
+                    }
+                    return "";
+                }
+                // Strings/numbers/null fall back to the simple extractor
+                return extractField(json, key);
+            }
+            keyPos = json.indexOf(needle, keyPos + needle.length());
+        }
+        return "";
+    }
+
     public static String extractField(String json, String key) {
         if (json == null || key == null) return "";
         String needle = "\"" + key + "\"";

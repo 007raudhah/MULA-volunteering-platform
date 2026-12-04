@@ -10,3 +10,4 @@ REG-5008|VOL-1008|Test Newbie|PRG-2001|Morib Coastal Mangrove & Beach Cleanup|MU
 REG-5009|VOL-1001|Nicole Tan|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-NT2026-5009|CANCELLED|2026-12-03T01:10:12|M|Halal|Peanuts
 REG-5010|VOL-1001|Nicole Tan|PRG-2002|Bangsar Urban Forest & Native Nursery Planting|MULA-QR-NT2026-5010|CONFIRMED|2026-12-03T01:15:54|M|Halal|Peanuts
 REG-5011|VOL-1001|Nicole Tan|PRG-2005|PJ Weekend STEM & Reading Buddy Clinic|MULA-QR-NT2026-5011|CONFIRMED|2026-12-03T01:47:29|M|Halal|Peanuts
+REG-5012|VOL-1001|Nicole Tan|PRG-2007|Mangrove Tidal Restoration & Community Nursery 2025|MULA-QR-NT2026-5012|CONFIRMED|2026-12-04T20:25:56|M|Halal|Peanuts

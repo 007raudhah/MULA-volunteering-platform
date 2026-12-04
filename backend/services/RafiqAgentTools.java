@@ -249,11 +249,21 @@ public class RafiqAgentTools {
                 for (String prior : priorReplies) {
                     if (prior.contains("ai match") || prior.contains("i found a **")) { alreadySaidMatch = true; break; }
                 }
-                if ("REGISTRATION_STATUS".equals(intent) && existing != null && best != null) {
+                // Count how many match pitches we've already given to vary the framing
+                int priorPitches = 0;
+                for (String prior : priorReplies) {
+                    if (prior.contains("ai match") || prior.contains("i found a")) priorPitches++;
+                }
+                if ("AUTO_FILL_CONFIRM".equals(intent) && "OPEN_REGISTRATION_MODAL".equals(action)) {
+                    // Modal is open with prefilled data — guide the user to confirm
+                    aiReply = "**" + best.getTitle() + "** is my top pick (" + matchScore
+                        + "% match, " + best.getDate() + ", " + best.getShuttleInfo() + "). "
+                        + "Your registration modal is open below — just hit confirm and you're booked!";
+                } else if ("REGISTRATION_STATUS".equals(intent) && existing != null && best != null) {
                     aiReply = "You're registered for **" + best.getTitle() + "** on **" + best.getDate()
                         + "** (" + existing.getStatus() + "). Your QR pass is ready — departure: **"
                         + best.getShuttleInfo() + "**. Pack: reusable water bottle, sunblock & covered shoes.";
-                } else if (best != null && !alreadySaidMatch) {
+                } else if (best != null && priorPitches == 0) {
                     String mealNote = best.isProvidesMeals()
                         ? "Halal & plant-based meals are included. "
                         : "Meals are not provided, so bring snacks. ";
@@ -261,17 +271,21 @@ public class RafiqAgentTools {
                         + best.getNgoName() + " on **" + best.getDate() + "** (" + best.getTimeRange() + "). "
                         + mealNote + "Shuttle departs from **" + best.getDepartureGate()
                         + "**. I've pre-filled your saved profile — review and confirm to lock your slot!";
-                } else if (best != null && "AUTO_FILL_CONFIRM".equals(intent)) {
-                    // Already recommended this one — nudge toward confirming the modal
-                    aiReply = "**" + best.getTitle() + "** is still my top pick (" + matchScore
+                } else if (best != null && priorPitches == 1 && "AUTO_FILL_CONFIRM".equals(intent)) {
+                    aiReply = "**" + best.getTitle() + "** is my top pick (" + matchScore
                         + "% match, " + best.getDate() + ", " + best.getShuttleInfo() + "). "
                         + "Your registration modal is open below — just hit confirm and you're booked!";
-                } else if (best != null) {
-                    // Give extra detail instead of repeating the pitch
-                    aiReply = "More on **" + best.getTitle() + "**: it's run by " + best.getNgoName()
+                } else if (best != null && priorPitches == 1) {
+                    aiReply = "Another strong option is **" + best.getTitle() + "** (" + matchScore + "% match) — "
+                        + best.getDate() + ", " + best.getTimeRange() + ", run by " + best.getNgoName()
                         + " at " + best.getVenue() + ". " + (best.isProvidesMeals()
                         ? "Halal meals and vegetarian options are catered. " : "Bring your own snacks. ")
-                        + "Capacity is " + best.getQuota() + " volunteers — want me to open the registration form, or would you like details on packing and transit?";
+                        + "Capacity " + best.getQuota() + " volunteers. Want me to open the registration form?";
+                } else if (best != null && priorPitches >= 2) {
+                    aiReply = "Based on our chat so far, **" + best.getTitle() + "** (" + matchScore
+                        + "% match on " + best.getDate() + ") still fits best — " + best.getShuttleInfo()
+                        + ". " + (best.isProvidesMeals() ? "Meals catered. " : "")
+                        + "Ready to lock it in? The registration form is open below.";
                 } else {
                     aiReply = "I'm RAFIQ! Tell me what causes you care about, or ask to check your registration status and QR passes.";
                 }
