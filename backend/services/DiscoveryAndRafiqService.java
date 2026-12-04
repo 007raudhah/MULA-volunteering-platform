@@ -416,11 +416,11 @@ public class DiscoveryAndRafiqService {
      */
     private RafiqAgentTools agentTools;
 
-    public String chatWithRafiq(String userId, String message) {
+    public String chatWithRafiq(String userId, String message, String history) {
         User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : fm.findUserById("VOL-1001");
         Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
         if (agentTools == null) agentTools = new RafiqAgentTools(fm, gemini);
-        return agentTools.runAgentLoop(vol, message);
+        return agentTools.runAgentLoop(vol, message, history);
     }
 
     // Legacy implementation retained below for reference; superseded by runAgentLoop.

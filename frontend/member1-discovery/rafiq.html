@@ -72,6 +72,8 @@
   <script>
     let currentUser = null;
     const chatFeed = document.getElementById('chat-feed');
+    // Multi-turn conversation history sent to the backend so RAFIQ doesn't repeat itself
+    const chatHistory = [];
 
     function appendMessage(sender, html) {
       const wrap = document.createElement('div');
@@ -102,8 +104,12 @@
       try {
         const res = await window.MulaAPI.request('/rafiq/chat', {
           method: 'POST',
-          body: { userId: currentUser?.userId || 'VOL-1001', message }
+          body: { userId: currentUser?.userId || 'VOL-1001', message, history: chatHistory.slice(-6) }
         });
+        chatHistory.push({ role: 'user', text: message });
+        chatHistory.push({ role: 'assistant', text: res.reply || '' });
+        // Keep only the last 6 turns so the payload stays small
+        while (chatHistory.length > 6) chatHistory.shift();
         document.getElementById(typingId)?.remove();
         document.getElementById('gemini-mode-badge').textContent = res.liveGemini ? 'Gemini Live Connected' : 'Smart Match Engine';
 

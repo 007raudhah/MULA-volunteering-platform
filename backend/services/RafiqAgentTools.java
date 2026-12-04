@@ -158,7 +158,25 @@ public class RafiqAgentTools {
     }
 
     /** Agentic loop: chains up to 5 tool executions, feeds results to Gemini, returns unified JSON. */
-    public String runAgentLoop(Volunteer vol, String message) {
+    public String runAgentLoop(Volunteer vol, String message, String history) {
+        // Track what RAFIQ already said this session so fallback replies vary
+        java.util.List<String> priorReplies = new java.util.ArrayList<>();
+        if (history != null && !history.isEmpty()) {
+            // history is a JSON array; each assistant reply contains "text":"..." — pull those out
+        // Extract each assistant reply text using indexOf (no regex quote escaping headaches)
+        String needle = "\"text\":\"";
+        int p = 0;
+        while (true) {
+            int s = history.indexOf(needle, p);
+            if (s == -1) break;
+            s += needle.length();
+            int e = history.indexOf("\"", s);
+            if (e == -1) break;
+            String txt = history.substring(s, e);
+            if (txt.length() > 10) priorReplies.add(txt.toLowerCase());
+            p = e + 1;
+        }
+        }
         try {
             String lower = message == null ? "" : message.toLowerCase();
             int[] scoreOut = new int[1];
@@ -216,6 +234,8 @@ public class RafiqAgentTools {
                     + ". Intent: " + intent
                     + ". Registration modal ready: " + !"null".equals(prefill)
                     + ". Existing registration: " + (existing != null ? existing.getStatus() + " QR=" + existing.getQrToken() : "none")
+                    + ". Conversation so far (do NOT repeat these answers; build on them or answer the NEW question): "
+                    + (history == null || history.isEmpty() ? "(this is the first message)" : history)
                     + ". User message: " + message;
                 aiReply = gemini.generateReply(systemPrompt, contextPrompt);
             } catch (Exception e) {
@@ -225,11 +245,15 @@ public class RafiqAgentTools {
 
             // Iteration 5: deterministic fallback (always safe without Gemini)
             if (aiReply == null || aiReply.isEmpty()) {
+                boolean alreadySaidMatch = false;
+                for (String prior : priorReplies) {
+                    if (prior.contains("ai match") || prior.contains("i found a **")) { alreadySaidMatch = true; break; }
+                }
                 if ("REGISTRATION_STATUS".equals(intent) && existing != null && best != null) {
                     aiReply = "You're registered for **" + best.getTitle() + "** on **" + best.getDate()
                         + "** (" + existing.getStatus() + "). Your QR pass is ready — departure: **"
                         + best.getShuttleInfo() + "**. Pack: reusable water bottle, sunblock & covered shoes.";
-                } else if (best != null) {
+                } else if (best != null && !alreadySaidMatch) {
                     String mealNote = best.isProvidesMeals()
                         ? "Halal & plant-based meals are included. "
                         : "Meals are not provided, so bring snacks. ";
@@ -237,6 +261,17 @@ public class RafiqAgentTools {
                         + best.getNgoName() + " on **" + best.getDate() + "** (" + best.getTimeRange() + "). "
                         + mealNote + "Shuttle departs from **" + best.getDepartureGate()
                         + "**. I've pre-filled your saved profile — review and confirm to lock your slot!";
+                } else if (best != null && "AUTO_FILL_CONFIRM".equals(intent)) {
+                    // Already recommended this one — nudge toward confirming the modal
+                    aiReply = "**" + best.getTitle() + "** is still my top pick (" + matchScore
+                        + "% match, " + best.getDate() + ", " + best.getShuttleInfo() + "). "
+                        + "Your registration modal is open below — just hit confirm and you're booked!";
+                } else if (best != null) {
+                    // Give extra detail instead of repeating the pitch
+                    aiReply = "More on **" + best.getTitle() + "**: it's run by " + best.getNgoName()
+                        + " at " + best.getVenue() + ". " + (best.isProvidesMeals()
+                        ? "Halal meals and vegetarian options are catered. " : "Bring your own snacks. ")
+                        + "Capacity is " + best.getQuota() + " volunteers — want me to open the registration form, or would you like details on packing and transit?";
                 } else {
                     aiReply = "I'm RAFIQ! Tell me what causes you care about, or ask to check your registration status and QR passes.";
                 }

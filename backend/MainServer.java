@@ -107,7 +107,8 @@ public class MainServer {
                 if ("/api/rafiq/chat".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String userId = JsonHelper.extractField(body, "userId");
                     String message = JsonHelper.extractField(body, "message");
-                    sendJson(exchange, 200, discoveryService.chatWithRafiq(userId, message));
+                    String history = JsonHelper.extractField(body, "history");
+                    sendJson(exchange, 200, discoveryService.chatWithRafiq(userId, message, history));
                     return;
                 }
                 if ("/api/registrations".equals(path) && "GET".equalsIgnoreCase(method)) {
