@@ -414,7 +414,18 @@ public class DiscoveryAndRafiqService {
     /**
      * RAFIQ AI Volunteer Companion: conversational matching + zero-typing pre-fill card + HITL confirmation.
      */
+    private RafiqAgentTools agentTools;
+
     public String chatWithRafiq(String userId, String message) {
+        User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : fm.findUserById("VOL-1001");
+        Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
+        if (agentTools == null) agentTools = new RafiqAgentTools(fm, gemini);
+        return agentTools.runAgentLoop(vol, message);
+    }
+
+    // Legacy implementation retained below for reference; superseded by runAgentLoop.
+    @SuppressWarnings("unused")
+    private String chatWithRafiqLegacy(String userId, String message) {
         User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : fm.findUserById("VOL-1001");
         Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
         String msg = message == null ? "" : message.trim();

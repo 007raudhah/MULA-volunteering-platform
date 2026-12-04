@@ -51,6 +51,21 @@
     </section>
   </main>
 
+  <!-- Agentic Registration Modal (zero-typing auto-fill from RAFIQ) -->
+  <div id="agent-reg-modal" class="mula-modal fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[11px] font-bold">Zero-Typing Auto-Fill</span>
+          <h2 class="font-display text-xl font-extrabold text-[#25283B] mt-1" id="agent-reg-title">Programme Registration</h2>
+        </div>
+        <button id="agent-reg-close" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div id="agent-reg-prefill" class="space-y-2"></div>
+      <button id="agent-reg-confirm" class="w-full py-3.5 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer hover:opacity-95 transition">Confirm & Book Slot (Human-in-the-Loop)</button>
+    </div>
+  </div>
+
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
@@ -93,6 +108,39 @@
         document.getElementById('gemini-mode-badge').textContent = res.liveGemini ? 'Gemini Live Connected' : 'Smart Match Engine';
 
         let cardHtml = `<div class="px-4 py-3.5 rounded-2xl rounded-bl-sm bg-white border border-slate-100 text-sm text-[#25283B] leading-relaxed shadow-sm">${formatMarkdownBold(res.reply)}</div>`;
+
+        // Agentic action interception: zero-typing registration modal auto-fill
+        if (res.action === 'OPEN_REGISTRATION_MODAL' && res.prefillData) {
+          const pd = res.prefillData;
+          cardHtml += `
+            <div class="p-5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF] space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#25283B] text-[#BCEBD8] text-[11px] font-bold">Zero-Typing Registration Ready</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[11px] font-bold">${pd.matchScore || res.matchedProgramme?.matchScore || 90}% AI Match</span>
+              </div>
+              <div class="text-xs text-[#777B8C]">All details pulled from your verified profile — just confirm below (human-in-the-loop).</div>
+              <button id="agent-open-reg" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold hover:opacity-90 transition inline-flex items-center justify-center gap-2">
+                Open Registration Modal <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>`;
+        }
+
+        // QR pass + readiness guidance card
+        if (res.qrPass && res.qrPass.qrPass) {
+          const qp = res.qrPass.qrPass;
+          const rd = res.qrPass.readiness || {};
+          cardHtml += `
+            <div class="p-5 rounded-2xl bg-white border border-slate-100 space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[11px] font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>QR Pass: ${window.MulaAPI.escapeHtml(qp.status)}</span>
+                ${qp.checkedIn ? '<span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/50 text-[#25283B] text-[10px] font-bold">Checked In ✓</span>' : ''}
+              </div>
+              <div class="text-xs"><span class="text-[#777B8C]">QR Token:</span> <code class="font-bold bg-[#F4F2FF] px-2 py-0.5 rounded">${window.MulaAPI.escapeHtml(qp.qrToken)}</code></div>
+              <div class="text-xs"><span class="text-[#777B8C]">Departure:</span> <strong>${window.MulaAPI.escapeHtml(rd.departureHub || '—')}</strong> (${window.MulaAPI.escapeHtml(rd.transitTime || '')})</div>
+              <div class="text-xs"><span class="text-[#777B8C]">Pack:</span> ${window.MulaAPI.escapeHtml((rd.packingEssentials || []).join(', '))}</div>
+              <a href="./registrations.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#25283B] underline">Open Digital QR Pass →</a>
+            </div>`;
+        }
 
         if (res.matchedProgramme && res.intent !== 'REGISTRATION_STATUS') {
           const p = res.matchedProgramme;
@@ -166,6 +214,45 @@
         }
 
         appendMessage('rafiq', cardHtml);
+
+        // Auto-trigger the existing registration modal with prefilled data (zero typing)
+        if (res.action === 'OPEN_REGISTRATION_MODAL' && res.prefillData) {
+          setTimeout(() => {
+            const pd = res.prefillData;
+            document.getElementById('agent-reg-title').textContent = pd.programmeTitle || 'Programme Registration';
+            document.getElementById('agent-reg-prefill').innerHTML = `
+              <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Full Name</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.fullName)}</div></div>
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Student / IC ID</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.studentId || '—')}</div></div>
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Email</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.email)}</div></div>
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Phone</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.phone)}</div></div>
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">T-Shirt Size</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.tshirtSize)}</div></div>
+                <div class="p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Dietary Preference</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.dietaryPref)}</div></div>
+                <div class="sm:col-span-2 p-3 rounded-xl bg-[#F8F9FE] border border-slate-200"><div class="text-[#777B8C]">Allergies</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.allergies || 'None')}</div></div>
+                <div class="sm:col-span-2 p-3 rounded-xl bg-[#F4F2FF] border border-[#AFC8FF]"><div class="text-[#777B8C]">Emergency Contact</div><div class="font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(pd.emergencyContact || 'On file')}</div></div>
+              </div>`;
+            window.MulaAPI.openModal('agent-reg-modal');
+            document.getElementById('agent-reg-confirm').onclick = async () => {
+              try {
+                const reg = await window.MulaAPI.request('/registrations', {
+                  method: 'POST',
+                  body: {
+                    userId: currentUser?.userId,
+                    programmeId: pd.programmeId,
+                    tshirtSize: pd.tshirtSize,
+                    dietaryPref: pd.dietaryPref,
+                    allergies: pd.allergies || 'None'
+                  }
+                });
+                window.MulaAPI.closeModal('agent-reg-modal');
+                appendMessage('rafiq', `<div class="p-4 rounded-2xl bg-[#BCEBD8]/50 border border-[#3B6758]/30 space-y-2 text-sm text-[#25283B]"><div class="font-bold flex items-center gap-1.5 text-[#234e41]"><span class="material-symbols-outlined">verified</span>Slot Confirmed & Digital QR Pass Issued!</div><div class="text-xs">Token: <code class="font-bold bg-white px-2 py-0.5 rounded">${reg.qrToken}</code></div><a href="./registrations.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#25283B] underline">Open Digital QR Pass →</a></div>`);
+                window.MulaAPI.showToast('Registration confirmed!', 'success');
+              } catch (err) {
+                appendMessage('rafiq', `<div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">${window.MulaAPI.escapeHtml(err.message)}</div>`);
+              }
+            };
+          }, 400);
+        }
       } catch (err) {
         document.getElementById(typingId)?.remove();
         appendMessage('rafiq', `<div class="p-3.5 rounded-2xl bg-red-50 text-red-700 text-xs">${window.MulaAPI.escapeHtml(err.message)}</div>`);
