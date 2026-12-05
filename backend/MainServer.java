@@ -361,6 +361,48 @@ public class MainServer {
                     else sendJson(exchange, 200, draft);
                     return;
                 }
+                if ("/api/admin/proposals/ask-ai".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    String question = JsonHelper.extractField(body, "question");
+                    String reply = adminNgoService.askProposalCopilot(proposalId, question);
+                    if (reply.isEmpty()) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, reply);
+                    return;
+                }
+                if ("/api/admin/listings/generate".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    String draft = adminNgoService.generateRafiqListingDraft(proposalId);
+                    if (draft.isEmpty()) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, draft);
+                    return;
+                }
+                if ("/api/admin/listings/approve-draft".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    String res = adminNgoService.approveAiListingDraft(proposalId, adminName);
+                    if (res.isEmpty()) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, res);
+                    return;
+                }
+                if ("/api/admin/listings/publish".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    String publicTitle = JsonHelper.extractField(body, "publicTitle");
+                    String shortDescription = JsonHelper.extractField(body, "shortDescription");
+                    String fullDescription = JsonHelper.extractField(body, "fullDescription");
+                    String shuttleInfo = JsonHelper.extractField(body, "shuttleInfo");
+                    String ageReq = JsonHelper.extractField(body, "ageReq");
+                    String certReq = JsonHelper.extractField(body, "certReq");
+                    boolean providesMeals = "true".equalsIgnoreCase(JsonHelper.extractField(body, "providesMeals"));
+                    String packingList = JsonHelper.extractField(body, "packingList");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    Programme published = adminNgoService.publishProgrammeListing(
+                            proposalId, publicTitle, shortDescription, fullDescription,
+                            shuttleInfo, ageReq, certReq, providesMeals, packingList, adminName
+                    );
+                    if (published == null) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, published.toJson(100));
+                    return;
+                }
                 if ("/api/admin/proposals/decide".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String proposalId = JsonHelper.extractField(body, "proposalId");
                     String decision = JsonHelper.extractField(body, "decision");
@@ -376,6 +418,19 @@ public class MainServer {
                     String json = adminNgoService.getProgrammeLogisticsJson(programmeId);
                     if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
                     else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/admin/volunteer-management".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getVolunteerManagementJson());
+                    return;
+                }
+                if ("/api/admin/logistics/polish".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String programmeId = JsonHelper.extractField(body, "programmeId");
+                    String currentBody = JsonHelper.extractField(body, "body");
+                    String instruction = JsonHelper.extractField(body, "instruction");
+                    String res = adminNgoService.polishLogisticsEmailWithRafiq(programmeId, currentBody, instruction);
+                    if (res.isEmpty()) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, res);
                     return;
                 }
                 if ("/api/admin/logistics/send".equals(path) && "POST".equalsIgnoreCase(method)) {

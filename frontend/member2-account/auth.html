@@ -155,7 +155,7 @@
         });
         if (user.role === 'ADMIN') {
           window.MulaAPI.setActiveAdmin(user);
-          window.MulaAPI.navigateTo('../member3-admin-ngo/admin-dashboard.html');
+          window.MulaAPI.navigateTo('../member3-admin-ngo/admin-proposals.html');
         } else {
           window.MulaAPI.setCurrentUser(user);
           window.MulaAPI.showToast(`Welcome back, ${user.fullName}!`, 'success');

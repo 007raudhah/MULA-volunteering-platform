@@ -3,49 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Programme Proposals & AI Copilot — MULA Admin</title>
+  <title>Programme Proposals — MULA Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen bg-[#FAFAFD]">
-  <div class="flex flex-col lg:flex-row min-h-screen">
-    <div id="mula-admin-nav"></div>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
 
-    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
-      <header class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold">MULA AI Diagnostic Copilot (Advisory Only)</span>
-          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Programme Proposals Workspace</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-filter="ALL" onclick="setFilter('ALL')" class="tab-btn px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">All</button>
-          <button data-filter="PENDING" onclick="setFilter('PENDING')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Pending</button>
-          <button data-filter="APPROVED" onclick="setFilter('APPROVED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Approved</button>
-          <button data-filter="REVISION_REQUESTED" onclick="setFilter('REVISION_REQUESTED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Revisions</button>
-          <button data-filter="REJECTED" onclick="setFilter('REJECTED')" class="tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Rejected</button>
-        </div>
-      </header>
-
-      <div class="grid lg:grid-cols-12 gap-6">
-        <section id="proposals-list" class="lg:col-span-5 space-y-3 mula-stagger"></section>
-        <section id="proposal-workspace" class="lg:col-span-7 glass-card squircle p-6 space-y-5"></section>
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
+    <!-- Breadcrumb & Engine Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav class="flex items-center gap-2 text-[#777B8C] font-medium" aria-label="Breadcrumb">
+        <span class="material-symbols-outlined text-[16px]">campaign</span>
+        <span>Programme Management</span>
+        <span class="text-slate-300">/</span>
+        <span id="breadcrumb-current" class="px-2.5 py-1 rounded-full bg-[#EFE9FE] text-[#665689] font-semibold">Programme Proposals</span>
+      </nav>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>
+          <span id="ai-engine-badge">RAFIQ AI Active</span>
+        </span>
+        <span class="text-[#777B8C] font-medium">• Cycle 2026</span>
       </div>
+    </div>
+
+    <!-- Hero Title & Actions -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="hero-eyebrow" class="text-[11px] font-extrabold tracking-widest uppercase text-[#777B8C]">VETTING &amp; COMPLIANCE PIPELINE</span>
+          <span id="hero-awaiting-pill" class="px-2.5 py-0.5 rounded-full bg-[#E8DDFD] text-[#665689] text-[11px] font-bold">0 Awaiting Review</span>
+        </div>
+        <h1 id="mula-admin-page-title" class="font-display text-3xl sm:text-[34px] font-extrabold text-[#1F2437] tracking-tight">Programme Proposals</h1>
+        <p id="hero-subtitle" class="text-sm text-[#6B7085] leading-relaxed">
+          Review and manage volunteering programme proposals submitted by partner NGOs. Evaluate submissions, review AI advisory insights, request revisions, or approve for listing creation.
+        </p>
+      </div>
+      <div id="hero-actions" class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button id="export-btn" type="button" onclick="exportSubmissions()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-xs font-semibold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">ios_share</span>
+          <span>Export Submissions</span>
+        </button>
+        <button id="settings-btn" type="button" onclick="window.MulaAPI.openModal('intake-modal')" class="px-4 py-2.5 rounded-xl bg-[#1F2437] hover:bg-[#2E344D] text-white text-xs font-semibold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">tune</span>
+          <span>Intake Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 5 KPI Summary Cards -->
+    <section id="kpi-row" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></section>
+
+    <!-- RAFIQ AI Diagnostic Copilot Banner -->
+    <section id="copilot-banner" class="rounded-2xl bg-gradient-to-r from-[#F4EEFF] via-[#F7F3FF] to-[#EEF4FF] border border-[#E3D8FD] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#25283B] text-[#CBB8F2] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+        </div>
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display font-bold text-sm text-[#1F2437]">RAFIQ AI Diagnostic Copilot</h2>
+            <span class="px-2 py-0.5 rounded-full bg-[#E5DCFC] text-[#665689] text-[10px] font-bold">Advisory Only</span>
+          </div>
+          <p id="copilot-summary-text" class="text-xs text-[#6B7085]">
+            Scanning submitted proposals for safety permit gaps, evacuation protocols, and logistics compliance...
+          </p>
+        </div>
+      </div>
+      <button id="view-flagged-btn" type="button" onclick="toggleFlaggedFilter()" class="shrink-0 px-4 py-2 rounded-xl bg-white border border-[#DED2FB] hover:bg-[#FAF7FF] text-[#1F2437] text-xs font-semibold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+        <span class="material-symbols-outlined text-[16px] text-[#665689]">filter_alt</span>
+        <span id="view-flagged-label">View Flagged Proposals</span>
+      </button>
+    </section>
+
+    <!-- Main Table Card -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] overflow-hidden">
+      <!-- Status Filter Tabs -->
+      <div id="table-tabs" class="px-5 pt-5 pb-3 flex flex-wrap items-center gap-2"></div>
+
+      <!-- Search & Dropdown Filters -->
+      <div class="px-5 pb-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined text-[18px] text-[#777B8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="search-input" type="text" placeholder="Search by programme title, NGO name, or submission ID..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:border-[#665689]" />
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <select id="status-select" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING">Pending Review</option>
+            <option value="REVISION_REQUESTED">Revision Requested</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+          <select id="category-select" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
+            <option value="ALL">All Categories</option>
+          </select>
+          <select id="sort-select" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="risk">Lowest AI Score</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr id="table-head-row" class="bg-[#FAFAFD] border-y border-slate-100 text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">
+              <th class="py-3.5 px-5">Programme &amp; Category</th>
+              <th class="py-3.5 px-4">NGO Partner</th>
+              <th class="py-3.5 px-4">Submission Date</th>
+              <th class="py-3.5 px-4">Event Schedule</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-5">AI Copilot Assessment</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <!-- Table Pagination Footer -->
+      <div class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-[#777B8C]">
+        <div id="pagination-summary">Showing 0 of 0 proposals</div>
+        <div id="pagination-controls" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777B8C]">
+    <div>MULA Admin Portal v2.4 • Connected to Java Engine &amp; RAFIQ AI</div>
+    <div class="flex items-center gap-4">
+      <span>System Status: <strong class="text-[#236B4E] font-semibold">Optimal</strong></span>
+      <span>© 2026 MULA Volunteer Inc.</span>
+    </div>
+  </footer>
+
+  <!-- Proposal Detail & AI Copilot Review Modal (opens when clicking a row) -->
+  <div id="review-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl border border-slate-100">
+      <div id="review-modal-content"></div>
     </div>
   </div>
 
   <!-- AI Decision Email Dispatch Modal -->
-  <div id="decision-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
+  <div id="decision-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
     <div class="mula-modal-dialog bg-white squircle max-w-xl w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[11px] font-bold">AI-Drafted Decision Email (Human Review)</span>
-          <h2 id="dm-title" class="font-display font-bold text-lg text-[#25283B] mt-1">Review & Dispatch Decision</h2>
+          <h2 id="dm-title" class="font-display font-bold text-lg text-[#25283B] mt-1">Review &amp; Dispatch Decision</h2>
         </div>
-        <button id="close-dm" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+        <button id="close-dm" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
       </div>
       <div class="text-xs text-[#777B8C]">To: <strong id="dm-to"></strong> • Subject: <strong id="dm-sub"></strong></div>
       <textarea id="dm-body" rows="8" class="w-full p-3.5 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed"></textarea>
-      <button id="confirm-dm-btn" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Confirm Decision & Send Email</button>
+      <button id="confirm-dm-btn" type="button" class="w-full py-3 rounded-full bg-[#1F2437] text-white text-sm font-bold cursor-pointer hover:opacity-95">Confirm Decision &amp; Send Email</button>
+    </div>
+  </div>
+
+  <!-- Intake Settings Modal -->
+  <div id="intake-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#665689]">Governance Configuration</span>
+          <h2 class="font-display font-bold text-lg text-[#1F2437]">Proposal Intake Settings</h2>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('intake-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-200/80">
+          <div class="font-bold text-[#1F2437]">AI Copilot Governance Mode</div>
+          <div class="text-[#6B7085] mt-0.5">Advisory Only — Human Admin retains final decision authority on all proposals.</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-200/80">
+          <div class="font-bold text-[#1F2437]">Safety Risk Auto-Flag Threshold</div>
+          <div class="text-[#6B7085] mt-0.5">Proposals scoring below 85/100 or missing statutory venue/safety permits are flagged automatically.</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-200/80">
+          <div class="font-bold text-[#1F2437]">Persistence Backend</div>
+          <div class="text-[#6B7085] mt-0.5">Pure Java FOP HttpServer • Synchronized pipe-delimited storage in <code>/data/proposals.txt</code>.</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.MulaAPI.closeModal('intake-modal')" class="w-full py-2.5 rounded-xl bg-[#1F2437] text-white text-xs font-bold cursor-pointer">Done</button>
     </div>
   </div>
 
@@ -53,90 +195,383 @@
   <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPublishedView = urlParams.get('view') === 'published';
+
     let allProposals = [];
-    let filterStatus = 'ALL';
-    let selectedId = 'PRP-4001';
+    let allProgrammes = [];
+    let ngoMap = {};
+    let filterStatus = urlParams.get('status') || 'ALL';
+    let filterCategory = 'ALL';
+    let searchQuery = '';
+    let sortMode = 'newest';
+    let onlyFlagged = false;
+    let currentPage = 1;
+    const pageSize = 7;
+
+    let selectedId = urlParams.get('id') || '';
     let pendingDecision = 'APPROVED';
 
-    function setFilter(s) {
-      filterStatus = s;
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.dataset.filter === s
-          ? 'tab-btn px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer'
-          : 'tab-btn px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer';
+    const AVATAR_TONES = [
+      'bg-[#DCE8FF] text-[#3B5B9D]',
+      'bg-[#D8F3E8] text-[#236B4E]',
+      'bg-[#F9D8EA] text-[#9B3B6B]',
+      'bg-[#E6DCFD] text-[#665689]',
+      'bg-[#FCE8D5] text-[#9A531C]'
+    ];
+
+    function getCategoryPillClass(cat = '') {
+      const c = cat.toLowerCase();
+      if (c.includes('conserv') || c.includes('environ') || c.includes('forest')) return 'bg-[#E5F7EF] text-[#236B4E]';
+      if (c.includes('tutor') || c.includes('edu') || c.includes('tech')) return 'bg-[#EBF2FF] text-[#3B5B9D]';
+      if (c.includes('animal')) return 'bg-[#FDECEC] text-[#A8384B]';
+      if (c.includes('comm') || c.includes('food')) return 'bg-[#EFE9FE] text-[#665689]';
+      return 'bg-slate-100 text-[#4A4E62]';
+    }
+
+    function getInitials(name = '') {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'NG';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function getAvatarTone(name = '') {
+      let sum = 0;
+      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+      return AVATAR_TONES[sum % AVATAR_TONES.length];
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return { date: '—', time: '' };
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return { date: iso, time: '' };
+      const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const hasTime = iso.includes('T');
+      const time = hasTime ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '';
+      return { date, time };
+    }
+
+    function hasRealAiFlag(p) {
+      const flags = (p.aiFlags || []).filter(f => f && !f.toLowerCase().includes('zero critical'));
+      return flags.length > 0 && p.aiRiskScore < 95;
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'PENDING') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#665689]"></span>Pending Review</span>`;
+      if (status === 'REVISION_REQUESTED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-semibold"><span class="material-symbols-outlined text-[13px]">edit_note</span>Revision Requested</span>`;
+      if (status === 'APPROVED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-semibold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Approved</span>`;
+      if (status === 'REJECTED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-semibold"><span class="material-symbols-outlined text-[13px]">cancel</span>Rejected</span>`;
+      return `<span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-[#4A4E62] text-[11px] font-semibold">${window.MulaAPI.escapeHtml(status)}</span>`;
+    }
+
+    function getCopilotPill(p) {
+      const flags = (p.aiFlags || []).filter(f => f && !f.toLowerCase().includes('zero critical'));
+      const firstFlag = flags[0] || '';
+      const shortFlag = firstFlag.length > 36 ? firstFlag.slice(0, 34) + '…' : firstFlag;
+      if (p.aiRiskLevel === 'CRITICAL' || p.aiRiskLevel === 'HIGH_RISK' || p.aiRiskScore < 75) {
+        const prefix = flags.length > 1 ? `${flags.length} AI Flags` : (p.aiRiskLevel === 'CRITICAL' ? 'Critical Risk' : 'High Risk');
+        const label = shortFlag ? `${prefix}: ${shortFlag}` : `${prefix} (${p.aiRiskScore}/100)`;
+        return `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDECEC] text-[#A8384B] text-[11px] font-semibold leading-tight max-w-[230px]">
+          <span class="material-symbols-outlined text-[15px] shrink-0">warning</span>
+          <span class="truncate" title="${window.MulaAPI.escapeHtml(flags.join(' • '))}">${window.MulaAPI.escapeHtml(label)}</span>
+        </div>`;
+      }
+      if (flags.length > 0 && p.status !== 'APPROVED') {
+        const label = `${flags.length} Gap: ${shortFlag}`;
+        return `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2ECFF] text-[#665689] text-[11px] font-semibold leading-tight max-w-[230px]">
+          <span class="material-symbols-outlined text-[15px] shrink-0">info</span>
+          <span class="truncate" title="${window.MulaAPI.escapeHtml(flags.join(' • '))}">${window.MulaAPI.escapeHtml(label)}</span>
+        </div>`;
+      }
+      return `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E5F7EF] text-[#236B4E] text-[11px] font-semibold leading-tight">
+        <span class="material-symbols-outlined text-[15px] shrink-0">verified_user</span>
+        <span>Compliant • ${p.aiRiskScore}/100</span>
+      </div>`;
+    }
+
+    function renderProposalsKpis() {
+      const total = allProposals.length;
+      const pending = allProposals.filter(p => p.status === 'PENDING');
+      const revision = allProposals.filter(p => p.status === 'REVISION_REQUESTED');
+      const approved = allProposals.filter(p => p.status === 'APPROVED');
+      const rejected = allProposals.filter(p => p.status === 'REJECTED');
+      const pendingFlags = pending.filter(hasRealAiFlag).length;
+      const totalFlagged = allProposals.filter(hasRealAiFlag).length;
+
+      document.getElementById('hero-awaiting-pill').textContent = `${pending.length} Awaiting Review`;
+
+      const summaryEl = document.getElementById('copilot-summary-text');
+      const flagBtnLabel = document.getElementById('view-flagged-label');
+      if (pendingFlags > 0) {
+        summaryEl.textContent = `${pendingFlags} pending submission${pendingFlags === 1 ? '' : 's'} contain discrepancies in safety permits or logistics. AI flags assist vetting; admin retains full decision authority.`;
+      } else {
+        summaryEl.textContent = `${totalFlagged} total submission${totalFlagged === 1 ? '' : 's'} carry advisory notes across the pipeline. AI flags assist vetting; admin retains full decision authority.`;
+      }
+      flagBtnLabel.textContent = onlyFlagged ? 'Show All Proposals' : `View ${totalFlagged} Flagged Proposals`;
+
+      document.getElementById('kpi-row').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_4px_16px_rgba(31,36,55,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">TOTAL PROPOSALS</span>
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-[#6B7085] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">folder_open</span></span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-[#1F2437] mt-3">${total}</div>
+          <div class="text-[11px] text-[#777B8C] mt-1">Historical total to date</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_4px_16px_rgba(31,36,55,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">PENDING REVIEW</span>
+            <span class="w-8 h-8 rounded-xl bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">hourglass_top</span></span>
+          </div>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="font-display text-3xl font-extrabold text-[#665689]">${pending.length}</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#FDECEC] text-[#A8384B] text-[10px] font-bold">${pendingFlags} AI Flags</span>
+          </div>
+          <div class="text-[11px] text-[#777B8C] mt-1">Need administrative evaluation</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_4px_16px_rgba(31,36,55,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">REVISION REQUESTED</span>
+            <span class="w-8 h-8 rounded-xl bg-[#EBF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">assignment_return</span></span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-[#3B5B9D] mt-3">${revision.length}</div>
+          <div class="text-[11px] text-[#777B8C] mt-1">Awaiting NGO resubmission</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_4px_16px_rgba(31,36,55,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">APPROVED</span>
+            <span class="w-8 h-8 rounded-xl bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">check_circle</span></span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-[#236B4E] mt-3">${approved.length}</div>
+          <div class="text-[11px] text-[#777B8C] mt-1">Ready for listing creation</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_4px_16px_rgba(31,36,55,0.03)] flex flex-col justify-between col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">REJECTED</span>
+            <span class="w-8 h-8 rounded-xl bg-[#FDECEC] text-[#A8384B] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">block</span></span>
+          </div>
+          <div class="font-display text-3xl font-extrabold text-[#1F2437] mt-3">${rejected.length}</div>
+          <div class="text-[11px] text-[#777B8C] mt-1">Declined with formal feedback</div>
+        </div>
+      `;
+
+      const tabs = [
+        { key: 'ALL', label: 'All Proposals', count: total },
+        { key: 'PENDING', label: 'Pending Review', count: pending.length },
+        { key: 'REVISION_REQUESTED', label: 'Revision Requested', count: revision.length },
+        { key: 'APPROVED', label: 'Approved', count: approved.length },
+        { key: 'REJECTED', label: 'Rejected', count: rejected.length }
+      ];
+      document.getElementById('table-tabs').innerHTML = tabs.map(t => {
+        const active = filterStatus === t.key && !onlyFlagged;
+        return `<button type="button" onclick="setStatusFilter('${t.key}')" class="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition cursor-pointer ${active ? 'bg-[#1F2437] text-white' : 'bg-[#F5F5FA] text-[#4A4E62] hover:bg-[#ECEAF6]'}">
+          <span>${t.label}</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${active ? 'bg-white/15 text-white' : (t.key === 'PENDING' ? 'bg-[#E5DCFC] text-[#665689]' : 'bg-white text-[#6B7085]')}">${t.count}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function getFilteredProposals() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = allProposals.filter(p => {
+        if (onlyFlagged && !hasRealAiFlag(p)) return false;
+        if (!onlyFlagged && filterStatus !== 'ALL' && p.status !== filterStatus) return false;
+        if (filterCategory !== 'ALL' && p.category !== filterCategory) return false;
+        if (q) {
+          const hay = `${p.proposalId} ${p.title} ${p.ngoName} ${p.category} ${p.hub} ${p.venue}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      renderList();
+
+      list = list.slice().sort((a, b) => {
+        if (sortMode === 'oldest') return (a.submittedAt || '').localeCompare(b.submittedAt || '');
+        if (sortMode === 'risk') return (a.aiRiskScore || 0) - (b.aiRiskScore || 0);
+        return (b.submittedAt || '').localeCompare(a.submittedAt || '');
+      });
+      return list;
     }
 
-    function renderList() {
-      const rows = allProposals.filter(p => filterStatus === 'ALL' || p.status === filterStatus);
-      document.getElementById('proposals-list').innerHTML = rows.map(p => {
-        const active = p.proposalId === selectedId;
-        const riskBadge = p.aiRiskScore < 65 ? 'bg-red-500 text-white' : p.aiRiskScore < 85 ? 'bg-amber-400 text-[#25283B]' : 'bg-[#BCEBD8] text-[#234e41]';
-        return `
-          <div onclick="selectProposal('${p.proposalId}')" class="p-4 rounded-2xl border cursor-pointer transition ${active ? 'bg-[#25283B] text-white border-[#25283B]' : 'bg-white border-slate-200 hover:border-[#AFC8FF]'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-mono opacity-80">${p.proposalId} • ${p.status}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${riskBadge}">AI Score: ${p.aiRiskScore}/100</span>
-            </div>
-            <div class="font-display font-bold mt-1">${window.MulaAPI.escapeHtml(p.title)}</div>
-            <div class="text-xs opacity-75">${window.MulaAPI.escapeHtml(p.ngoName)} • ${p.eventDate}</div>
-          </div>`;
-      }).join('') || '<div class="p-6 bg-white rounded-2xl text-sm text-[#777B8C]">No proposals found.</div>';
+    function renderProposalsTable() {
+      const filtered = getFilteredProposals();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+      const tbody = document.getElementById('table-body');
+      if (!pageRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-12 px-6 text-center text-sm text-[#777B8C]">No proposals match the current filter criteria.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageRows.map(p => {
+          const ngo = ngoMap[p.ngoId];
+          const isVerified = ngo ? ngo.status === 'VERIFIED' : true;
+          const sub = formatDisplayDate(p.submittedAt);
+          const ev = formatDisplayDate(p.eventDate);
+          const catClass = getCategoryPillClass(p.category);
+          const avTone = getAvatarTone(p.ngoName);
+          return `
+            <tr onclick="window.MulaAPI.navigateTo('./admin-proposal-review.html?id=' + encodeURIComponent('${window.MulaAPI.escapeHtml(p.proposalId)}'))" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+              <td class="py-4 px-5 align-middle">
+                <div class="font-semibold text-[13.5px] text-[#1F2437] leading-snug max-w-[260px]">${window.MulaAPI.escapeHtml(p.title)}</div>
+                <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${catClass}">${window.MulaAPI.escapeHtml(p.category)}</span>
+                  <span class="text-[11px] font-mono text-[#777B8C]">#${window.MulaAPI.escapeHtml(p.proposalId)}</span>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-middle">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full ${avTone} flex items-center justify-center font-display font-bold text-[11px] shrink-0">${window.MulaAPI.escapeHtml(getInitials(p.ngoName))}</div>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-[12.5px] text-[#1F2437] truncate max-w-[160px]">${window.MulaAPI.escapeHtml(p.ngoName)}</div>
+                    <div class="flex items-center gap-1 text-[11px] text-[#777B8C]">
+                      <span class="material-symbols-outlined text-[13px] ${isVerified ? 'text-[#236B4E]' : 'text-amber-600'}">${isVerified ? 'verified' : 'schedule'}</span>
+                      <span>${isVerified ? 'Verified Partner' : 'Provisional Partner'}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-middle whitespace-nowrap">
+                <div class="font-medium text-[#1F2437]">${window.MulaAPI.escapeHtml(sub.date)}</div>
+                <div class="text-[11px] text-[#777B8C] mt-0.5">${window.MulaAPI.escapeHtml(sub.time || 'Submitted')}</div>
+              </td>
+              <td class="py-4 px-4 align-middle">
+                <div class="font-medium text-[#1F2437] whitespace-nowrap">${window.MulaAPI.escapeHtml(ev.date)}</div>
+                <div class="flex items-center gap-1 text-[11px] text-[#777B8C] mt-0.5 max-w-[175px]">
+                  <span class="material-symbols-outlined text-[13px] shrink-0">location_on</span>
+                  <span class="truncate">${window.MulaAPI.escapeHtml(p.hub || p.venue)}</span>
+                </div>
+              </td>
+              <td class="py-4 px-4 align-middle whitespace-nowrap">
+                ${getStatusBadge(p.status)}
+              </td>
+              <td class="py-4 px-5 align-middle">
+                ${getCopilotPill(p)}
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      const sortLabel = sortMode === 'oldest' ? 'oldest submission timestamp' : sortMode === 'risk' ? 'lowest AI risk score' : 'newest submission timestamp';
+      document.getElementById('pagination-summary').textContent =
+        `Showing ${pageRows.length} of ${filtered.length} proposals • Sorted by ${sortLabel}`;
+
+      renderPagination(totalPages);
     }
 
-    function selectProposal(id) {
-      selectedId = id;
-      renderList();
-      const p = allProposals.find(x => x.proposalId === id) || allProposals[0];
+    function renderPagination(totalPages) {
+      const el = document.getElementById('pagination-controls');
+      let html = `<button type="button" onclick="goToPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button type="button" onclick="goToPage(${i})" class="w-8 h-8 rounded-full text-xs font-bold cursor-pointer ${i === currentPage ? 'bg-[#1F2437] text-white' : 'border border-slate-200 text-[#4A4E62] hover:bg-slate-50'}">${i}</button>`;
+      }
+      html += `<button type="button" onclick="goToPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>`;
+      el.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = Math.max(1, page);
+      isPublishedView ? renderPublishedTable() : renderProposalsTable();
+    }
+
+    function setStatusFilter(status) {
+      onlyFlagged = false;
+      filterStatus = status;
+      document.getElementById('status-select').value = status;
+      currentPage = 1;
+      renderProposalsKpis();
+      renderProposalsTable();
+    }
+
+    function toggleFlaggedFilter() {
+      onlyFlagged = !onlyFlagged;
+      currentPage = 1;
+      renderProposalsKpis();
+      renderProposalsTable();
+    }
+
+    function openReviewModal(proposalId) {
+      selectedId = proposalId;
+      const p = allProposals.find(x => x.proposalId === proposalId);
       if (!p) return;
 
-      const ws = document.getElementById('proposal-workspace');
-      ws.classList.remove('mula-fade-up');
-      void ws.offsetWidth;
-      ws.classList.add('mula-fade-up');
-      ws.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+      const flags = (p.aiFlags || []).length ? p.aiFlags : ['No diagnostic flags'];
+      document.getElementById('review-modal-content').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-4">
             <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
               ${window.MulaImages.programmeImg({ title: p.title, category: p.category }, 'w-full h-full object-cover', p.title)}
             </div>
             <div>
-              <span class="text-xs font-bold text-[#455E8E]">${p.proposalId} • ${window.MulaAPI.escapeHtml(p.ngoName)}</span>
-              <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(p.title)}</h2>
-            <div class="text-xs text-[#777B8C]">${p.category} • ${p.hub} • ${p.venue} • ${p.eventDate} (${p.quota} slots)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold text-[#455E8E]">#${window.MulaAPI.escapeHtml(p.proposalId)}</span>
+                <span class="text-xs text-[#777B8C]">• ${window.MulaAPI.escapeHtml(p.ngoName)}</span>
+              </div>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#1F2437] mt-0.5">${window.MulaAPI.escapeHtml(p.title)}</h2>
+              <div class="text-xs text-[#777B8C] mt-1">${window.MulaAPI.escapeHtml(p.category)} • ${window.MulaAPI.escapeHtml(p.hub)} • ${window.MulaAPI.escapeHtml(p.eventDate)} (${p.quota} slots)</div>
+            </div>
           </div>
-          <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-xs font-bold">${p.status}</span>
+          <div class="flex items-center gap-2">
+            ${getStatusBadge(p.status)}
+            <button type="button" onclick="window.MulaAPI.closeModal('review-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+          </div>
         </div>
 
-        <!-- AI Policy Copilot Inspection Side-Panel -->
         <div class="p-4 rounded-2xl bg-[#25283B] text-white space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#AFC8FF] flex items-center gap-1.5"><span class="material-symbols-outlined text-base">psychology</span>AI Policy Copilot Diagnostic</span>
-            <span class="px-3 py-0.5 rounded-full bg-[#BCEBD8] text-[#25283B] text-xs font-extrabold">${p.aiRiskScore} / 100 (${p.aiRiskLevel})</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#AFC8FF] flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">psychology</span>RAFIQ AI Policy Copilot Diagnostic
+            </span>
+            <span class="px-3 py-0.5 rounded-full bg-[#BCEBD8] text-[#25283B] text-xs font-extrabold">${p.aiRiskScore} / 100 (${window.MulaAPI.escapeHtml(p.aiRiskLevel)})</span>
           </div>
           <ul class="text-xs space-y-1 text-white/85 pt-1">
-            ${(p.aiFlags || []).map(f => `<li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-300">warning</span>${window.MulaAPI.escapeHtml(f)}</li>`).join('')}
+            ${flags.map(f => `<li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-300">warning</span><span>${window.MulaAPI.escapeHtml(f)}</span></li>`).join('')}
           </ul>
           <div class="text-[10px] text-white/60 pt-1">Governance Guardrail: Advisory Only — Final approval authority rests with Human Admin.</div>
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Safety Permits</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.safetyPermits)}</div></div>
-          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Logistics & Catering</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.logisticsSummary)}</div></div>
-          <div class="sm:col-span-2 p-3.5 rounded-xl bg-white border border-slate-100"><div class="font-bold text-[#777B8C]">Volunteer Duties</div><div class="mt-1 text-[#25283B]">${window.MulaAPI.escapeHtml(p.volunteerDuties)}</div></div>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-100">
+            <div class="font-bold text-[#777B8C]">Venue</div>
+            <div class="mt-1 text-[#1F2437]">${window.MulaAPI.escapeHtml(p.venue)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-100">
+            <div class="font-bold text-[#777B8C]">Safety Permits</div>
+            <div class="mt-1 text-[#1F2437]">${window.MulaAPI.escapeHtml(p.safetyPermits)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-100">
+            <div class="font-bold text-[#777B8C]">Logistics &amp; Catering</div>
+            <div class="mt-1 text-[#1F2437]">${window.MulaAPI.escapeHtml(p.logisticsSummary)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-100">
+            <div class="font-bold text-[#777B8C]">Decision Notes</div>
+            <div class="mt-1 text-[#1F2437]">${window.MulaAPI.escapeHtml(p.decisionNotes || '—')}</div>
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAFAFD] border border-slate-100">
+            <div class="font-bold text-[#777B8C]">Volunteer Duties</div>
+            <div class="mt-1 text-[#1F2437] whitespace-pre-line">${window.MulaAPI.escapeHtml(p.volunteerDuties)}</div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-slate-100">
-          <button onclick="openDecisionModal('${p.proposalId}','APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Approve & Publish Event</button>
-          <button onclick="openDecisionModal('${p.proposalId}','REVISION_REQUESTED')" class="px-5 py-2.5 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Request Safety Revisions</button>
-          <button onclick="openDecisionModal('${p.proposalId}','REJECTED')" class="px-5 py-2.5 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Reject Proposal</button>
+        <div class="flex flex-wrap gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="openDecisionModal('${window.MulaAPI.escapeHtml(p.proposalId)}','APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Approve &amp; Publish Event</button>
+          <button type="button" onclick="openDecisionModal('${window.MulaAPI.escapeHtml(p.proposalId)}','REVISION_REQUESTED')" class="px-5 py-2.5 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Request Safety Revisions</button>
+          <button type="button" onclick="openDecisionModal('${window.MulaAPI.escapeHtml(p.proposalId)}','REJECTED')" class="px-5 py-2.5 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Reject Proposal</button>
         </div>
       `;
+      window.MulaAPI.openModal('review-modal');
     }
 
     async function openDecisionModal(proposalId, decision) {
       pendingDecision = decision;
+      selectedId = proposalId;
       const draft = await window.MulaAPI.request('/admin/proposals/draft-email', {
         method: 'POST',
         body: { proposalId, decision }
@@ -152,22 +587,194 @@
     document.getElementById('confirm-dm-btn').addEventListener('click', async () => {
       await window.MulaAPI.request('/admin/proposals/decide', {
         method: 'POST',
-        body: { proposalId: selectedId, decision: pendingDecision, emailBody: document.getElementById('dm-body').value, adminName: 'Sarah Chen (Super Admin)' }
+        body: {
+          proposalId: selectedId,
+          decision: pendingDecision,
+          emailBody: document.getElementById('dm-body').value,
+          adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+        }
       });
       window.MulaAPI.closeModal('decision-modal');
+      window.MulaAPI.closeModal('review-modal');
       window.MulaAPI.showToast(`Proposal ${pendingDecision} & email dispatched!`, 'success');
       await loadProposals();
     });
 
-    async function loadProposals() {
-      allProposals = await window.MulaAPI.request('/admin/proposals');
-      renderList();
-      selectProposal(selectedId);
+    function exportSubmissions() {
+      const rows = isPublishedView ? allProgrammes : getFilteredProposals();
+      if (!rows.length) {
+        window.MulaAPI.showToast('No records to export.', 'warning');
+        return;
+      }
+      const headers = isPublishedView
+        ? ['Programme ID', 'Title', 'NGO', 'Category', 'Hub', 'Date', 'Quota', 'Registered', 'Status']
+        : ['Proposal ID', 'Title', 'NGO', 'Category', 'Hub', 'Event Date', 'Submitted At', 'Status', 'AI Score'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.join(',')].concat(rows.map(r => isPublishedView
+        ? [r.programmeId, r.title, r.ngoName, r.category, r.hub, r.date, r.quota, r.registeredCount, r.status].map(esc).join(',')
+        : [r.proposalId, r.title, r.ngoName, r.category, r.hub, r.eventDate, r.submittedAt, r.status, r.aiRiskScore].map(esc).join(',')
+      ));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isPublishedView ? 'mula-published-programmes.csv' : 'mula-programme-proposals.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.MulaAPI.showToast('CSV exported!', 'success');
     }
 
+    function populateCategoryOptions(items) {
+      const cats = Array.from(new Set(items.map(x => x.category).filter(Boolean))).sort();
+      const sel = document.getElementById('category-select');
+      sel.innerHTML = '<option value="ALL">All Categories</option>' +
+        cats.map(c => `<option value="${window.MulaAPI.escapeHtml(c)}">${window.MulaAPI.escapeHtml(c)}</option>`).join('');
+      sel.value = filterCategory;
+    }
+
+    async function loadProposals() {
+      const [proposals, ngos] = await Promise.all([
+        window.MulaAPI.request('/admin/proposals'),
+        window.MulaAPI.request('/admin/ngos').catch(() => [])
+      ]);
+      allProposals = Array.isArray(proposals) ? proposals : [];
+      ngoMap = {};
+      (ngos || []).forEach(n => { ngoMap[n.ngoId] = n; });
+      populateCategoryOptions(allProposals);
+      renderProposalsKpis();
+      renderProposalsTable();
+      if (selectedId && allProposals.some(p => p.proposalId === selectedId)) {
+        openReviewModal(selectedId);
+        selectedId = '';
+      }
+    }
+
+    // ===== Published Programmes View (?view=published) =====
+    function renderPublishedTable() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allProgrammes.filter(pr => {
+        if (filterStatus !== 'ALL' && pr.status !== filterStatus) return false;
+        if (filterCategory !== 'ALL' && pr.category !== filterCategory) return false;
+        if (q) {
+          const hay = `${pr.programmeId} ${pr.title} ${pr.ngoName} ${pr.category} ${pr.hub} ${pr.venue}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+      document.getElementById('table-body').innerHTML = pageRows.map(pr => `
+        <tr onclick="window.MulaAPI.navigateTo('./admin-logistics.html')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+          <td class="py-4 px-5">
+            <div class="font-semibold text-[13.5px] text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.title)}</div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${getCategoryPillClass(pr.category)}">${window.MulaAPI.escapeHtml(pr.category)}</span>
+              <span class="text-[11px] font-mono text-[#777B8C]">#${window.MulaAPI.escapeHtml(pr.programmeId)}</span>
+            </div>
+          </td>
+          <td class="py-4 px-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full ${getAvatarTone(pr.ngoName)} flex items-center justify-center font-display font-bold text-[11px] shrink-0">${window.MulaAPI.escapeHtml(getInitials(pr.ngoName))}</div>
+              <div>
+                <div class="font-semibold text-[12.5px] text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.ngoName)}</div>
+                <div class="text-[11px] text-[#236B4E] font-medium">Verified Listing</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            <div class="font-medium text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.date)}</div>
+            <div class="text-[11px] text-[#777B8C]">${window.MulaAPI.escapeHtml(pr.timeRange || '')}</div>
+          </td>
+          <td class="py-4 px-4">
+            <div class="font-medium text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.hub)}</div>
+            <div class="text-[11px] text-[#777B8C] truncate max-w-[180px]">${window.MulaAPI.escapeHtml(pr.venue)}</div>
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            <span class="px-3 py-1 rounded-full text-[11px] font-semibold ${pr.status === 'OPEN' ? 'bg-[#E5F7EF] text-[#236B4E]' : 'bg-[#FDECEC] text-[#A8384B]'}">${window.MulaAPI.escapeHtml(pr.status)}</span>
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap font-semibold text-[#1F2437]">
+            ${pr.registeredCount} / ${pr.quota} volunteers
+          </td>
+        </tr>`).join('') || '<tr><td colspan="6" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
+
+      document.getElementById('pagination-summary').textContent = `Showing ${pageRows.length} of ${filtered.length} published programmes`;
+      renderPagination(totalPages);
+    }
+
+    async function loadPublishedView() {
+      document.title = 'Published Programmes — MULA Admin';
+      document.getElementById('breadcrumb-current').textContent = 'Published Programmes';
+      document.getElementById('hero-eyebrow').textContent = 'ACTIVE VOLUNTEER LISTINGS';
+      document.getElementById('hero-subtitle').textContent = 'Verified volunteering programmes currently published on the MULA Discovery Portal.';
+      document.getElementById('copilot-banner').classList.add('hidden');
+      document.getElementById('table-head-row').innerHTML = `
+        <th class="py-3.5 px-5">Programme &amp; Category</th>
+        <th class="py-3.5 px-4">NGO Partner</th>
+        <th class="py-3.5 px-4">Date &amp; Time</th>
+        <th class="py-3.5 px-4">Hub &amp; Venue</th>
+        <th class="py-3.5 px-4">Status</th>
+        <th class="py-3.5 px-5">Capacity</th>`;
+      document.getElementById('status-select').innerHTML = `
+        <option value="ALL">All Statuses</option>
+        <option value="OPEN">Open</option>
+        <option value="FULL">Full</option>`;
+      document.getElementById('table-tabs').innerHTML = '';
+
+      const progs = await window.MulaAPI.request('/programmes');
+      allProgrammes = Array.isArray(progs) ? progs.filter(p => p.isVerified) : [];
+      populateCategoryOptions(allProgrammes);
+      const openCnt = allProgrammes.filter(p => p.status === 'OPEN').length;
+      const fullCnt = allProgrammes.filter(p => p.status === 'FULL').length;
+      const totalReg = allProgrammes.reduce((s, p) => s + (p.registeredCount || 0), 0);
+      document.getElementById('hero-awaiting-pill').textContent = `${allProgrammes.length} Live Listings`;
+      document.getElementById('kpi-row').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">PUBLISHED</div><div class="font-display text-3xl font-extrabold mt-2">${allProgrammes.length}</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">OPEN FOR SIGNUPS</div><div class="font-display text-3xl font-extrabold text-[#236B4E] mt-2">${openCnt}</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">AT CAPACITY</div><div class="font-display text-3xl font-extrabold text-[#3B5B9D] mt-2">${fullCnt}</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">TOTAL VOLUNTEERS</div><div class="font-display text-3xl font-extrabold text-[#665689] mt-2">${totalReg}</div></div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">PORTAL STATUS</div><div class="font-display text-xl font-extrabold text-[#236B4E] mt-3">Live</div></div>`;
+      renderPublishedTable();
+    }
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      currentPage = 1;
+      isPublishedView ? renderPublishedTable() : renderProposalsTable();
+    });
+    document.getElementById('status-select').addEventListener('change', (e) => {
+      onlyFlagged = false;
+      filterStatus = e.target.value;
+      currentPage = 1;
+      if (isPublishedView) renderPublishedTable();
+      else { renderProposalsKpis(); renderProposalsTable(); }
+    });
+    document.getElementById('category-select').addEventListener('change', (e) => {
+      filterCategory = e.target.value;
+      currentPage = 1;
+      isPublishedView ? renderPublishedTable() : renderProposalsTable();
+    });
+    document.getElementById('sort-select').addEventListener('change', (e) => {
+      sortMode = e.target.value;
+      currentPage = 1;
+      isPublishedView ? renderPublishedTable() : renderProposalsTable();
+    });
+
     (async function init() {
-      window.MulaNav.renderAdminShell('proposals', 'Programme Proposals & AI Copilot');
-      await loadProposals();
+      window.MulaNav.renderAdminShell(
+        isPublishedView ? 'published' : 'proposals',
+        isPublishedView ? 'Published Programmes' : 'Programme Proposals'
+      );
+
+      window.MulaAPI.request('/health').then((h) => {
+        const aiEl = document.getElementById('ai-engine-badge');
+        if (aiEl) aiEl.textContent = h.geminiLive ? 'RAFIQ AI Live (Gemini)' : 'RAFIQ AI Active';
+      }).catch(() => {});
+
+      if (isPublishedView) await loadPublishedView();
+      else await loadProposals();
     })();
   </script>
 </body>

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal Review — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
+
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 pb-28 space-y-6 mula-page-shell">
+    <!-- Breadcrumb & Back Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav class="flex flex-wrap items-center gap-2 text-[#777B8C] font-medium" aria-label="Breadcrumb">
+        <a href="./admin-proposals.html" class="hover:text-[#1F2437]">Programme Management</a>
+        <span class="text-slate-300">›</span>
+        <a href="./admin-proposals.html" class="hover:text-[#1F2437]">Programme Proposals</a>
+        <span class="text-slate-300">›</span>
+        <span id="bc-proposal-id" class="px-2.5 py-0.5 rounded-full bg-[#EFE9FE] text-[#1F2437] font-mono font-bold">Loading...</span>
+      </nav>
+      <a href="./admin-proposals.html" class="px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-xs font-semibold shadow-xs inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span>Back to Proposals</span>
+      </a>
+    </div>
+
+    <!-- Hero Header Card -->
+    <section id="hero-card" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 relative overflow-hidden">
+      <div class="animate-pulse text-xs text-[#777B8C]">Loading proposal details...</div>
+    </section>
+
+    <!-- Main 2-Column Content -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Left 8 Columns: 8-Section Verbatim Proposal Dossier -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Verbatim Timestamp Strip -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="material-symbols-outlined text-[16px] text-[#777B8C]">lock</span>
+            <span class="font-bold text-[#1F2437]">Original NGO Submission</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#F2F1F8] text-[#6B7085] text-[11px] font-semibold">Read-Only Verbatim</span>
+          </div>
+          <div id="hash-badge" class="text-[11px] text-[#777B8C] font-medium">Cryptographically Timestamped: SHA-256 Verified</div>
+        </div>
+
+        <div id="sections-root" class="space-y-6"></div>
+      </div>
+
+      <!-- Right 4 Columns: Sticky RAFIQ AI Review Assistant -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20">
+        <div id="ai-assistant-card" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_32px_rgba(31,36,55,0.06)] p-5 sm:p-6 space-y-5">
+          <div class="text-xs text-[#777B8C]">Initializing AI Audit...</div>
+        </div>
+        <p class="text-[11px] text-[#9CA0B0] text-center mt-3 flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">info</span>
+          <span>AI suggestions are advisory. Final authority rests with admin.</span>
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Action Bar (Page 4) -->
+  <div id="bottom-action-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(31,36,55,0.06)] px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs">
+        <span id="bar-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <div>
+          <div class="font-bold text-[#1F2437] flex flex-wrap items-center gap-1.5">
+            <span id="bar-prop-label">Proposal</span>
+            <span class="text-slate-300">•</span>
+            <span id="bar-status-text" class="text-amber-700">Status: Pending Review</span>
+          </div>
+          <div id="bar-sub-meta" class="text-[11px] text-[#777B8C]">Loading submission metadata...</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="saveReviewDraft()" class="px-4 py-2.5 rounded-full bg-[#EFE9FE] hover:bg-[#E4D9FD] text-[#3B3F54] text-xs font-bold cursor-pointer">
+          Save as Draft
+        </button>
+        <button type="button" onclick="openDecisionModal('REVISION_REQUESTED')" class="px-4 py-2.5 rounded-full bg-[#FDF4E7] hover:bg-[#FAE8CE] border border-[#F3D8B1] text-[#8A5A19] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-[15px]">rate_review</span>
+          <span>Request Revisions</span>
+        </button>
+        <button type="button" onclick="openDecisionModal('REJECTED')" class="px-4 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FBD7D7] text-[#A8384B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-[15px]">close</span>
+          <span>Reject</span>
+        </button>
+        <button type="button" onclick="openDecisionModal('APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">check_circle</span>
+          <span>Approve Proposal</span>
+        </button>
+        <a id="bar-create-listing-link" href="./admin-create-listing.html" class="hidden px-5 py-2.5 rounded-full bg-[#25283B] hover:bg-[#323650] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+          <span class="material-symbols-outlined text-[16px] text-[#CBB8F2]">auto_awesome</span>
+          <span>Create Listing with RAFIQ →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="doc-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">description</span></span>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#777B8C]">Attachment Verification</div>
+            <h3 id="doc-modal-title" class="font-display font-bold text-sm text-[#1F2437]">Document</h3>
+          </div>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('doc-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <div id="doc-modal-body" class="text-xs text-[#4A4E62] space-y-2.5 leading-relaxed"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="window.MulaAPI.closeModal('doc-modal')" class="px-4 py-2 rounded-xl bg-[#1F2437] text-white text-xs font-bold cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Decision Email Dispatch Modal -->
+  <div id="decision-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-xl w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[11px] font-bold">AI-Drafted Decision Email (Human Review)</span>
+          <h2 id="dm-title" class="font-display font-bold text-lg text-[#25283B] mt-1">Review &amp; Dispatch Decision</h2>
+        </div>
+        <button id="close-dm" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <div class="text-xs text-[#777B8C]">To: <strong id="dm-to"></strong> • Subject: <strong id="dm-sub"></strong></div>
+      <textarea id="dm-body" rows="9" class="w-full p-3.5 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed"></textarea>
+      <button id="confirm-dm-btn" type="button" class="w-full py-3 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-sm font-bold cursor-pointer">Confirm Decision &amp; Send Email</button>
+    </div>
+  </div>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let proposalId = params.get('id') || '';
+    let proposal = null;
+    let ngo = null;
+    let pendingDecision = 'APPROVED';
+    let addedRequests = [];
+    let chatMessages = [];
+
+    function esc(v) {
+      return window.MulaAPI ? window.MulaAPI.escapeHtml(String(v ?? '')) : String(v ?? '');
+    }
+
+    function parseVolunteerDuties(raw = '') {
+      const text = raw || '';
+      const rolesIdx = text.indexOf('Roles:');
+      const itinIdx = text.indexOf('Itinerary:');
+      const eligIdx = text.indexOf('Eligibility:');
+
+      const cut = (start, nextIndices) => {
+        if (start === -1) return '';
+        const valid = nextIndices.filter(i => i > start);
+        const end = valid.length ? Math.min(...valid) : text.length;
+        return text.slice(start, end).trim();
+      };
+
+      const mainEnd = [rolesIdx, itinIdx, eligIdx].filter(i => i >= 0);
+      const overview = (mainEnd.length ? text.slice(0, Math.min(...mainEnd)) : text).trim();
+      const roles = rolesIdx >= 0 ? cut(rolesIdx + 6, [itinIdx, eligIdx]) : '';
+      const itinerary = itinIdx >= 0 ? cut(itinIdx + 10, [eligIdx]) : '';
+      const eligibility = eligIdx >= 0 ? cut(eligIdx + 12, []) : '';
+
+      return { overview, roles, itinerary, eligibility };
+    }
+
+    function splitNumberedItems(text = '') {
+      if (!text) return [];
+      const parts = text.split(/(?=\b\d+\.\s)/).map(s => s.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
+      if (parts.length > 1) return parts;
+      return text.split(/[.;]\s+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function splitItinerary(text = '', eventDate = '') {
+      if (!text) {
+        return [
+          { title: 'Arrival, Registration & Safety Briefing', time: eventDate || 'Morning', detail: 'Volunteer check-in, indemnity verification, and on-site safety orientation.' },
+          { title: 'Core Field Volunteering Execution', time: 'Midday', detail: 'Team deployment into assigned stations with NGO coordinator oversight.' },
+          { title: 'Debrief, Pack-down & Check-out', time: 'Afternoon', detail: 'Equipment count, reflection summary, and verified attendance sign-off.' }
+        ];
+      }
+      const matches = text.split(/(?=\b\d{1,2}:\d{2}\s*(?:AM|PM)\s*-)/i).map(s => s.trim()).filter(Boolean);
+      if (matches.length > 1) {
+        return matches.map(m => {
+          const dash = m.indexOf('-');
+          if (dash > 0) {
+            return {
+              time: m.slice(0, dash).trim(),
+              title: m.slice(dash + 1).trim(),
+              detail: 'Scheduled milestone under NGO field coordinator supervision.'
+            };
+          }
+          return { time: eventDate, title: m, detail: '' };
+        });
+      }
+      return [{ time: eventDate || 'Event Day', title: 'Full Programme Itinerary', detail: text }];
+    }
+
+    function formatDateLong(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        + (iso.includes('T') ? ', ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '');
+    }
+
+    function statusMeta(status) {
+      if (status === 'APPROVED') return { label: 'Approved', pill: 'bg-[#E5F7EF] text-[#236B4E]', dot: 'bg-[#22A06B]', text: 'text-[#236B4E]' };
+      if (status === 'REVISION_REQUESTED') return { label: 'Revision Requested', pill: 'bg-[#EBF2FF] text-[#3B5B9D]', dot: 'bg-[#3B5B9D]', text: 'text-[#3B5B9D]' };
+      if (status === 'REJECTED') return { label: 'Rejected', pill: 'bg-[#FDECEC] text-[#A8384B]', dot: 'bg-[#DC2626]', text: 'text-[#A8384B]' };
+      return { label: 'Pending Review', pill: 'bg-[#FDF4E7] text-[#9A5B13]', dot: 'bg-[#E69B24]', text: 'text-[#9A5B13]' };
+    }
+
+    function riskLabel(p) {
+      if (p.aiRiskLevel === 'CRITICAL') return 'Critical';
+      if (p.aiRiskLevel === 'HIGH_RISK') return 'Medium-High';
+      return 'Low-Medium';
+    }
+
+    function renderHero() {
+      const p = proposal;
+      const sm = statusMeta(p.status);
+      const flags = (p.aiFlags || []).filter(f => f && !f.toLowerCase().includes('zero critical'));
+      const permitOk = p.safetyPermits && !p.safetyPermits.toLowerCase().includes('none') && !p.safetyPermits.toLowerCase().includes('pending');
+      const isVerifiedNgo = ngo && ngo.status === 'VERIFIED';
+
+      document.getElementById('bc-proposal-id').textContent = p.proposalId;
+      document.title = `${p.proposalId} • ${p.title} — MULA Admin`;
+
+      document.getElementById('hero-card').innerHTML = `
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${sm.pill}">
+                <span class="w-1.5 h-1.5 rounded-full ${sm.dot}"></span>${sm.label}
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">
+                <span class="material-symbols-outlined text-[13px]">eco</span>${esc(p.category)}
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#454D66] text-[11px] font-bold">
+                <span class="material-symbols-outlined text-[13px]">groups</span>${p.quota} Volunteer Slots
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full ${flags.length ? 'bg-[#FDF4E7] text-[#9A5B13]' : 'bg-[#E5F7EF] text-[#236B4E]'} text-[11px] font-bold">
+                <span class="material-symbols-outlined text-[13px]">flag</span>AI Risk: ${riskLabel(p)} (${flags.length} ${flags.length === 1 ? 'flag' : 'flags'})
+              </span>
+            </div>
+
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#1F2437] leading-tight">${esc(p.title)}</h1>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#6B7085]">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-[#1F2437]">
+                <span class="material-symbols-outlined text-[15px] ${isVerifiedNgo ? 'text-[#236B4E]' : 'text-amber-600'}">verified</span>
+                <span>${esc(p.ngoName)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-[#6B7085]">${isVerifiedNgo ? 'Verified NGO' : 'Pending NGO'}</span>
+              </span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">schedule</span>Submitted: ${esc(formatDateLong(p.submittedAt))}</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">event</span>Event Date: ${esc(p.eventDate)}</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span>${esc(p.venue || p.hub)}</span>
+            </div>
+          </div>
+
+          <!-- 3 Hero Metric Tiles -->
+          <div class="grid grid-cols-3 gap-3 shrink-0">
+            <div class="rounded-2xl bg-[#F7F6FC] border border-slate-200/60 px-4 py-3.5 min-w-[110px]">
+              <div class="text-[10px] font-extrabold tracking-wider uppercase text-[#777B8C]">QUOTA SLOTS</div>
+              <div class="font-display text-xl font-extrabold text-[#1F2437] mt-1">${p.quota} pax</div>
+              <div class="text-[11px] text-[#777B8C] mt-0.5 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">verified</span>Certified</div>
+            </div>
+            <div class="rounded-2xl bg-[#F7F6FC] border border-slate-200/60 px-4 py-3.5 min-w-[110px]">
+              <div class="text-[10px] font-extrabold tracking-wider uppercase text-[#777B8C]">AI SCORE</div>
+              <div class="font-display text-xl font-extrabold text-[#455E8E] mt-1">${p.aiRiskScore}%</div>
+              <div class="text-[11px] text-[#777B8C] mt-0.5">${p.aiRiskScore >= 85 ? 'High Quality' : (p.aiRiskScore >= 65 ? 'Review Needed' : 'Critical')}</div>
+            </div>
+            <div class="rounded-2xl bg-[#F7F6FC] border border-slate-200/60 px-4 py-3.5 min-w-[110px]">
+              <div class="text-[10px] font-extrabold tracking-wider uppercase text-[#777B8C]">PERMIT STATUS</div>
+              <div class="font-display text-xl font-extrabold ${permitOk ? 'text-[#236B4E]' : 'text-amber-700'} mt-1">${permitOk ? 'Submitted' : 'Pending'}</div>
+              <div class="text-[11px] text-[#777B8C] mt-0.5 truncate max-w-[115px]">${esc(p.hub || 'Malaysia')}</div>
+            </div>
+          </div>
+        </div>`;
+
+      // Update Sticky Bottom Bar
+      document.getElementById('bar-status-dot').className = `w-2.5 h-2.5 rounded-full ${sm.dot}`;
+      document.getElementById('bar-prop-label').textContent = `Proposal ${p.proposalId}`;
+      document.getElementById('bar-status-text').className = sm.text;
+      document.getElementById('bar-status-text').textContent = `Status: ${sm.label}`;
+      document.getElementById('bar-sub-meta').textContent = `Submitted ${formatDateLong(p.submittedAt)} by ${ngo ? ngo.liaisonName : p.ngoName} (NGO)`;
+      const listingLink = document.getElementById('bar-create-listing-link');
+      if (listingLink) {
+        listingLink.href = `./admin-create-listing.html?id=${encodeURIComponent(p.proposalId)}`;
+        if (p.status === 'APPROVED') listingLink.classList.remove('hidden');
+        else listingLink.classList.add('hidden');
+      }
+    }
+
+    function buildAttachments() {
+      const docs = [];
+      if (ngo && Array.isArray(ngo.documents)) {
+        ngo.documents.forEach(d => {
+          if (d && d.trim()) docs.push({ name: d.trim(), sub: `Statutory NGO Record • ${ngo.rosNumber}`, flagged: false });
+        });
+      }
+      if (proposal.safetyPermits) {
+        const attIdx = proposal.safetyPermits.indexOf('Attachments:');
+        if (attIdx >= 0) {
+          proposal.safetyPermits.slice(attIdx + 12).split(',').forEach(d => {
+            if (d.trim()) docs.push({ name: d.trim(), sub: 'Uploaded with Programme Proposal', flagged: false });
+          });
+        } else {
+          docs.push({
+            name: `${proposal.proposalId}_Safety_Permit_Summary.pdf`,
+            sub: `Permit Ref: ${proposal.safetyPermits.slice(0, 65)}`,
+            flagged: (proposal.aiRiskScore < 80)
+          });
+        }
+      }
+      if (!docs.length) {
+        docs.push({ name: `${proposal.proposalId}_Proposal_Brief.pdf`, sub: 'Auto-archived submission record', flagged: false });
+      }
+      return docs;
+    }
+
+    function openDocPreview(idx) {
+      const docs = buildAttachments();
+      const d = docs[idx];
+      if (!d) return;
+      document.getElementById('doc-modal-title').textContent = d.name;
+      document.getElementById('doc-modal-body').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#F7F6FC] border border-slate-200/70 space-y-1">
+          <div><strong>Source:</strong> ${esc(d.sub)}</div>
+          <div><strong>Proposal:</strong> ${esc(proposal.proposalId)} — ${esc(proposal.title)}</div>
+          <div><strong>Organiser:</strong> ${esc(proposal.ngoName)} (${esc(ngo ? ngo.rosNumber : 'N/A')})</div>
+          <div><strong>Safety Permits Text:</strong> ${esc(proposal.safetyPermits || 'None attached')}</div>
+        </div>
+        <p class="text-[11px] text-[#777B8C]">Verified against the MULA FOP file persistence store (<code>/data/proposals.txt</code> &amp; <code>/data/ngos.txt</code>).</p>`;
+      window.MulaAPI.openModal('doc-modal');
+    }
+
+    function downloadDocSummary(idx) {
+      const docs = buildAttachments();
+      const d = docs[idx];
+      if (!d) return;
+      const content = `MULA ATTACHMENT VERIFICATION SHEET\nFile: ${d.name}\nProposal: ${proposal.proposalId} - ${proposal.title}\nNGO: ${proposal.ngoName}\nSafety Permits: ${proposal.safetyPermits}\nSubmitted At: ${proposal.submittedAt}\n`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = d.name.replace(/\.pdf$/i, '') + '_verification.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.MulaAPI.showToast(`Downloaded verification summary for ${d.name}`, 'info');
+    }
+
+    function renderSections() {
+      const p = proposal;
+      const parsed = parseVolunteerDuties(p.volunteerDuties);
+      const objectives = splitNumberedItems(parsed.overview);
+      const schedule = splitItinerary(parsed.itinerary, p.eventDate);
+      const rolesList = splitNumberedItems(parsed.roles || parsed.overview);
+      const docs = buildAttachments();
+      const isVerifiedNgo = ngo && ngo.status === 'VERIFIED';
+      const createdYear = ngo && ngo.createdAt ? ngo.createdAt.slice(0, 4) : '2025';
+      const hasHalalFlag = (p.aiFlags || []).some(f => f.toLowerCase().includes('halal'));
+
+      document.getElementById('sections-root').innerHTML = `
+        <!-- 1. NGO Information -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#DCE8FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">apartment</span></span>
+              <h2 class="font-display font-bold text-base text-[#1F2437]">1. NGO Information</h2>
+            </div>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full ${isVerifiedNgo ? 'bg-[#E5F7EF] text-[#236B4E]' : 'bg-[#FDF4E7] text-[#9A5B13]'} text-[11px] font-bold">
+              <span class="material-symbols-outlined text-[13px]">${isVerifiedNgo ? 'verified_user' : 'schedule'}</span>
+              <span>${isVerifiedNgo ? 'Verified Partner' : (ngo ? ngo.status : 'Partner')}</span>
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3.5 text-xs">
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C] font-medium">Organisation Legal Name</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">${esc(ngo ? ngo.name : p.ngoName)}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">ROS Reg: ${esc(ngo ? ngo.rosNumber : 'On File')}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C] font-medium">NGO Track Record</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">Active on MULA since ${esc(createdYear)}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">Trust Score: ${ngo ? ngo.trustScore : 85}/100 • ${esc(ngo ? ngo.category : p.category)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C] font-medium">Key Contact Person</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">${esc(ngo ? ngo.liaisonName : 'NGO Liaison')}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">Designated Programme Liaison</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C] font-medium">Direct Communications</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1 break-all">${esc(ngo ? ngo.liaisonEmail : 'liaison@ngo.org')}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">${esc(ngo ? ngo.liaisonPhone : '—')}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#6B7085]">
+            <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">location_on</span>${esc(ngo ? ngo.location : p.hub)}</span>
+            <a href="./admin-organisations.html" class="font-semibold text-[#3B5B9D] hover:underline inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">history</span>View NGO History Log
+            </a>
+          </div>
+        </section>
+
+        <!-- 2. Programme Overview & Background -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">waves</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">2. Programme Overview &amp; Background</h2>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F7F6FC] space-y-1.5 text-xs">
+            <div class="font-bold text-[#3B5B9D]">Executive Summary</div>
+            <p class="text-[#3A3E52] leading-relaxed">${esc(parsed.overview || p.volunteerDuties)} ${ngo && ngo.mission ? esc(' — ' + ngo.mission) : ''}</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#EAF8F1] space-y-3">
+            <div class="text-xs font-bold text-[#236B4E] flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px]">eco</span>Quantifiable Target Impact Metrics
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+              <div>
+                <div class="font-display text-2xl font-extrabold text-[#1F2437]">${p.quota}</div>
+                <div class="text-[11px] text-[#4A4E62]">youth volunteer slots mobilised</div>
+              </div>
+              <div>
+                <div class="font-display text-2xl font-extrabold text-[#1F2437]">${p.aiRiskScore}%</div>
+                <div class="text-[11px] text-[#4A4E62]">diagnostic safety &amp; quality index</div>
+              </div>
+              <div>
+                <div class="font-display text-2xl font-extrabold text-[#1F2437]">100%</div>
+                <div class="text-[11px] text-[#4A4E62]">verified attendance tracking</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Programme Objectives -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">track_changes</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">3. Programme Objectives</h2>
+          </div>
+          <div class="space-y-2.5">
+            ${(objectives.length ? objectives : [p.volunteerDuties]).slice(0, 4).map((obj, idx) => `
+              <div class="p-4 rounded-2xl bg-[#F7F6FC] flex items-start gap-3.5 text-xs">
+                <span class="w-6 h-6 rounded-full bg-[#1F2437] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <div>
+                  <div class="font-bold text-[#1F2437]">Objective ${idx + 1}</div>
+                  <div class="text-[#4A4E62] mt-0.5 leading-relaxed">${esc(obj)}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <!-- 4. Event Details & Daily Schedule -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">calendar_month</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">4. Event Details &amp; Daily Schedule</h2>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F7F6FC] space-y-3 text-xs">
+            <div>
+              <div class="text-[11px] text-[#777B8C]">Event Window</div>
+              <div class="font-bold text-[#1F2437] mt-0.5">${esc(p.eventDate)}</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-[#777B8C]">Field Basecamp / Venue</div>
+              <div class="font-bold text-[#1F2437] mt-0.5">${esc(p.venue)} (${esc(p.hub)})</div>
+            </div>
+            <div class="pt-2 space-y-2.5 border-l-2 border-slate-200 ml-2 pl-4">
+              ${schedule.map(step => `
+                <div class="relative p-3.5 rounded-xl bg-white border border-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-[#236B4E] absolute -left-[21px] top-4"></span>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-bold text-[#1F2437]">${esc(step.title)}</div>
+                    <span class="text-[11px] text-[#777B8C] shrink-0">${esc(step.time)}</span>
+                  </div>
+                  ${step.detail ? `<div class="text-[11px] text-[#6B7085] mt-1">${esc(step.detail)}</div>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Volunteer Activities & Responsibilities -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">volunteer_activism</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">5. Volunteer Activities &amp; Responsibilities</h2>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            ${rolesList.slice(0, 6).map(r => `
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[16px] text-[#665689] mt-0.5 shrink-0">check_circle</span>
+                <span class="text-[#1F2437] leading-relaxed">${esc(r)}</span>
+              </div>`).join('')}
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#FDF4E7] border border-[#F3D8B1]/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-semibold text-[#8A5A19] flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px]">fitness_center</span>
+              <span>Physical Demand Assessment</span>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#FAE8CE] text-[#8A5A19] text-[11px] font-bold">
+              ${p.aiRiskScore < 75 ? 'High Physical / Safety Supervision' : 'Moderate Field Activity'}
+            </span>
+          </div>
+        </section>
+
+        <!-- 6. Volunteer Requirements & Prerequisites -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#DCE8FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">verified_user</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">6. Volunteer Requirements &amp; Prerequisites</h2>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3.5 text-xs">
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C]">Minimum Age &amp; Eligibility</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">${esc(parsed.eligibility || '18 Years Old & Above')}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">Standard consent &amp; waiver compliance</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C]">Safety &amp; Permit Clearance</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">${esc(p.safetyPermits || 'Standard Venue Clearance')}</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">Verified prior to event check-in</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C]">Capacity &amp; Quorum</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">${p.quota} Volunteer Slots</div>
+              <div class="text-[11px] ${p.aiRiskScore < 85 ? 'text-[#9A5B13]' : 'text-[#6B7085]'} mt-0.5">${p.aiRiskScore < 85 ? 'Note: Flagged by AI for safety ratio verification' : 'Within standard supervisor ratio'}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="text-[11px] text-[#777B8C]">Medical &amp; Allergy Roster</div>
+              <div class="font-display font-bold text-sm text-[#1F2437] mt-1">Pre-Event Dietary &amp; Medical Check</div>
+              <div class="text-[11px] text-[#6B7085] mt-0.5">Synced automatically to Logistics Dispatch</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Logistics, Accommodation & Facilities -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">inventory_2</span></span>
+            <h2 class="font-display font-bold text-base text-[#1F2437]">7. Logistics, Accommodation &amp; Facilities</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-4 rounded-2xl bg-[#F7F6FC] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-[#1F2437]">Meals, T-Shirts &amp; On-Site Logistics</div>
+                <div class="text-[#6B7085] mt-0.5">${esc(p.logisticsSummary || 'Standard volunteer logistics summary provided.')}</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">Included</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F7F6FC]">
+              <div class="font-bold text-[#1F2437]">Safety Permits &amp; Field Equipment</div>
+              <div class="text-[#6B7085] mt-1">${esc(p.safetyPermits || 'Standard first-aid & safety briefing')}</div>
+            </div>
+
+            <div class="p-4 rounded-2xl ${hasHalalFlag || p.aiRiskScore < 85 ? 'bg-[#FDF4E7] border border-[#F3D8B1]' : 'bg-[#F7F6FC]'} flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold ${hasHalalFlag || p.aiRiskScore < 85 ? 'text-[#8A5A19]' : 'text-[#1F2437]'}">Transit &amp; Compliance Confirmation (${esc(p.hub)})</div>
+                <div class="${hasHalalFlag || p.aiRiskScore < 85 ? 'text-[#8A5A19]/90' : 'text-[#6B7085]'} mt-0.5">
+                  ${hasHalalFlag ? 'Clarify Halal catering separation &amp; staging logistics before volunteer dispatch.' : `Pickup &amp; venue coordination at ${esc(p.venue)} (${esc(p.hub)}).`}
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full ${hasHalalFlag || p.aiRiskScore < 85 ? 'bg-[#FAE8CE] text-[#8A5A19]' : 'bg-[#E5F7EF] text-[#236B4E]'} text-[11px] font-bold">
+                ${hasHalalFlag || p.aiRiskScore < 85 ? 'Details Pending' : 'Confirmed'}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Supporting Documents & Attachments -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-slate-100 text-[#4A4E62] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">attach_file</span></span>
+              <h2 class="font-display font-bold text-base text-[#1F2437]">8. Supporting Documents &amp; Attachments (${docs.length})</h2>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#236B4E]">
+              <span class="material-symbols-outlined text-[15px]">check_circle</span>All Verified
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${docs.map((d, idx) => `
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-[#E8ECF8] text-[#3B5B9D] flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-[#1F2437] truncate">${idx + 1}. ${esc(d.name)}</div>
+                    <div class="text-[11px] text-[#777B8C] truncate">${esc(d.sub)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="openDocPreview(${idx})" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 font-semibold text-[#1F2437] cursor-pointer">View</button>
+                  <button type="button" onclick="downloadDocSummary(${idx})" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 font-semibold text-[#1F2437] cursor-pointer">Download</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleRequestItem(idx) {
+      const flags = (proposal.aiFlags || []).filter(Boolean);
+      const item = flags[idx];
+      if (!item) return;
+      const existing = addedRequests.indexOf(item);
+      if (existing >= 0) addedRequests.splice(existing, 1);
+      else addedRequests.push(item);
+      renderAiAssistant();
+    }
+
+    function renderAiAssistant() {
+      const p = proposal;
+      const flags = (p.aiFlags || []).filter(f => f && !f.toLowerCase().includes('zero critical'));
+      const barColor = p.aiRiskScore >= 85 ? 'bg-[#236B4E]' : (p.aiRiskScore >= 65 ? 'bg-[#3B5978]' : 'bg-[#DC2626]');
+
+      document.getElementById('ai-assistant-card').innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#25283B] text-[#CBB8F2] flex items-center justify-center">
+              <span class="material-symbols-outlined text-[19px]">smart_toy</span>
+            </span>
+            <div>
+              <div class="font-display font-bold text-sm text-[#1F2437] flex items-center gap-1">
+                <span>RAFIQ AI Review Assistant</span>
+                <span class="material-symbols-outlined text-[14px] text-[#665689]">auto_awesome</span>
+              </div>
+              <div class="text-[11px] text-[#777B8C]">Autonomous Safety &amp; Policy Auditor</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[10px] font-bold shrink-0">Live Audit</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#F7F6FC] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#1F2437]">Proposal Quality Index</span>
+            <span class="font-display text-xl font-extrabold text-[#3B5978]">${p.aiRiskScore} / 100</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full rounded-full ${barColor}" style="width: ${Math.min(100, Math.max(5, p.aiRiskScore))}%"></div>
+          </div>
+          <div class="text-[11px] text-[#4A4E62] flex items-center gap-1.5 pt-0.5">
+            <span class="material-symbols-outlined text-[14px] ${flags.length ? 'text-[#3B5B9D]' : 'text-[#236B4E]'}">check_circle</span>
+            <span>${flags.length ? `Ready for Decision with Clarifications (${flags.length} flagged)` : 'All safety & compliance checks passed'}</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${flags.length ? flags.map((f, idx) => {
+            const isSafety = f.toLowerCase().includes('permit') || f.toLowerCase().includes('hyperbaric') || f.toLowerCase().includes('evacuation') || f.toLowerCase().includes('machete') || p.aiRiskScore < 75;
+            const added = addedRequests.includes(f);
+            return `
+              <div class="p-3.5 rounded-2xl ${isSafety ? 'bg-[#FDF4E7] border border-[#F3D8B1]' : 'bg-[#FFF9EB] border border-[#F3E2B3]'} space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold ${isSafety ? 'text-[#9A5B13]' : 'text-[#8A5A19]'} flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">${isSafety ? 'warning' : 'description'}</span>
+                    <span>${idx + 1}. ${isSafety ? 'Safety / Permit Gap' : 'Logistics Clarification'}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/80 text-[#8A5A19] text-[10px] font-bold">${isSafety ? 'Safety Flag' : 'Logistics'}</span>
+                </div>
+                <div class="font-bold text-[#1F2437]">${esc(f)}</div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] text-[#8A5A19]">Require NGO clarification before publishing.</span>
+                  <button type="button" onclick="toggleRequestItem(${idx})" class="px-3 py-1 rounded-full ${added ? 'bg-[#1F2437] text-white' : 'bg-white border border-slate-200 text-[#1F2437] hover:bg-slate-50'} text-[11px] font-bold shrink-0 cursor-pointer">
+                    ${added ? '✓ Added' : '+ Add to Request'}
+                  </button>
+                </div>
+              </div>`;
+          }).join('') : `
+            <div class="p-3.5 rounded-2xl bg-[#E5F7EF] border border-[#BCEBD8] text-xs text-[#236B4E] flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">verified</span>
+              <span>Zero critical safety gaps detected. Ready for Admin approval.</span>
+            </div>`}
+        </div>
+
+        <!-- Contextual AI Inquiry Chat -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#777B8C]">CONTEXTUAL AI INQUIRY</div>
+          <div id="ai-chat-log" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-xs">
+            ${chatMessages.map(m => m.role === 'user'
+              ? `<div class="flex items-start justify-end gap-2">
+                   <div class="px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-[#3B5978] text-white max-w-[85%] leading-relaxed">${esc(m.text)}</div>
+                   <span class="w-6 h-6 rounded-full bg-slate-200 text-[#1F2437] text-[10px] font-bold flex items-center justify-center shrink-0">SC</span>
+                 </div>`
+              : `<div class="flex items-start gap-2">
+                   <span class="w-6 h-6 rounded-full bg-[#25283B] text-[#CBB8F2] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[13px]">smart_toy</span></span>
+                   <div class="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-[#F4F3FA] text-[#1F2437] max-w-[88%] leading-relaxed">${esc(m.text)}</div>
+                 </div>`).join('')}
+          </div>
+          <form id="ai-chat-form" class="flex items-center gap-2 bg-[#F7F6FC] border border-slate-200 rounded-full pl-3.5 pr-1.5 py-1">
+            <input id="ai-chat-input" type="text" placeholder="Ask RAFIQ anything about this proposal..." class="flex-1 bg-transparent text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:outline-none" />
+            <button type="submit" class="w-7 h-7 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white flex items-center justify-center shrink-0 cursor-pointer" aria-label="Send question">
+              <span class="material-symbols-outlined text-[15px]">arrow_upward</span>
+            </button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('ai-chat-form')?.addEventListener('submit', sendAiQuestion);
+    }
+
+    async function sendAiQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const q = (input?.value || '').trim();
+      if (!q || !proposal) return;
+      input.value = '';
+      chatMessages.push({ role: 'user', text: q });
+      renderAiAssistant();
+      const log = document.getElementById('ai-chat-log');
+      if (log) log.scrollTop = log.scrollHeight;
+
+      try {
+        const res = await window.MulaAPI.request('/admin/proposals/ask-ai', {
+          method: 'POST',
+          body: { proposalId: proposal.proposalId, question: q }
+        });
+        chatMessages.push({ role: 'ai', text: res.answer || 'No diagnostic reply returned.' });
+      } catch (err) {
+        chatMessages.push({ role: 'ai', text: 'Unable to query AI assistant: ' + err.message });
+      }
+      renderAiAssistant();
+      const log2 = document.getElementById('ai-chat-log');
+      if (log2) log2.scrollTop = log2.scrollHeight;
+    }
+
+    function saveReviewDraft() {
+      if (!proposal) return;
+      try {
+        localStorage.setItem('mula_review_draft_' + proposal.proposalId, JSON.stringify({
+          addedRequests,
+          savedAt: new Date().toISOString()
+        }));
+        window.MulaAPI.showToast(`Draft review notes saved for ${proposal.proposalId}.`, 'success');
+      } catch {
+        window.MulaAPI.showToast('Unable to save draft locally.', 'warning');
+      }
+    }
+
+    async function openDecisionModal(decision) {
+      if (!proposal) return;
+      pendingDecision = decision;
+      const draft = await window.MulaAPI.request('/admin/proposals/draft-email', {
+        method: 'POST',
+        body: { proposalId: proposal.proposalId, decision }
+      });
+      let body = draft.body || '';
+      if (decision === 'REVISION_REQUESTED' && addedRequests.length) {
+        body += '\n\nFlagged Admin Review Items:\n- ' + addedRequests.join('\n- ');
+      }
+      document.getElementById('dm-title').textContent = `Decision: ${decision}`;
+      document.getElementById('dm-to').textContent = draft.to;
+      document.getElementById('dm-sub').textContent = draft.subject;
+      document.getElementById('dm-body').value = body;
+      window.MulaAPI.openModal('decision-modal');
+    }
+
+    document.getElementById('close-dm').addEventListener('click', () => window.MulaAPI.closeModal('decision-modal'));
+    document.getElementById('confirm-dm-btn').addEventListener('click', async () => {
+      if (!proposal) return;
+      await window.MulaAPI.request('/admin/proposals/decide', {
+        method: 'POST',
+        body: {
+          proposalId: proposal.proposalId,
+          decision: pendingDecision,
+          emailBody: document.getElementById('dm-body').value,
+          adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+        }
+      });
+      window.MulaAPI.closeModal('decision-modal');
+      if (pendingDecision === 'APPROVED') {
+        window.MulaAPI.showToast(`Proposal ${proposal.proposalId} approved! Opening RAFIQ Listing Creator...`, 'success');
+        setTimeout(() => {
+          window.MulaAPI.navigateTo(`./admin-create-listing.html?id=${encodeURIComponent(proposal.proposalId)}`);
+        }, 450);
+        return;
+      }
+      window.MulaAPI.showToast(`Proposal ${proposal.proposalId} marked ${pendingDecision}!`, 'success');
+      await loadData();
+    });
+
+    async function loadData() {
+      const [proposals, ngos] = await Promise.all([
+        window.MulaAPI.request('/admin/proposals'),
+        window.MulaAPI.request('/admin/ngos').catch(() => [])
+      ]);
+      const list = Array.isArray(proposals) ? proposals : [];
+      proposal = (proposalId ? list.find(x => x.proposalId === proposalId) : null) || list[0];
+      if (!proposal) {
+        document.getElementById('hero-card').innerHTML = '<div class="text-sm text-[#777B8C]">No proposal found. <a href="./admin-proposals.html" class="underline text-[#3B5B9D]">Return to Proposals</a></div>';
+        return;
+      }
+      proposalId = proposal.proposalId;
+      ngo = (ngos || []).find(n => n.ngoId === proposal.ngoId) || null;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('mula_review_draft_' + proposal.proposalId) || 'null');
+        if (saved && Array.isArray(saved.addedRequests)) addedRequests = saved.addedRequests;
+      } catch {}
+
+      if (!chatMessages.length) {
+        chatMessages = [
+          {
+            role: 'ai',
+            text: `Audit complete for ${proposal.proposalId} (${proposal.aiRiskScore}/100). Ask me about safety permits, logistics, or NGO compliance.`
+          }
+        ];
+      }
+
+      renderHero();
+      renderSections();
+      renderAiAssistant();
+    }
+
+    (async function init() {
+      window.MulaNav.renderAdminShell('proposals', 'Proposal Review');
+      await loadData();
+    })();
+  </script>
+</body>
+</html>

@@ -3,33 +3,214 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All Organisations Directory — MULA Admin</title>
+  <title>All Organisations — MULA Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen bg-[#FAFAFD]">
-  <div class="flex flex-col lg:flex-row min-h-screen">
-    <div id="mula-admin-nav"></div>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
 
-    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
-      <header class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">NGO Registry & Dossiers</span>
-          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">All Organisations Management</h1>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-filter="ALL" onclick="setFilter('ALL')" class="org-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">All</button>
-          <button data-filter="VERIFIED" onclick="setFilter('VERIFIED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Verified</button>
-          <button data-filter="PENDING" onclick="setFilter('PENDING')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Pending</button>
-          <button data-filter="SUSPENDED" onclick="setFilter('SUSPENDED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Suspended</button>
-          <button data-filter="REJECTED" onclick="setFilter('REJECTED')" class="org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer">Rejected</button>
-        </div>
-      </header>
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
+    <!-- Breadcrumb -->
+    <nav class="flex flex-wrap items-center gap-2 text-xs text-[#777B8C] font-medium" aria-label="Breadcrumb">
+      <a href="./admin-proposals.html" class="inline-flex items-center gap-1 hover:text-[#1F2437]">
+        <span class="material-symbols-outlined text-[15px]">home</span>
+        <span>Home</span>
+      </a>
+      <span class="text-slate-300">›</span>
+      <span>Organisation Management</span>
+      <span class="text-slate-300">›</span>
+      <span class="text-[#1F2437] font-semibold">All Organisations</span>
+    </nav>
 
-      <div class="grid lg:grid-cols-12 gap-6">
-        <section id="ngo-list" class="lg:col-span-5 space-y-3 mula-stagger"></section>
-        <section id="ngo-dossier" class="lg:col-span-7 glass-card squircle p-6 space-y-5"></section>
+    <!-- Hero Title & Actions -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 id="mula-admin-page-title" class="font-display text-3xl sm:text-[34px] font-extrabold text-[#1F2437] tracking-tight">All Organisations</h1>
+          <span id="total-entities-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3B5B9D]"></span>0 Total Entities
+          </span>
+        </div>
+        <p class="text-sm text-[#6B7085] leading-relaxed">
+          Central administrative registry to manage all non-governmental organisations participating in MULA, review verification status, track programme submissions, and enforce compliance across national chapters.
+        </p>
       </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" onclick="exportRegistryCsv()" class="px-4 py-2.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-xs font-bold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Export Registry</span>
+        </button>
+        <button type="button" onclick="window.MulaAPI.openModal('register-ngo-modal')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">domain_add</span>
+          <span>Register NGO</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 KPI Summary Cards -->
+    <section id="kpi-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- Tabs & Telemetry Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="org-tabs" class="inline-flex flex-wrap items-center gap-1.5"></div>
+      <div class="inline-flex items-center gap-1.5 text-xs text-[#777B8C] font-medium">
+        <span class="material-symbols-outlined text-[15px] text-[#3B5B9D]">sync</span>
+        <span>ROS Registry Telemetry sync active</span>
+      </div>
+    </div>
+
+    <!-- Main Registry Table Card -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] overflow-hidden">
+      <!-- Search & Dropdown Controls -->
+      <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined text-[18px] text-[#777B8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="search-input" type="text" placeholder="Search by NGO name, contact email, or ROS code (e.g. PPM-014)..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAFAFD] border border-slate-200 text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:bg-white focus:border-[#3B5978]" />
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <select id="verif-select" class="px-3.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#1F2437] cursor-pointer">
+            <option value="ALL">All Verification Statuses</option>
+            <option value="VERIFIED">Verified</option>
+            <option value="PENDING">Pending Verification</option>
+            <option value="SUSPENDED">Audit Sanctioned</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+          <select id="acct-select" class="px-3.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#1F2437] cursor-pointer">
+            <option value="ALL">All Account Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="SUSPENDED">Suspended</option>
+          </select>
+          <select id="sort-select" class="px-3.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#1F2437] cursor-pointer">
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="trust">Sort: Trust Score</option>
+          </select>
+          <button type="button" onclick="resetFilters()" title="Clear filters" class="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-[#5B637A] shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[17px]">filter_alt_off</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Registry Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr class="bg-[#FAFAFD] border-b border-slate-100 text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">
+              <th class="py-3.5 px-6">Organisation &amp; ROS</th>
+              <th class="py-3.5 px-4">Contact Person</th>
+              <th class="py-3.5 px-4">Official Email</th>
+              <th class="py-3.5 px-4">Registered</th>
+              <th class="py-3.5 px-4">Verification</th>
+              <th class="py-3.5 px-6">Account</th>
+            </tr>
+          </thead>
+          <tbody id="ngo-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-[#777B8C]">
+        <div id="pagination-summary">Showing 0 to 0 of 0 organisations</div>
+        <div id="pagination-controls" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Registry Compliance Protocol Card -->
+    <section class="rounded-3xl bg-[#F2F1FA] border border-[#E1DEF2] px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-4">
+        <span class="w-11 h-11 rounded-2xl bg-[#25283B] text-[#CBB8F2] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[21px]">verified_user</span>
+        </span>
+        <div>
+          <h2 class="font-display font-bold text-sm text-[#1F2437]">Registry Compliance Protocol 2026</h2>
+          <p id="compliance-banner-text" class="text-xs text-[#5B5F73] mt-0.5 leading-relaxed">
+            Under Registry of Societies (ROS) Act Section 14A, all partner organisations must maintain verified statutory rosters.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="reviewPendingBatch()" class="shrink-0 px-5 py-2.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-xs font-bold shadow-xs cursor-pointer">
+        Review Pending Batch
+      </button>
+    </section>
+  </main>
+
+  <footer class="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777B8C]">
+    <div>© 2026 MULA Volunteering Collective. All rights reserved.</div>
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>ROS Telemetry: Active</span>
+      <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">lock</span>Admin Cluster 04 (AP-SE-1)</span>
+    </div>
+  </footer>
+
+  <!-- NGO Dossier & Verification Modal (opens on row click) -->
+  <div id="ngo-dossier-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div id="ngo-dossier-body"></div>
+    </div>
+  </div>
+
+  <!-- Register NGO Modal (wired to POST /api/ngos/register) -->
+  <div id="register-ngo-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#3B5B9D]">Direct Admin Entry</span>
+          <h3 class="font-display font-bold text-lg text-[#1F2437]">Register Partner NGO</h3>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('register-ngo-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <form id="register-ngo-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Organisation Legal Name</label>
+          <input id="reg-name" required type="text" placeholder="e.g. Pertubuhan Lestari Malaysia" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">ROS / SSM Number</label>
+            <input id="reg-ros" required type="text" placeholder="PPM-014-14-202601" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Primary Category</label>
+            <select id="reg-cat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200">
+              <option>Conservation</option>
+              <option>Community Care</option>
+              <option>Tutoring</option>
+              <option>Animal Welfare</option>
+              <option>Environment &amp; Climate</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Liaison Officer</label>
+            <input id="reg-liaison" required type="text" placeholder="Full Name" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Official Email</label>
+            <input id="reg-email" required type="email" placeholder="contact@ngo.org.my" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Phone</label>
+            <input id="reg-phone" required type="text" placeholder="03-1234-5678" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Location / Hub</label>
+            <input id="reg-loc" required type="text" placeholder="Kuala Lumpur" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Mission Summary</label>
+          <textarea id="reg-mission" required rows="2" placeholder="Brief summary of organisation mission..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold cursor-pointer">
+          Add NGO to Registry
+        </button>
+      </form>
     </div>
   </div>
 
@@ -38,91 +219,381 @@
   <script src="../shared/nav.js"></script>
   <script>
     let allNgos = [];
-    let statusFilter = 'ALL';
-    let selectedNgoId = 'NGO-3001';
+    let statusTab = 'ALL';
+    let acctFilter = 'ALL';
+    let searchQuery = '';
+    let sortMode = 'newest';
+    let currentPage = 1;
+    const pageSize = 6;
 
-    function setFilter(s) {
-      statusFilter = s;
-      document.querySelectorAll('.org-tab').forEach(b => {
-        b.className = b.dataset.filter === s
-          ? 'org-tab px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer'
-          : 'org-tab px-3.5 py-1.5 rounded-full bg-white border text-xs font-bold cursor-pointer';
-      });
-      renderNgoList();
+    const AVATAR_TONES = [
+      'bg-[#D8F3E8] text-[#236B4E]',
+      'bg-[#DCE8FF] text-[#3B5B9D]',
+      'bg-[#E6DCFD] text-[#665689]',
+      'bg-[#FCE8D5] text-[#9A531C]',
+      'bg-[#F9D8EA] text-[#9B3B6B]'
+    ];
+
+    function esc(v) {
+      return window.MulaAPI ? window.MulaAPI.escapeHtml(String(v ?? '')) : String(v ?? '');
     }
 
-    function renderNgoList() {
-      const rows = allNgos.filter(n => statusFilter === 'ALL' || n.status === statusFilter);
-      document.getElementById('ngo-list').innerHTML = rows.map(n => {
-        const active = n.ngoId === selectedNgoId;
-        const badge = n.status === 'VERIFIED' ? 'bg-[#BCEBD8] text-[#234e41]' : n.status === 'SUSPENDED' ? 'bg-amber-400 text-[#25283B]' : n.status === 'REJECTED' ? 'bg-red-500 text-white' : 'bg-[#AFC8FF] text-[#25283B]';
-        return `
-          <div onclick="selectNgo('${n.ngoId}')" class="p-4 rounded-2xl border cursor-pointer transition ${active ? 'bg-[#25283B] text-white border-[#25283B]' : 'bg-white border-slate-200 hover:border-[#AFC8FF]'}">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono opacity-75">${n.ngoId}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${n.status}</span>
-            </div>
-            <div class="font-display font-bold mt-1">${window.MulaAPI.escapeHtml(n.name)}</div>
-            <div class="text-xs opacity-75">${window.MulaAPI.escapeHtml(n.category)} • Trust Score: ${n.trustScore}/100</div>
-          </div>`;
+    function getInitials(name = '') {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'NG';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function getAvatarTone(name = '') {
+      let sum = 0;
+      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+      return AVATAR_TONES[sum % AVATAR_TONES.length];
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function renderKpisAndHeader() {
+      const total = allNgos.length;
+      const verified = allNgos.filter(n => n.status === 'VERIFIED').length;
+      const pending = allNgos.filter(n => n.status === 'PENDING').length;
+      const suspended = allNgos.filter(n => n.status === 'SUSPENDED').length;
+      const rate = total > 0 ? ((verified * 100) / total).toFixed(1) : '0.0';
+
+      document.getElementById('total-entities-pill').innerHTML =
+        `<span class="w-1.5 h-1.5 rounded-full bg-[#3B5B9D]"></span>${total} Total Entities`;
+
+      document.getElementById('compliance-banner-text').textContent =
+        `Under Registry of Societies (ROS) Act Section 14A, all partner organisations must maintain verified statutory rosters. ${pending} organisation${pending === 1 ? '' : 's'} currently pending verification.`;
+
+      document.getElementById('kpi-row').innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">TOTAL ORGANISATIONS</span>
+            <span class="w-8 h-8 rounded-full bg-[#EBF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">apartment</span></span>
+          </div>
+          <div class="font-display text-3xl sm:text-4xl font-extrabold text-[#1F2437]">${total}</div>
+          <div class="text-[11px] text-[#236B4E] font-semibold flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">trending_up</span>
+            <span>Active registry <span class="text-[#777B8C] font-normal">• registered</span></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">VERIFIED ENTITIES</span>
+            <span class="w-8 h-8 rounded-full bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">verified</span></span>
+          </div>
+          <div class="font-display text-3xl sm:text-4xl font-extrabold text-[#1F2437]">${verified}</div>
+          <div class="text-[11px] text-[#777B8C]"><strong class="text-[#236B4E]">${rate}% rate</strong> • Active partners</div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">PENDING VERIFICATION</span>
+            <span class="w-8 h-8 rounded-full bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">assignment_late</span></span>
+          </div>
+          <div class="font-display text-3xl sm:text-4xl font-extrabold text-[#665689]">${pad2(pending)}</div>
+          <div class="text-[11px] text-[#777B8C]"><span class="text-[#C53030] font-semibold">• Action Required</span> • In audit</div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">SUSPENDED ACCOUNTS</span>
+            <span class="w-8 h-8 rounded-full bg-[#FDECEC] text-[#C53030] flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">block</span></span>
+          </div>
+          <div class="font-display text-3xl sm:text-4xl font-extrabold text-[#1F2437]">${pad2(suspended)}</div>
+          <div class="text-[11px] text-[#777B8C]"><span class="text-[#C53030] font-semibold">Audit hold</span> • Compliance review</div>
+        </div>
+      `;
+
+      const tabs = [
+        { key: 'ALL', label: `All Records (${total})` },
+        { key: 'PENDING', label: `Needs Review (${pending})` },
+        { key: 'VERIFIED', label: `Verified (${verified})` },
+        { key: 'SUSPENDED', label: `Suspended (${suspended})` }
+      ];
+      document.getElementById('org-tabs').innerHTML = tabs.map(t => {
+        const active = statusTab === t.key;
+        return `<button type="button" onclick="setStatusTab('${t.key}')" class="px-4 py-1.5 rounded-full text-xs transition cursor-pointer ${active ? 'bg-white border border-slate-200/90 text-[#1F2437] font-bold shadow-xs' : 'text-[#6B7085] hover:text-[#1F2437] font-medium'}">${t.label}</button>`;
       }).join('');
     }
 
-    function selectNgo(id) {
-      selectedNgoId = id;
-      renderNgoList();
-      const n = allNgos.find(x => x.ngoId === id) || allNgos[0];
+    function getFilteredNgos() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = allNgos.filter(n => {
+        if (statusTab !== 'ALL' && n.status !== statusTab) return false;
+        const acct = n.status === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE';
+        if (acctFilter !== 'ALL' && acct !== acctFilter) return false;
+        if (q) {
+          const hay = `${n.ngoId} ${n.name} ${n.rosNumber} ${n.liaisonName} ${n.liaisonEmail} ${n.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list = list.slice().sort((a, b) => {
+        if (sortMode === 'oldest') return (a.createdAt || '').localeCompare(b.createdAt || '');
+        if (sortMode === 'name') return (a.name || '').localeCompare(b.name || '');
+        if (sortMode === 'trust') return (b.trustScore || 0) - (a.trustScore || 0);
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+      return list;
+    }
+
+    function renderVerificationBadge(status) {
+      if (status === 'VERIFIED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verified</span>`;
+      if (status === 'PENDING') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">schedule</span>Pending Verification</span>`;
+      if (status === 'SUSPENDED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">gavel</span>Audit Sanctioned</span>`;
+      if (status === 'REJECTED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">warning</span>Rejected</span>`;
+      return `<span class="px-3 py-1 rounded-full bg-slate-100 text-[#4A4E62] text-[11px] font-bold">${esc(status)}</span>`;
+    }
+
+    function renderAccountBadge(status) {
+      if (status === 'SUSPENDED') {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#C53030]"></span>Suspended</span>`;
+      }
+      if (status === 'REJECTED') {
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-[#777B8C] text-[11px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Inactive</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1F2437]"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Active</span>`;
+    }
+
+    function renderTable() {
+      const filtered = getFilteredNgos();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+      const tbody = document.getElementById('ngo-table-body');
+      if (!pageRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-12 px-6 text-center text-sm text-[#777B8C]">No organisations match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageRows.map(n => `
+          <tr onclick="openNgoDossier('${esc(n.ngoId)}')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+            <td class="py-4 px-6 align-middle">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full ${getAvatarTone(n.name)} flex items-center justify-center font-display font-bold text-xs shrink-0">${esc(getInitials(n.name))}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-[13px] text-[#1F2437] truncate max-w-[230px]">${esc(n.name)}</div>
+                  <div class="text-[11px] font-mono text-[#777B8C] mt-0.5">ROS: ${esc(n.rosNumber)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 align-middle">
+              <div class="font-semibold text-[#1F2437] truncate max-w-[160px]">${esc(n.liaisonName)}</div>
+              <div class="text-[11px] text-[#777B8C] mt-0.5">${esc(n.category)}</div>
+            </td>
+            <td class="py-4 px-4 align-middle">
+              <span class="text-[#3B5978] font-medium inline-flex items-center gap-1">${esc(n.liaisonEmail)} <span class="text-[11px]">↗</span></span>
+            </td>
+            <td class="py-4 px-4 align-middle font-medium text-[#4A4E62] whitespace-nowrap">
+              ${esc(formatShortDate(n.createdAt))}
+            </td>
+            <td class="py-4 px-4 align-middle whitespace-nowrap">
+              ${renderVerificationBadge(n.status)}
+            </td>
+            <td class="py-4 px-6 align-middle whitespace-nowrap">
+              ${renderAccountBadge(n.status)}
+            </td>
+          </tr>`).join('');
+      }
+
+      const from = filtered.length ? startIdx + 1 : 0;
+      const to = startIdx + pageRows.length;
+      document.getElementById('pagination-summary').textContent = `Showing ${from} to ${to} of ${filtered.length} organisations`;
+
+      const pagEl = document.getElementById('pagination-controls');
+      let html = `<button type="button" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button type="button" onclick="goPage(${i})" class="w-8 h-8 rounded-full text-xs font-bold cursor-pointer ${i === currentPage ? 'bg-[#3B5978] text-white' : 'border border-slate-200 text-[#4A4E62] hover:bg-slate-50'}">${i}</button>`;
+      }
+      html += `<button type="button" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>`;
+      pagEl.innerHTML = html;
+    }
+
+    function goPage(p) {
+      currentPage = Math.max(1, p);
+      renderTable();
+    }
+
+    function setStatusTab(key) {
+      statusTab = key;
+      document.getElementById('verif-select').value = key;
+      currentPage = 1;
+      renderKpisAndHeader();
+      renderTable();
+    }
+
+    function reviewPendingBatch() {
+      setStatusTab('PENDING');
+      window.scrollTo({ top: 260, behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      statusTab = 'ALL';
+      acctFilter = 'ALL';
+      searchQuery = '';
+      sortMode = 'newest';
+      currentPage = 1;
+      document.getElementById('search-input').value = '';
+      document.getElementById('verif-select').value = 'ALL';
+      document.getElementById('acct-select').value = 'ALL';
+      document.getElementById('sort-select').value = 'newest';
+      renderKpisAndHeader();
+      renderTable();
+    }
+
+    function openNgoDossier(ngoId) {
+      const n = allNgos.find(x => x.ngoId === ngoId);
       if (!n) return;
-      const dossier = document.getElementById('ngo-dossier');
-      dossier.classList.remove('mula-fade-up');
-      void dossier.offsetWidth;
-      dossier.classList.add('mula-fade-up');
-      dossier.innerHTML = `
+      document.getElementById('ngo-dossier-body').innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-4">
-            <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#CBB8F2] to-[#AFC8FF]">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-[#CBB8F2] to-[#AFC8FF]">
               ${window.MulaImages.programmeImg({ title: n.category || '', category: n.category }, 'w-full h-full object-cover', n.name)}
             </div>
             <div>
-              <span class="text-xs font-mono font-bold text-[#455E8E]">${n.ngoId} • ROS/SSM: ${window.MulaAPI.escapeHtml(n.rosNumber)}</span>
-              <h2 class="font-display text-2xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(n.name)}</h2>
-              <div class="text-xs text-[#777B8C]">${window.MulaAPI.escapeHtml(n.location)} • Joined ${n.createdAt}</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold text-[#3B5B9D]">${esc(n.ngoId)}</span>
+                <span class="text-xs text-[#777B8C]">• ROS/SSM: ${esc(n.rosNumber)}</span>
+              </div>
+              <h3 class="font-display text-xl font-extrabold text-[#1F2437] mt-0.5">${esc(n.name)}</h3>
+              <div class="text-xs text-[#777B8C]">${esc(n.location)} • Joined ${esc(n.createdAt)}</div>
             </div>
           </div>
-          <span class="px-3.5 py-1 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-extrabold">Trust Score: ${n.trustScore}/100</span>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-xs font-extrabold">Trust Score: ${n.trustScore}/100</span>
+            <button type="button" onclick="window.MulaAPI.closeModal('ngo-dossier-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+          </div>
         </div>
 
-        <p class="text-sm text-[#25283B]/85 leading-relaxed">${window.MulaAPI.escapeHtml(n.mission)}</p>
+        <p class="text-xs text-[#3A3E52] leading-relaxed bg-[#F7F6FC] p-4 rounded-2xl">${esc(n.mission)}</p>
 
         <div class="grid sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="text-[#777B8C]">Liaison Officer</div><div class="font-bold mt-0.5">${window.MulaAPI.escapeHtml(n.liaisonName)}</div><div>${window.MulaAPI.escapeHtml(n.liaisonEmail)} • ${window.MulaAPI.escapeHtml(n.liaisonPhone)}</div></div>
-          <div class="p-3.5 rounded-xl bg-white border border-slate-100"><div class="text-[#777B8C]">Uploaded Statutory Docs</div><div class="font-bold mt-0.5">${(n.documents || []).map(d => window.MulaAPI.escapeHtml(d)).join(', ')}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100">
+            <div class="text-[#777B8C]">Liaison Officer</div>
+            <div class="font-bold text-[#1F2437] mt-0.5">${esc(n.liaisonName)}</div>
+            <div class="text-[#5B637A]">${esc(n.liaisonEmail)} • ${esc(n.liaisonPhone)}</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100">
+            <div class="text-[#777B8C]">Uploaded Statutory Docs</div>
+            <div class="font-bold text-[#1F2437] mt-0.5">${(n.documents || []).map(d => esc(d)).join(', ') || 'None'}</div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-slate-100">
-          <button onclick="updateStatus('${n.ngoId}','VERIFIED')" class="px-4 py-2 rounded-full bg-[#3B6758] text-white text-xs font-bold cursor-pointer">Mark Verified</button>
-          <button onclick="updateStatus('${n.ngoId}','SUSPENDED')" class="px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Suspend Partner</button>
-          <button onclick="updateStatus('${n.ngoId}','REJECTED')" class="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold cursor-pointer">Reject Application</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','VERIFIED')" class="px-4 py-2 rounded-full bg-[#236B4E] text-white text-xs font-bold cursor-pointer">Mark Verified</button>
+            <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','SUSPENDED')" class="px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Suspend Partner</button>
+            <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','REJECTED')" class="px-4 py-2 rounded-full bg-[#C53030] text-white text-xs font-bold cursor-pointer">Reject Application</button>
+          </div>
+          <a href="./ngo-profile.html?id=${encodeURIComponent(n.ngoId)}" class="text-xs font-bold text-[#3B5B9D] hover:underline">Public Profile →</a>
         </div>
       `;
+      window.MulaAPI.openModal('ngo-dossier-modal');
     }
 
-    async function updateStatus(ngoId, status) {
+    async function updateNgoStatus(ngoId, status) {
       await window.MulaAPI.request('/admin/ngos/status', {
         method: 'POST',
-        body: { ngoId, status, adminName: 'Sarah Chen (Super Admin)' }
+        body: {
+          ngoId,
+          status,
+          adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+        }
       });
-      window.MulaAPI.showToast(`Organisation ${ngoId} updated to ${status}`, 'success');
+      window.MulaAPI.closeModal('ngo-dossier-modal');
+      window.MulaAPI.showToast(`Organisation ${ngoId} updated to ${status}.`, 'success');
       await loadNgos();
     }
 
-    async function loadNgos() {
-      allNgos = await window.MulaAPI.request('/admin/ngos');
-      renderNgoList();
-      selectNgo(selectedNgoId);
+    function exportRegistryCsv() {
+      const rows = getFilteredNgos();
+      if (!rows.length) {
+        window.MulaAPI.showToast('No organisations to export.', 'warning');
+        return;
+      }
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const headers = ['NGO ID', 'Name', 'ROS Number', 'Category', 'Liaison', 'Email', 'Phone', 'Registered', 'Status', 'Trust Score'];
+      const lines = [headers.join(',')].concat(rows.map(n =>
+        [n.ngoId, n.name, n.rosNumber, n.category, n.liaisonName, n.liaisonEmail, n.liaisonPhone, n.createdAt, n.status, n.trustScore].map(escCsv).join(',')
+      ));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mula-organisations-registry.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.MulaAPI.showToast('Organisations registry exported!', 'success');
     }
 
-    window.MulaNav.renderAdminShell('organisations', 'All Organisations Management');
+    document.getElementById('register-ngo-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const created = await window.MulaAPI.request('/ngos/register', {
+          method: 'POST',
+          body: {
+            name: document.getElementById('reg-name').value,
+            rosNumber: document.getElementById('reg-ros').value,
+            category: document.getElementById('reg-cat').value,
+            liaisonName: document.getElementById('reg-liaison').value,
+            liaisonEmail: document.getElementById('reg-email').value,
+            liaisonPhone: document.getElementById('reg-phone').value,
+            location: document.getElementById('reg-loc').value,
+            mission: document.getElementById('reg-mission').value,
+            documents: 'ROS_Certificate.pdf'
+          }
+        });
+        window.MulaAPI.closeModal('register-ngo-modal');
+        e.target.reset();
+        window.MulaAPI.showToast(`Registered ${created.name} (${created.ngoId})!`, 'success');
+        await loadNgos();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+    document.getElementById('verif-select').addEventListener('change', (e) => {
+      setStatusTab(e.target.value);
+    });
+    document.getElementById('acct-select').addEventListener('change', (e) => {
+      acctFilter = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+    document.getElementById('sort-select').addEventListener('change', (e) => {
+      sortMode = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+
+    async function loadNgos() {
+      const data = await window.MulaAPI.request('/admin/ngos');
+      allNgos = Array.isArray(data) ? data : [];
+      renderKpisAndHeader();
+      renderTable();
+    }
+
+    window.MulaNav.renderAdminShell('organisations', 'All Organisations');
     loadNgos();
   </script>
 </body>
