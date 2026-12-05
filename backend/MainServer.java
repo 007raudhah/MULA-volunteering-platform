@@ -41,9 +41,10 @@ public class MainServer {
         fileManager.loadAllData();
         geminiClient = new GeminiClient();
 
-        discoveryService = new DiscoveryAndRafiqService(fileManager, geminiClient);
-        userService = new UserAndGovernanceService(fileManager);
         adminNgoService = new AdminAndNgoService(fileManager, geminiClient);
+        discoveryService = new DiscoveryAndRafiqService(fileManager, geminiClient);
+        discoveryService.setAdminNgoService(adminNgoService);
+        userService = new UserAndGovernanceService(fileManager);
         checkInService = new EventCheckInService(fileManager);
         adminNgoService.setCheckInService(checkInService);
 
