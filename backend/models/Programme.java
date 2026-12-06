@@ -127,6 +127,7 @@ public class Programme {
     public String getNgoId() { return ngoId; }
     public String getNgoName() { return ngoName; }
     public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
     public String getCategory() { return category; }
     public String getHub() { return hub; }
     public String getVenue() { return venue; }
@@ -140,11 +141,17 @@ public class Programme {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getShuttleInfo() { return shuttleInfo; }
+    public void setShuttleInfo(String shuttleInfo) { this.shuttleInfo = shuttleInfo; }
     public String getAgeReq() { return ageReq; }
+    public void setAgeReq(String ageReq) { this.ageReq = ageReq; }
     public String getCertReq() { return certReq; }
+    public void setCertReq(String certReq) { this.certReq = certReq; }
     public boolean isProvidesMeals() { return providesMeals; }
+    public void setProvidesMeals(boolean providesMeals) { this.providesMeals = providesMeals; }
     public String getPackingList() { return packingList; }
+    public void setPackingList(String packingList) { this.packingList = packingList; }
     public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public String getDepartureGate() { return departureGate; }
     public String getEventKey() { return eventKey; }
     public void setEventKey(String eventKey) { this.eventKey = eventKey; }
