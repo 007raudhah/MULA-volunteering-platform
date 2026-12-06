@@ -481,6 +481,13 @@ public class MainServer {
                     else sendJson(exchange, 200, updated.toJson());
                     return;
                 }
+                // Admin verification dossier for the organisation profile page
+                if ("/api/admin/ngos/dossier".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String json = adminNgoService.getNgoVerificationDossierJson(getQueryParam(query, "ngoId"));
+                    if (json.isEmpty()) sendError(exchange, 404, "Organisation not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");

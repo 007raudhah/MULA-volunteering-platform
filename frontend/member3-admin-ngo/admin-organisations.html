@@ -380,7 +380,7 @@
         tbody.innerHTML = `<tr><td colspan="6" class="py-12 px-6 text-center text-sm text-[#777B8C]">No organisations match the current filter.</td></tr>`;
       } else {
         tbody.innerHTML = pageRows.map(n => `
-          <tr onclick="openNgoDossier('${esc(n.ngoId)}')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+          <tr onclick="window.location.href='./admin-org-profile.html?id=${encodeURIComponent(n.ngoId)}'" class="hover:bg-[#FAF9FE] transition cursor-pointer">
             <td class="py-4 px-6 align-middle">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full ${getAvatarTone(n.name)} flex items-center justify-center font-display font-bold text-xs shrink-0">${esc(getInitials(n.name))}</div>
