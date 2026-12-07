@@ -1079,7 +1079,8 @@ public class AdminAndNgoService {
               .append("\"prepStatus\":").append(JsonHelper.jsonStr(prepStatus)).append(",")
               .append("\"lastEmailSentAt\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getTimestamp() : "")).append(",")
               .append("\"scannerActive\":").append(p.isScannerActive()).append(",")
-              .append("\"scannerKey\":").append(JsonHelper.jsonStr(eventKeyMasked))
+              .append("\"scannerKey\":").append(JsonHelper.jsonStr(eventKeyMasked)).append(",")
+              .append("\"eventKey\":").append(JsonHelper.jsonStr(p.isScannerActive() ? p.getEventKey() : ""))
               .append("}");
             out++;
         }

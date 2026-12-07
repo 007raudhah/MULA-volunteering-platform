@@ -152,9 +152,13 @@
             ${p.lastEmailSentAt ? `<div class="text-[10px] text-[#777B8C] mt-1">${esc(p.lastEmailSentAt.slice(0, 16))}</div>` : ''}
           </td>
           <td class="py-4 px-6 text-right">
-            <button data-prog="${esc(p.programmeId)}" class="prep-open px-4 py-1.5 rounded-full bg-[#1F2437] text-white text-[11px] font-bold hover:bg-[#2E344D] cursor-pointer inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">arrow_forward</span>Prepare
-            </button>
+            ${p.prepStatus === 'NOT_SENT'
+              ? `<button data-prog="${esc(p.programmeId)}" class="prep-open px-4 py-1.5 rounded-full bg-[#1F2437] text-white text-[11px] font-bold hover:bg-[#2E344D] cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">arrow_forward</span>Prepare
+                </button>`
+              : `<button data-prog="${esc(p.programmeId)}" data-key="${esc(p.eventKey || '')}" data-mode="${p.prepStatus === 'SENT' && p.scannerActive ? 'scan' : 'logistics'}" class="prep-open px-4 py-1.5 rounded-full ${p.prepStatus === 'SENT' && p.scannerActive ? 'bg-[#236B4E] hover:bg-[#1C523C]' : 'bg-[#3B5978] hover:bg-[#2E4762]'} text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">${p.prepStatus === 'SENT' && p.scannerActive ? 'qr_code_scanner' : 'tune'}</span>${p.prepStatus === 'SENT' && p.scannerActive ? 'Open Scanner' : 'Manage Logistics'}
+                </button>`}
           </td>
         </tr>`;
       }).join('') || '<tr><td colspan="8" class="py-12 text-center text-sm text-[#777B8C]">No approved programmes match this filter.</td></tr>';
@@ -166,7 +170,15 @@
       if (tabEl) { filter = tabEl.getAttribute('data-filter'); renderTabs(); renderTable(); return; }
       const prepEl = e.target.closest('.prep-open');
       if (prepEl) {
-        window.MulaAPI.navigateTo('./admin-logistics.html?programmeId=' + encodeURIComponent(prepEl.getAttribute('data-prog')));
+        const progId = prepEl.getAttribute('data-prog');
+        const mode = prepEl.getAttribute('data-mode');
+        if (mode === 'scan') {
+          // Email already sent and scanner live → next step is the event-day check-in scanner
+          const eventKey = prepEl.getAttribute('data-key') || '';
+          window.MulaAPI.navigateTo('../checkin.html?progId=' + encodeURIComponent(progId) + '&eventKey=' + encodeURIComponent(eventKey));
+        } else {
+          window.MulaAPI.navigateTo('./admin-logistics.html?programmeId=' + encodeURIComponent(progId));
+        }
         return;
       }
       const ngoEl = e.target.closest('.ngo-archive');
