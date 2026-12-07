@@ -697,6 +697,7 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                       <span class="w-1.5 h-1.5 rounded-full bg-[#665689] shrink-0"></span>
                       <span>Programme Directory</span>
                     </span>
+                    <span id="admin-nav-progdir-count" class="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-amber-700 text-xs font-bold leading-tight">–</span>
                   </a>
                 </div>
               </div>
@@ -810,6 +811,17 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
         const badgeEl = document.getElementById('mula-admin-notif-badge');
         if (propEl && ov.pendingProposals !== undefined) propEl.textContent = ov.pendingProposals;
         if (pubEl && ov.publishedProgrammes !== undefined) pubEl.textContent = ov.publishedProgrammes;
+        window.MulaAPI.request('/admin/programme-directory').then((dir) => {
+          const dirEl = document.getElementById('admin-nav-progdir-count');
+          const pendingPrep = (Array.isArray(dir) ? dir : []).filter(p => p.prepStatus === 'NOT_SENT').length;
+          if (dirEl && pendingPrep >= 0) {
+            dirEl.textContent = pendingPrep;
+            dirEl.classList.toggle('bg-[#FEF3C7]', pendingPrep > 0);
+            dirEl.classList.toggle('text-amber-700', pendingPrep > 0);
+            dirEl.classList.toggle('bg-slate-100', pendingPrep === 0);
+            dirEl.classList.toggle('text-[#777B8C]', pendingPrep === 0);
+          }
+        }).catch(() => {});
         if (badgeEl && ov.pendingProposals > 0) {
           badgeEl.textContent = ov.pendingProposals;
           badgeEl.classList.remove('hidden');
