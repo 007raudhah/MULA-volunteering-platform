@@ -96,6 +96,7 @@
             <option value="REVISION_REQUESTED">Revision Requested</option>
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
+            <option value="ARCHIVED">Archived</option>
           </select>
           <select id="category-select" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
             <option value="ALL">All Categories</option>
@@ -705,11 +706,15 @@
     }
 
     async function loadProposals() {
-      const [proposals, ngos] = await Promise.all([
+      const [proposals, archived, ngos] = await Promise.all([
         window.MulaAPI.request('/admin/proposals'),
+        window.MulaAPI.request('/admin/proposals?status=ARCHIVED').catch(() => []),
         window.MulaAPI.request('/admin/ngos').catch(() => [])
       ]);
-      allProposals = Array.isArray(proposals) ? proposals : [];
+      // Merge: active pipeline + archived proposals (for the ARCHIVED tab)
+      const archivedList = Array.isArray(archived) ? archived : [];
+      allProposals = (Array.isArray(proposals) ? proposals : [])
+        .concat(archivedList.map(a => (a.archived = true, a)));
       ngoMap = {};
       (ngos || []).forEach(n => { ngoMap[n.ngoId] = n; });
       populateCategoryOptions(allProposals);
