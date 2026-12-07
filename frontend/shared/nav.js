@@ -214,7 +214,9 @@
       { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
       { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
       { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
-      { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
+      { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` },
+      { divider: true },
+      { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
     ];
 
     root.innerHTML = `
