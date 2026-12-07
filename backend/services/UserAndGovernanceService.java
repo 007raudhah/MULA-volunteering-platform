@@ -115,7 +115,8 @@ public class UserAndGovernanceService {
     }
 
     public synchronized Volunteer updateSettings(String userId, String fullName, String phone, String preferredHub,
-                                               String tshirtSize, String dietaryPref, String allergies, String dietaryNotes)
+                                               String tshirtSize, String dietaryPref, String allergies, String dietaryNotes,
+                                               String interests)
             throws DataPersistenceException {
         User u = fm.findUserById(userId);
         if (!(u instanceof Volunteer)) return null;
@@ -127,6 +128,7 @@ public class UserAndGovernanceService {
         if (dietaryPref != null && !dietaryPref.trim().isEmpty()) v.setDietaryPref(dietaryPref.trim());
         if (allergies != null) v.setAllergies(allergies.trim());
         if (dietaryNotes != null) v.setDietaryNotes(dietaryNotes.trim());
+        if (interests != null && !interests.trim().isEmpty()) v.setInterests(interests.trim());
         fm.saveUsers();
         fm.addAuditLog(v.getFullName(), "SETTINGS_UPDATED", v.getUserId(), "Updated profile & logistics pack");
         return v;

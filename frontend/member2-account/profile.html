@@ -39,264 +39,494 @@
       const regs = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`);
 
       const score = fresh.synergyScore || 92;
-      const dash = Math.round((score / 100) * 251);
       const initials = window.MulaAPI.escapeHtml((fresh.fullName || 'N').split(' ').map(w => w[0]).slice(0, 2).join(''));
-      const causeChips = (fresh.interests || 'Conservation').split(',').map(i => i.trim()).filter(Boolean);
+      const SKILLS_KEY = `mula-skills-${fresh.userId}`;
+      const JOURNEY_KEY = `mula-journey-${fresh.userId}`;
 
+      // ---- Causes: synced to backend interests field ----
+      let causes = (fresh.interests || 'Conservation').split(',').map(i => i.trim()).filter(Boolean);
       const CAUSE_ICONS = {
         'Conservation': 'eco', 'Animal Welfare': 'pets', 'Community Care': 'diversity_3',
-        'Tutoring': 'menu_book', 'Environment & Climate': 'public', 'Disaster Relief': 'health_and_safety'
+        'Marine Conservation': 'water_drop', 'Mangrove Restoration': 'forest', 'Youth STEM Tutoring': 'menu_book',
+        'Food Security': 'restaurant', 'Tutoring': 'menu_book', 'Environment & Climate': 'public', 'Disaster Relief': 'health_and_safety'
       };
       const CAUSE_TONES = {
-        'Conservation': 'bg-[#E4F3EA] text-[#234e41]', 'Animal Welfare': 'bg-[#F3C5DB]/50 text-[#7a2e4e]',
-        'Community Care': 'bg-[#AFC8FF]/40 text-[#25283B]', 'Tutoring': 'bg-[#CBB8F2]/40 text-[#25283B]'
+        'Conservation': 'bg-[#E4F3EA] text-[#234e41]', 'Marine Conservation': 'bg-[#AFC8FF]/50 text-[#25283B]',
+        'Animal Welfare': 'bg-[#F3C5DB]/60 text-[#7a2e4e]', 'Community Care': 'bg-[#AFC8FF]/40 text-[#25283B]',
+        'Mangrove Restoration': 'bg-[#E4F3EA] text-[#234e41]', 'Youth STEM Tutoring': 'bg-[#CBB8F2]/40 text-[#25283B]',
+        'Food Security': 'bg-[#F3C5DB]/50 text-[#7a2e4e]', 'Tutoring': 'bg-[#CBB8F2]/40 text-[#25283B]'
       };
 
-      // Availability slots parsed from the volunteer's availability string
+      // ---- Availability slots from the volunteer's availability string ----
       const availSlots = (fresh.availability || 'Sat-Morning').split(',').map(s => s.trim()).filter(Boolean);
       const slotMeta = availSlots.map((s, i) => ({
         name: s.replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase()),
         desc: i === 0 ? 'High readiness for field cleanups' : 'Available for mentoring & workshops',
         badge: i === 0 ? 'Optimal' : 'Available',
-        tone: i === 0 ? 'bg-[#25283B] text-white text-[10px] font-extrabold' : 'bg-[#F4F2FF] text-[#777B8C] text-[10px] font-bold'
+        tone: i === 0 ? 'bg-[#25283B] text-white text-[10px] font-extrabold' : 'bg-[#F4F2FF] text-[#777B8C] text-[10px] font-bold',
+        dot: i === 0 ? 'bg-[#3B6758]' : 'bg-[#BCEBD8]'
       }));
 
-      // Skills derived from completed programmes + interests
-      const skills = [];
-      const doneTitles = regs.filter(r => r.registration.status === 'CHECKED_IN').map(r => r.registration.programmeTitle);
-      if (doneTitles.some(t => t.toLowerCase().includes('cleanup') || t.toLowerCase().includes('beach'))) {
-        skills.push({ name: 'Coastal Debris Sorting', meta: 'Field verified', badge: 'Advanced', tone: 'bg-[#E4F3EA] text-[#234e41]' });
+      // ---- Skills: derived from verified registrations, editable + locally persisted ----
+      function deriveSkills() {
+        const skills = [];
+        const doneTitles = regs.filter(r => r.registration.status === 'CHECKED_IN').map(r => r.registration.programmeTitle);
+        if (doneTitles.some(t => t.toLowerCase().includes('cleanup') || t.toLowerCase().includes('beach') || t.toLowerCase().includes('food'))) {
+          skills.push({ name: 'Event Logistics', meta: 'Crowd & supply management', badge: 'Practiced' });
+        }
+        if (doneTitles.some(t => t.toLowerCase().includes('nursery') || t.toLowerCase().includes('forest') || t.toLowerCase().includes('plant'))) {
+          skills.push({ name: 'Seedling Propagation', meta: 'Nursery hands-on', badge: 'Practiced' });
+        }
+        if (causeChipsSafe().some(c => c.toLowerCase().includes('tutor') || c.toLowerCase().includes('stem'))) {
+          skills.push({ name: 'STEM Mentoring', meta: 'Student coaching', badge: 'Skilled' });
+        }
+        skills.push({ name: 'First Aid & CPR', meta: 'MULA basic certification', badge: 'Certified' });
+        return skills;
       }
-      if (doneTitles.some(t => t.toLowerCase().includes('nursery') || t.toLowerCase().includes('plant'))) {
-        skills.push({ name: 'Seedling Propagation', meta: 'Nursery hands-on', badge: 'Practiced', tone: 'bg-[#F8F9FE] text-[#777B8C]' });
+      function causeChipsSafe() { return causes; }
+      function loadSkills() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(SKILLS_KEY) || 'null');
+          if (Array.isArray(stored) && stored.length) return stored;
+        } catch (e) { /* ignore corrupt storage */ }
+        return deriveSkills();
       }
-      if (doneTitles.some(t => t.toLowerCase().includes('food') || t.toLowerCase().includes('distribution'))) {
-        skills.push({ name: 'Event Logistics', meta: 'Crowd & supply management', badge: 'Practiced', tone: 'bg-[#F8F9FE] text-[#777B8C]' });
+      function loadLocalJourney() {
+        try { return JSON.parse(localStorage.getItem(JOURNEY_KEY) || '[]'); } catch (e) { return []; }
       }
-      if (causeChips.some(c => c.toLowerCase().includes('tutor') || c.toLowerCase().includes('stem'))) {
-        skills.push({ name: 'STEM Mentoring', meta: 'Student coaching', badge: 'Skilled', tone: 'bg-[#CBB8F2]/40 text-[#25283B]' });
-      }
-      skills.push({ name: 'First Aid & CPR', meta: 'MULA basic certification', badge: 'Certified', tone: 'bg-[#E4F3EA] text-[#234e41]' });
 
-      // Journey entries from registrations (completed/attended first, then active)
-      const journey = [];
-      for (const item of regs) {
-        const r = item.registration;
-        const p = item.programme;
-        if (r.status === 'CHECKED_IN') {
-          journey.push({
-            title: r.programmeTitle, org: p?.ngoName || 'MULA Partner', years: '2026 • 32 Hours',
-            body: 'Directed field operations alongside verified volunteers — attendance confirmed via MULA QR roll-call.',
-            status: 'CHECKED_IN'
-          });
-        } else if (r.status === 'CONFIRMED') {
-          journey.push({
-            title: r.programmeTitle, org: p?.ngoName || 'MULA Partner', years: 'Upcoming',
-            body: 'Confirmed via MULA — QR pass issued, pending event-day roll-call.',
-            status: 'CONFIRMED'
-          });
+      // ---- Journey entries from registrations + locally logged impacts (rebuilt on each render) ----
+      function buildJourney() {
+        const list = [];
+        for (const item of regs) {
+          const r = item.registration;
+          const p = item.programme;
+          if (r.status === 'CHECKED_IN') {
+            list.push({ title: r.programmeTitle, org: p?.ngoName || 'MULA Partner', years: '2026 • 32 Hours',
+              body: 'Directed field operations alongside verified volunteers — attendance confirmed via MULA QR roll-call.',
+              status: 'CHECKED_IN' });
+          } else if (r.status === 'CONFIRMED') {
+            list.push({ title: r.programmeTitle, org: p?.ngoName || 'MULA Partner', years: 'Upcoming',
+              body: 'Confirmed via MULA — QR pass issued, pending event-day roll-call.',
+              status: 'CONFIRMED' });
+          }
+        }
+        localJourney.forEach((j, idx) => list.unshift({ ...j, status: 'LOCAL', localIdx: idx }));
+        if (list.length === 0) {
+          list.push({ title: 'No logged initiatives yet', org: 'MULA Partner Programmes', years: '—',
+            body: 'Register for a verified programme to start building your verified volunteering journey.', status: 'EMPTY' });
+        }
+        return list;
+      }
+      const localJourney = loadLocalJourney();
+      let skills = loadSkills();
+
+      // ================= RENDER =================
+      const root = document.getElementById('profile-root');
+      function render() {
+        const journey = buildJourney();
+        root.innerHTML = `
+          <!-- ============ HERO CARD ============ -->
+          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5 relative overflow-hidden">
+            <div class="absolute -top-16 -left-16 w-72 h-72 rounded-full pointer-events-none opacity-40" style="background: radial-gradient(circle, #AFC8FF66 0%, transparent 70%);"></div>
+            <div class="flex flex-col sm:flex-row items-start gap-5 relative">
+              <div class="relative shrink-0">
+                <div class="w-20 h-20 rounded-3xl overflow-hidden bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8] flex items-center justify-center ring-4 ring-white shadow-md">
+                  <span class="font-display font-extrabold text-3xl text-[#25283B]">${initials}</span>
+                </div>
+                <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#BCEBD8] border-2 border-white flex items-center justify-center" title="Verified volunteer">
+                  <span class="material-symbols-outlined text-xs text-[#234e41]">verified</span>
+                </span>
+              </div>
+              <div class="flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.fullName)}</h1>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-extrabold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">sync</span>UM (HEPA) Synced</span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-bold"><span class="material-symbols-outlined text-xs">star</span>${window.MulaAPI.escapeHtml(fresh.badgeTitle || 'Youth Ambassador')}</span>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#777B8C] pt-0.5">
+                  <span id="id-chip" class="inline-flex items-center gap-1 cursor-pointer hover:text-[#25283B]" title="Click to copy ID"><span class="material-symbols-outlined text-sm text-[#455E8E]">badge</span>MULA-${window.MulaAPI.escapeHtml(fresh.userId)} <span class="material-symbols-outlined text-xs text-[#455E8E]">content_copy</span></span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">school</span>Universiti Malaya</span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">location_on</span>${window.MulaAPI.escapeHtml(fresh.preferredHub || 'Klang Valley')}</span>
+                </div>
+                <p class="text-xs text-[#777B8C] leading-relaxed max-w-xl pt-0.5">Passionate about ${window.MulaAPI.escapeHtml((causes[0] || 'community').toLowerCase())} and youth-led initiatives across Klang Valley. Verified volunteer with ${fresh.totalHours || 0} total hours logged.</p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                <a href="./settings.html" class="px-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] shadow-sm inline-flex items-center gap-1.5 hover:bg-[#F4F2FF] transition"><span class="material-symbols-outlined text-sm">edit</span>Edit Profile</a>
+                <button id="btn-save-prefs" class="px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 hover:opacity-90 transition"><span class="material-symbols-outlined text-sm">save</span>Save Preferences</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#CBB8F2]/50 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">auto_awesome</span></span>
+                <div>
+                  <div class="text-sm font-extrabold text-[#25283B] inline-flex items-center gap-2">${score}% Profile Synergy with RAFIQ <span class="px-2 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[9px] font-extrabold">Ultra Match Ready</span></div>
+                  <div class="text-[11px] text-[#777B8C]">Quick prompt hint: Add your latest public speaking certification to boost leadership matches</div>
+                </div>
+              </div>
+              <div class="text-right min-w-[140px]">
+                <div class="text-[10px] font-bold text-[#777B8C]">Synergy Score <span class="text-[#25283B] font-extrabold">${score}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden mt-1"><div class="h-full rounded-full bg-gradient-to-r from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]" style="width:${score}%"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TWO-COLUMN LAYOUT ============ -->
+          <div class="grid md:grid-cols-2 gap-6 items-start">
+            <!-- LEFT COLUMN -->
+            <div class="space-y-6">
+
+              <!-- My Causes & Passions -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#3B6758]">eco</span>My Causes &amp; Passions</div>
+                    <div class="text-[11px] text-[#777B8C]">Primary missions prioritized during automated drive dispatch</div>
+                  </div>
+                  <button id="btn-customize-causes" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1 hover:bg-[#AFC8FF]/30 transition shrink-0"><span class="material-symbols-outlined text-xs">edit</span>Customize</button>
+                </div>
+                <div id="causes-chips" class="flex flex-wrap gap-2">
+                  ${causes.map(c => `
+                    <span class="group px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 ${CAUSE_TONES[c] || 'bg-[#F4F2FF] text-[#25283B]'}">
+                      <span class="material-symbols-outlined text-xs">${CAUSE_ICONS[c] || 'eco'}</span>${window.MulaAPI.escapeHtml(c)}
+                      <button class="cause-remove ml-0.5 opacity-0 group-hover:opacity-100 transition" data-cause="${window.MulaAPI.escapeHtml(c)}" title="Remove cause"><span class="material-symbols-outlined text-xs">close</span></button>
+                    </span>`).join('')}
+                  <button id="btn-add-cause" class="px-3 py-1.5 rounded-full text-xs font-bold text-[#777B8C] border border-dashed border-slate-300 hover:border-[#455E8E] hover:text-[#455E8E] transition">+ Add Cause</button>
+                </div>
+                <div id="causes-editor" class="hidden space-y-2">
+                  <label class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Edit causes (comma-separated)</label>
+                  <textarea id="causes-input" rows="2" class="w-full p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]">${window.MulaAPI.escapeHtml(causes.join(', '))}</textarea>
+                  <div class="flex gap-2">
+                    <button id="causes-editor-save" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">Save Causes</button>
+                    <button id="causes-editor-cancel" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Cancel</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Skills & Field Capabilities -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">psychology</span>Skills &amp; Field Capabilities</div>
+                    <div class="text-[11px] text-[#777B8C]">Verified skillsets assessed for specialist team roles</div>
+                  </div>
+                  <button id="btn-add-skill" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1 hover:bg-[#AFC8FF]/30 transition shrink-0"><span class="material-symbols-outlined text-xs">add_circle</span>Add Skill</button>
+                </div>
+                <div id="skills-grid" class="grid sm:grid-cols-2 gap-2.5">
+                  ${skills.map((s, i) => `
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-start gap-2.5 group">
+                      <span class="w-8 h-8 rounded-full bg-[#E4F3EA] text-[#234e41] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-sm">verified</span></span>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(s.name)}</div>
+                        <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(s.meta || 'Volunteer skillset')}</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 bg-[#E4F3EA] text-[#234e41]">${window.MulaAPI.escapeHtml(s.badge || 'Skilled')}</span>
+                      <button class="skill-remove opacity-0 group-hover:opacity-100 transition text-[#777B8C] hover:text-red-500" data-skill-idx="${i}" title="Remove skill"><span class="material-symbols-outlined text-xs">close</span></button>
+                    </div>`).join('')}
+                </div>
+                <div id="skill-editor" class="hidden space-y-2">
+                  <label class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Add a skill</label>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="skill-name-input" type="text" placeholder="e.g. Water Quality Testing" class="flex-1 min-w-[180px] p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+                    <select id="skill-level-input" class="p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]">
+                      <option>Skilled</option><option>Practiced</option><option>Advanced</option><option>Certified</option>
+                    </select>
+                  </div>
+                  <div class="flex gap-2">
+                    <button id="skill-editor-save" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">Add Skill</button>
+                    <button id="skill-editor-cancel" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Cancel</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Volunteering Journey & Impact -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">timeline</span>Volunteering Journey &amp; Impact</div>
+                    <div class="text-[11px] text-[#777B8C]">Verified service record synced with students co-curricular records</div>
+                  </div>
+                  <button id="btn-log-impact" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1 hover:bg-[#AFC8FF]/30 transition shrink-0"><span class="material-symbols-outlined text-xs">description</span>Log Impact</button>
+                </div>
+                <div id="journey-list" class="space-y-4 relative">
+                  ${journey.map((j, i) => {
+                    return `
+                    <div class="relative pl-6 ${i < journey.length - 1 ? 'pb-4' : ''} group/j">
+                      ${i < journey.length - 1 ? '<span class="absolute left-[5px] top-5 bottom-0 w-px bg-slate-200"></span>' : ''}
+                      <span class="absolute left-0 top-1 w-3 h-3 rounded-full border-2 ${j.status === 'CHECKED_IN' || j.status === 'LOCAL' ? 'bg-[#BCEBD8] border-[#3B6758]' : 'bg-[#AFC8FF] border-[#455E8E]'}"></span>
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="text-sm font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(j.title)}</div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="text-[10px] font-bold text-[#777B8C]">${window.MulaAPI.escapeHtml(j.years)}</span>
+                          ${j.localIdx !== undefined ? `<button class="journey-remove opacity-0 group-hover/j:opacity-100 transition text-[#777B8C] hover:text-red-500" data-journey-idx="${j.localIdx}" title="Remove self-logged entry"><span class="material-symbols-outlined text-xs">close</span></button>` : ''}
+                        </div>
+                      </div>
+                      <div class="text-[11px] font-bold text-[#455E8E]">${window.MulaAPI.escapeHtml(j.org)}</div>
+                      <p class="text-[11px] text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(j.body)}</p>
+                    </div>`;
+                  }).join('')}
+                </div>
+                <div id="impact-editor" class="hidden space-y-2 pt-1">
+                  <label class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Log a new impact entry</label>
+                  <div class="grid sm:grid-cols-2 gap-2">
+                    <input id="impact-title-input" type="text" placeholder="Role • Initiative" class="p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+                    <input id="impact-org-input" type="text" placeholder="Organisation" class="p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="impact-hours-input" type="text" placeholder="Hours, e.g. 12" class="w-40 p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+                    <button id="impact-editor-save" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">Log Entry</button>
+                    <button id="impact-editor-cancel" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Cancel</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="space-y-6">
+
+              <!-- Availability & Rhythm -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">schedule</span>Availability &amp; Rhythm</div>
+                    <div class="text-[11px] text-[#777B8C]">Target: 2 times/month (~12-16 hrs)</div>
+                  </div>
+                  <a href="./settings.html" class="text-[#777B8C] hover:text-[#25283B] transition" title="Edit in Settings"><span class="material-symbols-outlined text-base">more_horiz</span></a>
+                </div>
+                <div class="space-y-2.5">
+                  ${slotMeta.map(s => `
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.dot}"></span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(s.name)}</div>
+                          <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(s.desc)}</div>
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full shrink-0 ${s.tone}">${s.badge}</span>
+                    </div>`).join('')}
+                </div>
+              </section>
+
+              <!-- Preferred Impact Zones -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#3B6758]">travel_explore</span>Preferred Impact Zones</div>
+                    <div class="text-[11px] text-[#777B8C]">Travel radius &amp; transit preferences</div>
+                  </div>
+                  <span id="radius-badge" class="px-2.5 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold">${fresh.travelRadiusKm || 25} km Corridor</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-base text-[#455E8E] shrink-0">my_location</span>
+                    <div class="text-xs"><strong class="text-[#25283B]">Base:</strong> <span class="text-[#777B8C]">${window.MulaAPI.escapeHtml(fresh.preferredHub || 'Klang Valley')} / UM Campus</span></div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-[#E4F3EA] border border-[#BCEBD8] flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-base text-[#234e41] shrink-0">directions_bus</span>
+                    <div class="text-xs font-bold text-[#234e41]">Free MULA Shuttle</div>
+                  </div>
+                </div>
+                <button id="btn-adjust-radius" class="text-[11px] font-bold text-[#455E8E] hover:underline">Adjust Radius</button>
+                <div id="radius-editor" class="hidden space-y-2">
+                  <label class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wide">Travel radius (km)</label>
+                  <div class="flex gap-2">
+                    <input id="radius-input" type="number" min="1" max="100" value="${fresh.travelRadiusKm || 25}" class="w-28 p-3 rounded-2xl bg-[#F8F9FE] border border-slate-200 text-xs text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+                    <button id="radius-editor-save" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 transition">Update</button>
+                    <button id="radius-editor-cancel" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Cancel</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Field Logistics Pack -->
+              <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">work</span>Field Logistics Pack</div>
+                    <div class="text-[11px] text-[#777B8C]">Pre-filled for rapid 1-click drive signups</div>
+                  </div>
+                  <a href="./settings.html" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1 hover:bg-[#AFC8FF]/30 transition shrink-0"><span class="material-symbols-outlined text-xs">edit</span>Edit</a>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-[#455E8E]">checkroom</span><span class="text-xs font-bold text-[#25283B]">Apparel Size</span></div>
+                    <span class="text-xs text-[#777B8C]">Adult Unisex (<strong class="text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.tshirtSize)}</strong>)</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-[#455E8E]">restaurant</span><span class="text-xs font-bold text-[#25283B]">Dietary Specs</span></div>
+                    <span class="text-xs text-[#3B6758] font-extrabold">${window.MulaAPI.escapeHtml(fresh.dietaryPref)}${fresh.allergies && fresh.allergies !== 'None' ? ' (No ' + window.MulaAPI.escapeHtml(fresh.allergies) + ')' : ''}</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-red-500">emergency</span><span class="text-xs font-bold text-[#25283B]">Emergency Contact</span></div>
+                      <span class="text-xs text-[#777B8C]">Next of Kin</span>
+                    </div>
+                    <div class="pl-7 pt-1 text-xs"><strong class="text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.fullName)}</strong> <span class="text-[#777B8C]">• On file via MULA registration</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- ============ SAVE PROFILE CHANGES (floating) ============ -->
+          <div class="flex justify-end pb-2">
+            <button id="btn-save-changes" class="px-6 py-3 rounded-full bg-[#25283B] text-white text-sm font-extrabold shadow-lg inline-flex items-center gap-2 hover:opacity-90 transition"><span class="material-symbols-outlined text-base">save</span>Save Profile Changes</button>
+          </div>
+        `;
+        wireEvents();
+      }
+
+      // ================= BEHAVIOUR =================
+      function saveCausesToBackend(newCauses) {
+        return window.MulaAPI.request('/users/settings', {
+          method: 'POST',
+          body: { userId: fresh.userId, fullName: fresh.fullName, phone: fresh.phone,
+                  preferredHub: fresh.preferredHub, tshirtSize: fresh.tshirtSize,
+                  dietaryPref: fresh.dietaryPref, allergies: fresh.allergies,
+                  dietaryNotes: fresh.dietaryNotes || '', interests: newCauses.join(',') }
+        });
+      }
+
+      async function persistCauses(newCauses, successMsg) {
+        try {
+          const updated = await saveCausesToBackend(newCauses);
+          if (updated && updated.interests) {
+            causes = updated.interests.split(',').map(i => i.trim()).filter(Boolean);
+          } else {
+            causes = newCauses;
+          }
+          if (updated && updated.synergyScore !== undefined) fresh.synergyScore = updated.synergyScore;
+          render();
+          window.MulaAPI.showToast(successMsg || 'Causes updated!', 'success');
+        } catch (err) {
+          window.MulaAPI.showToast(err.message || 'Could not save causes', 'error');
         }
       }
-      if (journey.length === 0) {
-        journey.push({ title: 'No logged initiatives yet', org: 'MULA Partner Programmes', years: '—',
-          body: 'Register for a verified programme to start building your verified volunteering journey.' });
+
+      function toggle(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden');
       }
 
-      document.getElementById('profile-root').innerHTML = `
-        <!-- ============ HERO CARD ============ -->
-        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5 relative overflow-hidden">
-          <div class="absolute -top-16 -left-16 w-72 h-72 rounded-full pointer-events-none opacity-40" style="background: radial-gradient(circle, #AFC8FF66 0%, transparent 70%);"></div>
-          <div class="flex flex-col sm:flex-row items-start gap-5 relative">
-            <div class="relative shrink-0">
-              <div class="w-20 h-20 rounded-3xl overflow-hidden bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8] flex items-center justify-center ring-4 ring-white shadow-md">
-                <span class="font-display font-extrabold text-3xl text-[#25283B]">${initials}</span>
-              </div>
-              <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#BCEBD8] border-2 border-white flex items-center justify-center" title="Verified volunteer">
-                <span class="material-symbols-outlined text-xs text-[#234e41]">verified</span>
-              </span>
-            </div>
-            <div class="flex-1 space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.fullName)}</h1>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-extrabold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">sync</span>UM (HEPA) Synced</span>
-              </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-bold">${window.MulaAPI.escapeHtml(fresh.badgeTitle || 'Youth Ambassador')}</span>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#777B8C] pt-0.5">
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">badge</span>MULA-${window.MulaAPI.escapeHtml(fresh.userId)} <span class="material-symbols-outlined text-xs text-[#455E8E]">content_copy</span></span>
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">school</span>Universiti Malaya</span>
-                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm text-[#455E8E]">location_on</span>${window.MulaAPI.escapeHtml(fresh.preferredHub || 'Klang Valley')}</span>
-              </div>
-              <p class="text-xs text-[#777B8C] leading-relaxed max-w-xl pt-0.5">Passionate about ${window.MulaAPI.escapeHtml((causeChips[0] || 'community').toLowerCase())} and youth-led initiatives across Klang Valley. Verified volunteer with ${fresh.totalHours || 0} total hours logged.</p>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
-              <a href="./settings.html" class="px-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] shadow-sm inline-flex items-center gap-1.5 hover:bg-[#F4F2FF] transition"><span class="material-symbols-outlined text-sm">edit</span>Edit Profile</a>
-              <a href="./settings.html" class="px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 hover:opacity-90 transition"><span class="material-symbols-outlined text-sm">save</span>Save Preferences</a>
-            </div>
-          </div>
+      function wireEvents() {
+        // Copy volunteer ID
+        document.getElementById('id-chip')?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(`MULA-${fresh.userId}`);
+            window.MulaAPI.showToast('Volunteer ID copied to clipboard', 'success');
+          } catch (e) {
+            window.MulaAPI.showToast('Could not copy ID', 'error');
+          }
+        });
 
-          <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/40 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-full bg-[#CBB8F2]/50 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">auto_awesome</span></span>
-              <div>
-                <div class="text-sm font-extrabold text-[#25283B] inline-flex items-center gap-2">${score}% Profile Synergy with RAFIQ <span class="px-2 py-0.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[9px] font-extrabold">Ultra Match Ready</span></div>
-                <div class="text-[11px] text-[#777B8C]">Quick prompt hint: Add your latest public speaking certification to boost leadership matches</div>
-              </div>
-            </div>
-            <div class="text-right min-w-[140px]">
-              <div class="text-[10px] font-bold text-[#777B8C]">Synergy Score <span class="text-[#25283B] font-extrabold">${score}%</span></div>
-              <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden mt-1"><div class="h-full rounded-full bg-gradient-to-r from-[#AFC8FF] via-[#CBB8F2] to-[#BCEBD8]" style="width:${score}%"></div></div>
-            </div>
-          </div>
-        </section>
+        // Save Preferences / Save Profile Changes → persist profile to backend
+        const saveAll = async () => {
+          try {
+            await saveCausesToBackend(causes);
+            window.MulaAPI.showToast('Profile changes saved!', 'success');
+          } catch (err) {
+            window.MulaAPI.showToast(err.message || 'Could not save profile', 'error');
+          }
+        };
+        document.getElementById('btn-save-prefs')?.addEventListener('click', saveAll);
+        document.getElementById('btn-save-changes')?.addEventListener('click', saveAll);
 
-        <!-- ============ 2x2 GRID ============ -->
-        <div class="grid md:grid-cols-2 gap-6 mula-stagger">
+        // Causes editor
+        document.getElementById('btn-customize-causes')?.addEventListener('click', () => {
+          toggle('causes-editor');
+        });
+        document.getElementById('btn-add-cause')?.addEventListener('click', () => {
+          const editor = document.getElementById('causes-editor');
+          editor.classList.remove('hidden');
+          const input = document.getElementById('causes-input');
+          input.value = (input.value.trim().replace(/,\s*$/, '') + (input.value.trim() ? ', ' : '')).replace(/^\s+/, '');
+          input.focus();
+        });
+        document.getElementById('causes-editor-cancel')?.addEventListener('click', () => {
+          document.getElementById('causes-editor').classList.add('hidden');
+          document.getElementById('causes-input').value = causes.join(', ');
+        });
+        document.getElementById('causes-editor-save')?.addEventListener('click', () => {
+          const newCauses = document.getElementById('causes-input').value.split(',').map(s => s.trim()).filter(Boolean);
+          if (!newCauses.length) { window.MulaAPI.showToast('Add at least one cause', 'error'); return; }
+          persistCauses(newCauses, 'Causes updated!');
+        });
+        root.querySelectorAll('.cause-remove').forEach(btn => btn.addEventListener('click', () => {
+          const remaining = causes.filter(c => c !== btn.dataset.cause);
+          if (!remaining.length) { window.MulaAPI.showToast('Keep at least one cause', 'error'); return; }
+          persistCauses(remaining, 'Cause removed');
+        }));
 
-          <!-- My Causes & Passions -->
-          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#3B6758]">eco</span>My Causes &amp; Passions</div>
-                <div class="text-[11px] text-[#777B8C]">Primary missions prioritized during automated drive dispatch</div>
-              </div>
-              <a href="./settings.html" class="text-[10px] font-bold text-[#455E8E] inline-flex items-center gap-1 hover:underline shrink-0"><span class="material-symbols-outlined text-xs">edit</span>Customize</a>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${causeChips.map(c => `
-                <span class="px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 ${CAUSE_TONES[c] || 'bg-[#F4F2FF] text-[#25283B]'}">
-                  <span class="material-symbols-outlined text-xs">${CAUSE_ICONS[c] || 'eco'}</span>${window.MulaAPI.escapeHtml(c)}
-                </span>`).join('')}
-              <span class="px-3 py-1.5 rounded-full text-xs font-bold text-[#777B8C] border border-dashed border-slate-300">+ Add Cause</span>
-            </div>
-          </section>
+        // Skills editor (persisted locally per browser)
+        const persistSkills = () => localStorage.setItem(SKILLS_KEY, JSON.stringify(skills));
+        document.getElementById('btn-add-skill')?.addEventListener('click', () => {
+          toggle('skill-editor');
+          document.getElementById('skill-name-input')?.focus();
+        });
+        document.getElementById('skill-editor-cancel')?.addEventListener('click', () => toggle('skill-editor'));
+        document.getElementById('skill-editor-save')?.addEventListener('click', () => {
+          const name = document.getElementById('skill-name-input').value.trim();
+          if (!name) { window.MulaAPI.showToast('Enter a skill name', 'error'); return; }
+          const level = document.getElementById('skill-level-input').value;
+          skills.push({ name, meta: 'Added by you', badge: level });
+          persistSkills();
+          render();
+          window.MulaAPI.showToast('Skill added!', 'success');
+        });
+        root.querySelectorAll('.skill-remove').forEach(btn => btn.addEventListener('click', () => {
+          skills.splice(Number(btn.dataset.skillIdx), 1);
+          persistSkills();
+          render();
+          window.MulaAPI.showToast('Skill removed', 'success');
+        }));
 
-          <!-- Availability & Rhythm -->
-          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">schedule</span>Availability &amp; Rhythm</div>
-                <div class="text-[11px] text-[#777B8C]">Target: 2 times/month (~12-16 hrs)</div>
-              </div>
-              <span class="material-symbols-outlined text-base text-[#777B8C]">more_horiz</span>
-            </div>
-            <div class="space-y-2.5">
-              ${slotMeta.map(s => `
-                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.tone.includes('25283B') ? 'bg-[#3B6758]' : 'bg-[#F3C5DB]'}"></span>
-                    <div class="min-w-0">
-                      <div class="text-xs font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(s.name)}</div>
-                      <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(s.desc)}</div>
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full shrink-0 ${s.tone}">${s.badge}</span>
-                </div>`).join('')}
-            </div>
-          </section>
+        // Log Impact editor (persisted locally per browser)
+        document.getElementById('btn-log-impact')?.addEventListener('click', () => toggle('impact-editor'));
+        document.getElementById('impact-editor-cancel')?.addEventListener('click', () => toggle('impact-editor'));
+        document.getElementById('impact-editor-save')?.addEventListener('click', () => {
+          const title = document.getElementById('impact-title-input').value.trim();
+          const org = document.getElementById('impact-org-input').value.trim();
+          const hours = document.getElementById('impact-hours-input').value.trim();
+          if (!title || !org) { window.MulaAPI.showToast('Fill in the role and organisation', 'error'); return; }
+          localJourney.push({ title, org, years: `${new Date().getFullYear()} • ${hours || '?'} Hours`,
+            body: 'Self-logged impact entry — pending verification by your programme organiser.' });
+          localStorage.setItem(JOURNEY_KEY, JSON.stringify(localJourney));
+          render();
+          window.MulaAPI.showToast('Impact entry logged!', 'success');
+        });
+        root.querySelectorAll('.journey-remove').forEach(btn => btn.addEventListener('click', () => {
+          localJourney.splice(Number(btn.dataset.journeyIdx), 1);
+          localStorage.setItem(JOURNEY_KEY, JSON.stringify(localJourney));
+          render();
+          window.MulaAPI.showToast('Entry removed', 'success');
+        }));
 
-          <!-- Skills & Field Capabilities -->
-          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">psychology</span>Skills &amp; Field Capabilities</div>
-                <div class="text-[11px] text-[#777B8C]">Verified skillsets assessed for specialist team roles</div>
-              </div>
-              <a href="./settings.html" class="text-[10px] font-bold text-[#455E8E] inline-flex items-center gap-1 hover:underline shrink-0"><span class="material-symbols-outlined text-xs">add_circle</span>Add Skill</a>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-2.5">
-              ${skills.map(s => `
-                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-start gap-2.5">
-                  <span class="w-8 h-8 rounded-full ${s.tone} flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-sm">verified</span></span>
-                  <div class="min-w-0">
-                    <div class="text-xs font-extrabold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(s.name)}</div>
-                    <div class="text-[10px] text-[#777B8C]">${window.MulaAPI.escapeHtml(s.meta)}</div>
-                  </div>
-                  <span class="ml-auto px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${s.tone}">${s.badge}</span>
-                </div>`).join('')}
-            </div>
-          </section>
+        // Adjust Radius editor → persists via onboarding endpoint
+        document.getElementById('btn-adjust-radius')?.addEventListener('click', () => toggle('radius-editor'));
+        document.getElementById('radius-editor-cancel')?.addEventListener('click', () => toggle('radius-editor'));
+        document.getElementById('radius-editor-save')?.addEventListener('click', async () => {
+          const km = parseInt(document.getElementById('radius-input').value, 10);
+          if (!km || km < 1 || km > 100) { window.MulaAPI.showToast('Enter a radius between 1 and 100 km', 'error'); return; }
+          try {
+            const updated = await window.MulaAPI.request('/users/onboarding', { method: 'POST', body: {
+              userId: fresh.userId, fullName: fresh.fullName, phone: fresh.phone,
+              icNumber: fresh.icNumber || '', tshirtSize: fresh.tshirtSize,
+              interests: causes.join(','), preferredHub: fresh.preferredHub,
+              travelRadiusKm: km, availability: fresh.availability,
+              dietaryPref: fresh.dietaryPref, allergies: fresh.allergies,
+              dietaryNotes: fresh.dietaryNotes || ''
+            }});
+            if (updated && updated.travelRadiusKm !== undefined) fresh.travelRadiusKm = updated.travelRadiusKm;
+            render();
+            window.MulaAPI.showToast('Travel radius updated!', 'success');
+          } catch (err) {
+            window.MulaAPI.showToast(err.message || 'Could not update radius', 'error');
+          }
+        });
+      }
 
-          <!-- Preferred Impact Zones -->
-          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#3B6758]">travel_explore</span>Preferred Impact Zones</div>
-                <div class="text-[11px] text-[#777B8C]">Travel radius &amp; transit preferences</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[10px] font-extrabold">${fresh.travelRadiusKm || 25} km Corridor</span>
-            </div>
-            <div class="space-y-2.5">
-              <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-base text-[#455E8E] shrink-0">my_location</span>
-                <div class="text-xs"><strong class="text-[#25283B]">Base:</strong> <span class="text-[#777B8C]">${window.MulaAPI.escapeHtml(fresh.preferredHub || 'Klang Valley')} / UM Campus</span></div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-[#E4F3EA] border border-[#BCEBD8] flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-base text-[#234e41] shrink-0">directions_bus</span>
-                <div class="text-xs font-bold text-[#234e41]">Free MULA Shuttle</div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ============ Volunteering Journey & Impact + Field Logistics Pack ============ -->
-        <div class="grid md:grid-cols-2 gap-6 items-start">
-          <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">timeline</span>Volunteering Journey &amp; Impact</div>
-                <div class="text-[11px] text-[#777B8C]">Verified service record synced with students co-curricular records</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#25283B] text-[10px] font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">description</span>Log Impact</span>
-            </div>
-            <div class="space-y-4 relative">
-              ${journey.map((j, i) => `
-                <div class="relative pl-6 ${i < journey.length - 1 ? 'pb-4' : ''}">
-                  ${i < journey.length - 1 ? '<span class="absolute left-[5px] top-5 bottom-0 w-px bg-slate-200"></span>' : ''}
-                  <span class="absolute left-0 top-1 w-3 h-3 rounded-full border-2 ${j.status === 'CHECKED_IN' ? 'bg-[#BCEBD8] border-[#3B6758]' : 'bg-[#AFC8FF] border-[#455E8E]'}"></span>
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="text-sm font-extrabold text-[#25283B]">${window.MulaAPI.escapeHtml(j.title)}</div>
-                    <span class="text-[10px] font-bold text-[#777B8C] shrink-0">${window.MulaAPI.escapeHtml(j.years)}</span>
-                  </div>
-                  <div class="text-[11px] font-bold text-[#455E8E]">${window.MulaAPI.escapeHtml(j.org)}</div>
-                  <p class="text-[11px] text-[#777B8C] leading-relaxed">${window.MulaAPI.escapeHtml(j.body)}</p>
-                </div>`).join('')}
-            </div>
-          </section>
-
-          <section class="space-y-4">
-            <!-- Field Logistics Pack -->
-            <div class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#455E8E]">work</span>Field Logistics Pack</div>
-                  <div class="text-[11px] text-[#777B8C]">Pre-filled for rapid 1-click drive signups</div>
-                </div>
-                <a href="./settings.html" class="text-[10px] font-bold text-[#455E8E] inline-flex items-center gap-1 hover:underline shrink-0"><span class="material-symbols-outlined text-xs">edit</span>Edit</a>
-              </div>
-              <div class="space-y-2.5">
-                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-[#455E8E]">checkroom</span><span class="text-xs font-bold text-[#25283B]">Apparel Size</span></div>
-                  <span class="text-xs text-[#777B8C]">Adult Unisex (<strong class="text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.tshirtSize)}</strong>)</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-[#455E8E]">restaurant</span><span class="text-xs font-bold text-[#25283B]">Dietary Specs</span></div>
-                  <span class="text-xs text-[#3B6758] font-extrabold">${window.MulaAPI.escapeHtml(fresh.dietaryPref)}${fresh.allergies && fresh.allergies !== 'None' ? ' (No ' + window.MulaAPI.escapeHtml(fresh.allergies) + ')' : ''}</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-red-500">emergency</span><span class="text-xs font-bold text-[#25283B]">Emergency Contact</span></div>
-                  <span class="text-xs text-[#777B8C]">Next of Kin</span>
-                </div>
-                <div class="px-3.5 pb-1 text-xs"><strong class="text-[#25283B]">${window.MulaAPI.escapeHtml(fresh.fullName)}</strong> <span class="text-[#777B8C]">(Registered via MULA)</span></div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ============ SAVE PROFILE CHANGES (bottom pill) ============ -->
-        <div class="flex justify-end pb-2">
-          <a href="./settings.html" class="px-6 py-3 rounded-full bg-[#25283B] text-white text-sm font-extrabold shadow-lg inline-flex items-center gap-2 hover:opacity-90 transition">Save Profile Changes</a>
-        </div>
-      `;
+      render();
     })();
   </script>
 </body>

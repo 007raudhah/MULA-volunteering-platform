@@ -257,7 +257,8 @@ public class MainServer {
                     String dietaryPref = JsonHelper.extractField(body, "dietaryPref");
                     String allergies = JsonHelper.extractField(body, "allergies");
                     String dietaryNotes = JsonHelper.extractField(body, "dietaryNotes");
-                    Volunteer v = userService.updateSettings(userId, fullName, phone, preferredHub, tshirtSize, dietaryPref, allergies, dietaryNotes);
+                    String interests = JsonHelper.extractField(body, "interests");
+                    Volunteer v = userService.updateSettings(userId, fullName, phone, preferredHub, tshirtSize, dietaryPref, allergies, dietaryNotes, interests);
                     if (v == null) sendError(exchange, 404, "Volunteer not found.");
                     else sendJson(exchange, 200, v.toJson());
                     return;
