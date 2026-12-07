@@ -28,8 +28,15 @@
         <input id="adm-pass" type="password" value="AdminMula2026!" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-white/80 mb-1">6-Digit Authenticator TOTP Code (Demo: <code>123456</code>)</label>
-        <input id="adm-totp" type="text" maxlength="6" value="123456" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-[#BCEBD8]/40 text-center font-mono text-lg tracking-[0.4em] text-[#BCEBD8]" />
+        <label class="block text-xs font-bold text-white/80 mb-1">6-Digit Authenticator TOTP Code</label>
+        <input id="adm-totp" type="text" maxlength="6" placeholder="000000" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-[#BCEBD8]/40 text-center font-mono text-lg tracking-[0.4em] text-[#BCEBD8] placeholder-white/30" />
+        <div class="flex items-center justify-between gap-2 mt-2">
+          <button type="button" id="btn-email-code" class="text-[11px] font-bold text-[#AFC8FF] inline-flex items-center gap-1.5 hover:text-white transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-sm">mark_email_read</span><span id="email-code-label">Get Verification Code from Email</span>
+          </button>
+          <span id="email-code-hint" class="text-[10px] text-white/40">Demo fallback: 123456</span>
+        </div>
+        <div id="email-code-banner" class="hidden mt-2 p-3 rounded-xl bg-[#BCEBD8]/10 border border-[#BCEBD8]/30 text-[11px] text-[#BCEBD8]"></div>
       </div>
       <button type="submit" class="w-full py-3 rounded-full bg-[#AFC8FF] text-[#25283B] font-extrabold text-sm hover:opacity-95 transition cursor-pointer">
         Verify 2FA & Enter Command Suite
@@ -39,6 +46,34 @@
 
   <script src="../shared/api.js"></script>
   <script>
+    // "Get Verification Code from Email" — requests a 6-digit 2FA code for the entered admin email
+    document.getElementById('btn-email-code').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-email-code');
+      const label = document.getElementById('email-code-label');
+      const banner = document.getElementById('email-code-banner');
+      const email = document.getElementById('adm-email').value.trim();
+      if (!email) { window.MulaAPI.showToast('Enter your admin email first', 'error'); return; }
+      btn.disabled = true;
+      label.textContent = 'Sending...';
+      try {
+        const res = await window.MulaAPI.request('/admin/request-otp', {
+          method: 'POST',
+          body: { email }
+        });
+        // Demo mode: the "emailed" code is surfaced so it can be pasted into the TOTP box
+        document.getElementById('adm-totp').value = res.demoOtp;
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<span class="font-bold">Code sent to ${window.MulaAPI.escapeHtml(email)}</span> — valid for 10 minutes. Demo delivery: <code class="font-mono font-bold tracking-widest">${window.MulaAPI.escapeHtml(res.demoOtp)}</code> (pre-filled).`;
+        window.MulaAPI.showToast(res.message || 'Verification code sent!', 'success');
+        label.textContent = 'Resend Code';
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+        label.textContent = 'Get Verification Code from Email';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {

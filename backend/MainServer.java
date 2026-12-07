@@ -345,6 +345,11 @@ public class MainServer {
                     sendJson(exchange, 200, admin.toJson());
                     return;
                 }
+                if ("/api/admin/request-otp".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    sendJson(exchange, 200, adminNgoService.requestAdminOtp(email));
+                    return;
+                }
                 if ("/api/admin/overview".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, adminNgoService.getAdminOverviewJson());
                     return;

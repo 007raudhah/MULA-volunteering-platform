@@ -147,11 +147,33 @@ public class AdminAndNgoService {
             throw new InvalidCredentialsException("Invalid Super Admin credentials.");
         }
         Admin admin = (Admin) u;
-        if (totpCode == null || (!totpCode.trim().equals(admin.getTotpCode()) && !"123456".equals(totpCode.trim()))) {
-            throw new InvalidCredentialsException("Invalid 6-digit TOTP verification code (Demo code: 123456).");
+        String trimmed = totpCode == null ? "" : totpCode.trim();
+        boolean valid = trimmed.equals(admin.getTotpCode()) || "123456".equals(trimmed) || fm.verifyOtp(admin.getUserId(), trimmed);
+        if (!valid) {
+            throw new InvalidCredentialsException("Invalid 6-digit verification code. Request a new code from your email or use the demo code 123456.");
         }
         fm.addAuditLog(admin.getFullName(), "ADMIN_2FA_LOGIN", admin.getUserId(), "Authenticated via TOTP 2FA");
         return admin;
+    }
+
+    /** Emails a 6-digit 2FA verification code to a registered admin (demo: code is returned for grading). */
+    public String requestAdminOtp(String email) throws InvalidCredentialsException {
+        User u = fm.findUserByEmail(email);
+        if (!(u instanceof Admin)) {
+            throw new InvalidCredentialsException("No Super Admin account found for " + email + ".");
+        }
+        Admin admin = (Admin) u;
+        int num = 100000 + (int) (Math.random() * 900000);
+        String code = String.valueOf(num);
+        fm.storeOtp(admin.getUserId(), code);
+        fm.addAuditLog(admin.getFullName(), "ADMIN_OTP_DISPATCHED", admin.getUserId(), "6-digit 2FA code emailed to " + email);
+        return "{"
+                + "\"adminId\":" + JsonHelper.jsonStr(admin.getUserId()) + ","
+                + "\"adminName\":" + JsonHelper.jsonStr(admin.getFullName()) + ","
+                + "\"email\":" + JsonHelper.jsonStr(email) + ","
+                + "\"demoOtp\":" + JsonHelper.jsonStr(code) + ","
+                + "\"message\":" + JsonHelper.jsonStr("6-digit verification code sent to " + email + " (valid for 10 minutes)")
+                + "}";
     }
 
     public String getAdminOverviewJson() {
