@@ -722,6 +722,11 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                   </a>
                 </div>
               </div>
+
+              <a href="${base}/member3-admin-ngo/admin-settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[15px] transition ${activeKey === 'settings' ? 'bg-[#BCEBD8]/70 text-[#234e41] font-semibold' : 'text-[#3A3E52] hover:bg-slate-50 font-semibold'}">
+                <span class="material-symbols-outlined text-[20px] ${activeKey === 'settings' ? 'text-[#234e41]' : 'text-[#4A4E62]'}">settings</span>
+                <span>Settings</span>
+              </a>
             </nav>
           </div>
         </aside>

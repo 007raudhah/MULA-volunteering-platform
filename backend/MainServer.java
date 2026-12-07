@@ -478,6 +478,29 @@ public class MainServer {
                     else sendJson(exchange, 200, v.toJson());
                     return;
                 }
+                if ("/api/admin/audit-logs".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    StringBuilder sb = new StringBuilder("[");
+                    int start = Math.max(0, fileManager.auditLogCount - 300);
+                    int idx = 0;
+                    for (int i = fileManager.auditLogCount - 1; i >= start; i--) {
+                        if (idx > 0) sb.append(",");
+                        sb.append(fileManager.auditLogs[i].toJson());
+                        idx++;
+                    }
+                    sb.append("]");
+                    sendJson(exchange, 200, sb.toString());
+                    return;
+                }
+                if ("/api/admin/settings".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String fullName = JsonHelper.extractField(body, "fullName");
+                    String phone = JsonHelper.extractField(body, "phone");
+                    String department = JsonHelper.extractField(body, "department");
+                    Admin a = adminNgoService.updateAdminSettings(userId, fullName, phone, department, JsonHelper.extractField(body, "adminName"));
+                    if (a == null) sendError(exchange, 404, "Admin not found.");
+                    else sendJson(exchange, 200, a.toJson());
+                    return;
+                }
                 if ("/api/admin/programme-directory".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, adminNgoService.getProgrammeDirectoryJson());
                     return;

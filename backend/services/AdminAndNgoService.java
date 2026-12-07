@@ -1003,6 +1003,25 @@ public class AdminAndNgoService {
     }
 
     /**
+     * POST /api/admin/settings — updates the logged-in admin's own profile
+     * (name, phone, department). Email is fixed at provisioning.
+     */
+    public synchronized Admin updateAdminSettings(String userId, String fullName, String phone, String department, String adminName)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Admin)) return null;
+        Admin a = (Admin) u;
+        if (fullName != null && !fullName.trim().isEmpty()) a.setFullName(fullName.trim());
+        if (phone != null) a.setPhone(phone.trim());
+        if (department != null && !department.trim().isEmpty()) a.setDepartment(department.trim());
+        fm.saveUsers();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? a.getFullName() : adminName,
+                "ADMIN_SETTINGS_UPDATED", a.getUserId(),
+                "Profile settings updated (name/phone/department)");
+        return a;
+    }
+
+    /**
      * GET /api/admin/programme-directory — one row per APPROVED (verified) programme
      * with NGO partner info, capacity, dates, and preparation status. Feeds the
      * Programme Directory page that gates the preparation summary page.

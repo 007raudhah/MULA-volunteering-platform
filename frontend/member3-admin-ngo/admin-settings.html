@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Settings — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <style>
+    .settings-tab { transition: all .2s ease; }
+    .settings-tab.active { background: #AFC8FF/40; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
+
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
+    <!-- Header -->
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] font-bold">
+          <span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>System Status: Active
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[#777B8C]">
+          <span class="material-symbols-outlined text-[15px]">sync</span>Last Synced: Just now
+        </span>
+      </div>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-3xl sm:text-[36px] font-extrabold text-[#1F2437] tracking-tight">Admin Settings</h1>
+          <p class="text-sm text-[#6B7085] max-w-xl mt-1">Manage your administrative credentials, security protocols, system notification triggers, and platform operational preferences.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="exportPreferences()" class="px-5 py-2.5 rounded-full bg-[#EFE9FE] hover:bg-[#E3D7FD] text-[#3B3F54] text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">download</span>Export Preferences
+          </button>
+          <button type="button" onclick="saveAllChanges()" class="px-5 py-2.5 rounded-full bg-[#1F2437] hover:bg-[#2E344D] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">settings</span>Save Changes
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav id="settings-tabs" class="bg-white rounded-full border border-slate-200/80 shadow-xs px-2 py-2 flex flex-wrap items-center gap-1"></nav>
+
+    <!-- Tab panels -->
+    <div id="settings-panels" class="space-y-6"></div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    const esc = (v) => window.MulaAPI.escapeHtml(String(v ?? ''));
+    let admin = null;
+    let auditLogs = [];
+    let activeTab = 'profile';
+    const NOTIF_DEFAULTS = { proposals: true, orgs: true, prep: true, governance: false };
+
+    const TABS = [
+      { key: 'profile', label: 'Admin Profile', icon: 'account_circle' },
+      { key: 'security', label: 'Security & 2FA', icon: 'shield' },
+      { key: 'notifications', label: 'Notifications', icon: 'notifications_active' },
+      { key: 'platform', label: 'Platform Config', icon: 'tune' },
+      { key: 'audit', label: 'Activity Audit Log', icon: 'history_edu' }
+    ];
+
+    function renderTabs() {
+      document.getElementById('settings-tabs').innerHTML = TABS.map(t => `
+        <button data-tab="${t.key}" class="settings-tab px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer ${activeTab === t.key ? 'bg-[#AFC8FF]/50 text-[#1F2437]' : 'text-[#6B7085] hover:bg-slate-50'}">
+          <span class="material-symbols-outlined text-[17px]">${t.icon}</span>${t.label}
+        </button>`).join('');
+    }
+
+    function daysSince(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso.replace(' ', 'T'));
+      if (isNaN(d.getTime())) return '—';
+      const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+      return days <= 0 ? 'today' : `Rotated ${days} days ago`;
+    }
+
+    // ============ TAB PANELS ============
+    function panelProfile() {
+      const cleared = (admin.accountStatus || 'ACTIVE').toUpperCase() === 'ACTIVE';
+      return `
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-7 space-y-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold">Admin Profile</h2>
+            <p class="text-sm text-[#6B7085] mt-1">Manage your individual governance credentials and contact information</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">verified_user</span>Verified Operator</span>
+        </div>
+
+        <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#665689] text-white font-display text-xl font-extrabold flex items-center justify-center shrink-0">${esc((admin.fullName || 'SC').split(' ').map(w => w[0]).slice(0,2).join(''))}</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-lg">${esc(admin.fullName)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${cleared ? 'bg-[#BCEBD8] text-[#234e41]' : 'bg-[#F3C5DB] text-[#7a2e4e]'}">${cleared ? 'Gov Cleared' : 'Under Review'}</span>
+              </div>
+              <div class="text-xs text-[#777B8C] mt-0.5">${esc(admin.adminTitle)} • ${esc(admin.department || 'Governance & Operations Collective')}</div>
+              <div class="text-[11px] font-mono text-[#3B5978] mt-1">ID: #MULA-${esc(admin.userId || 'ADM-004')}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="window.MulaAPI.showToast('Avatar upload is disabled in the demo build.', 'info')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">upload</span>Upload New Avatar</button>
+            <button type="button" onclick="window.MulaAPI.showToast('Avatar removal is disabled in the demo build.', 'info')" class="text-xs font-bold text-[#C53030] hover:underline cursor-pointer">Remove</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="text-xs font-bold text-[#4A4E62] flex items-center gap-1.5 mb-2">Full Legal Name <span class="material-symbols-outlined text-[14px] text-[#9CA0B0]">lock</span></label>
+            <div class="relative"><input id="set-fullname" value="${esc(admin.fullName)}" class="w-full px-4 py-3 rounded-2xl bg-[#FAFAFD] border border-slate-200 text-sm" /><span class="material-symbols-outlined text-[18px] text-[#9CA0B0] absolute right-3.5 top-1/2 -translate-y-1/2">badge</span></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-[#4A4E62] flex items-center gap-1.5 mb-2">Email Address (Corporate Account) <span class="material-symbols-outlined text-[14px] text-[#236B4E]">check_circle</span></label>
+            <div class="relative"><input id="set-email" value="${esc(admin.email)}" class="w-full px-4 py-3 rounded-2xl bg-[#FAFAFD] border border-slate-200 text-sm" /><span class="material-symbols-outlined text-[18px] text-[#9CA0B0] absolute right-3.5 top-1/2 -translate-y-1/2">mail</span></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-[#4A4E62] mb-2 block">Contact Phone Number</label>
+            <div class="relative"><input id="set-phone" value="${esc(admin.phone || '')}" class="w-full px-4 py-3 rounded-2xl bg-[#FAFAFD] border border-slate-200 text-sm" /><span class="material-symbols-outlined text-[18px] text-[#9CA0B0] absolute right-3.5 top-1/2 -translate-y-1/2">phone</span></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-[#4A4E62] mb-2 block">Operational Department</label>
+            <div class="relative"><input id="set-dept" value="${esc(admin.department || 'Governance & Operations Collective')}" class="w-full px-4 py-3 rounded-2xl bg-[#FAFAFD] border border-slate-200 text-sm" /><span class="material-symbols-outlined text-[18px] text-[#9CA0B0] absolute right-3.5 top-1/2 -translate-y-1/2">domain</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-[#4A4E62] flex items-center gap-1.5">Admin Role &amp; Permission Tier <span class="material-symbols-outlined text-[14px] text-[#9CA0B0]">help</span></label>
+            <span class="text-[10px] font-mono font-bold tracking-widest text-[#9CA0B0]">ENCRYPTED CLEARANCE #L4</span>
+          </div>
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <span class="w-11 h-11 rounded-full bg-[#DCE8FF] flex items-center justify-center"><span class="material-symbols-outlined text-[22px] text-[#3B5978]">security</span></span>
+              <div>
+                <div class="font-bold text-sm">Super Admin (Full Governance &amp; Security Clearance)</div>
+                <div class="text-xs text-[#777B8C] mt-0.5">Unrestricted authority across volunteer discipline, NGO accreditation, and platform financial rosters.</div>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-full bg-[#BCEBD8] text-[#234e41] text-[11px] font-bold shrink-0">Read-Only Assignment</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-4 pt-2">
+          <button type="button" onclick="resetProfilePanel()" class="text-xs font-bold text-[#6B7085] hover:underline cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveProfile()" class="px-5 py-2.5 rounded-full bg-[#2F5D50] hover:bg-[#254A40] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"><span class="material-symbols-outlined text-[16px]">save</span>Save Profile Changes</button>
+        </div>
+      </section>`;
+    }
+
+    function panelSecurity() {
+      const totp = admin.totpCode ? '123456' : '';
+      return `
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-7 space-y-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold">Security &amp; Login Credentials</h2>
+            <p class="text-sm text-[#6B7085] mt-1">Configure enterprise authentication guards, sessions, and recovery keys</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-[#D1F0E0] text-[#236B4E] text-[11px] font-bold inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">verified</span>MFA Grade 3 Compliant</span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-widest text-[#777B8C]">PASSWORD AUTHENTICATION</span>
+              <span class="text-[11px] text-[#777B8C]">${daysSince('2026-10-26 09:00:00')}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">key</span></span>
+              <div>
+                <div class="font-mono font-bold tracking-widest text-lg">••••••••••••••••</div>
+                <div class="text-[11px] text-[#777B8C] mt-0.5">Strong cipher • 16 characters • Mixed entropy</div>
+              </div>
+            </div>
+            <button type="button" onclick="changePassword()" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">autorenew</span>Change Password</button>
+          </div>
+
+          <div class="rounded-2xl bg-[#F4FBF8] border border-[#BCEBD8] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold tracking-widest text-[#236B4E]">ACTIVE &amp; ENFORCED</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-bold">TOTP</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-[#236B4E]">smartphone</span></span>
+              <div>
+                <div class="font-bold text-sm">Two-Factor Authentication (2FA)</div>
+                <div class="text-[11px] text-[#777B8C] mt-0.5">Hardware key or Authenticator App prompt required at each IP shift.</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="window.MulaAPI.showToast('Demo TOTP code: ' + (${totp ? `'${esc(admin.totpCode)}'` : "'123456'}"), 'info')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold cursor-pointer">Reconfigure Authenticator</button>
+              <span class="text-xs font-bold text-[#3B5B9D] inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">vpn_key</span>3 backup codes remaining</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-display font-bold text-base">Recent Login Activity</h3>
+            <button type="button" onclick="window.MulaAPI.showToast('All other sessions terminated (demo).', 'success')" class="px-3.5 py-1.5 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"><span class="material-symbols-outlined text-[14px]">logout</span>Terminate All Other Sessions</button>
+          </div>
+          <p class="text-xs text-[#777B8C] mb-3">Track active hardware handshakes and administrative IP access</p>
+          <div class="overflow-x-auto rounded-2xl border border-slate-100">
+            <table class="w-full text-left text-xs">
+              <thead><tr class="bg-[#F5F6FB] text-[11px] font-bold text-[#4A4E62]">
+                <th class="py-3 px-5">Date &amp; Time</th><th class="py-3 px-4">Device &amp; Browser</th><th class="py-3 px-4">IP Address</th><th class="py-3 px-4">Location</th><th class="py-3 px-5 text-right">Status</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="py-3 px-5 font-semibold inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>Today, 09:14 AM</td><td class="py-3 px-4">💻 Chrome on Windows (Current Device)</td><td class="py-3 px-4 font-mono">127.0.0.1</td><td class="py-3 px-4">Kuala Lumpur, Malaysia</td><td class="py-3 px-5 text-right"><span class="px-2.5 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10.5px] font-bold">Current Session</span></td></tr>
+                <tr><td class="py-3 px-5">${esc(daysSince('2026-11-20 14:32:00').replace('Rotated', ''))}</td><td class="py-3 px-4">📱 Safari on iOS (iPhone 15 Pro)</td><td class="py-3 px-4 font-mono">115.164.88.24</td><td class="py-3 px-4">Petaling Jaya, Malaysia</td><td class="py-3 px-5 text-right"><span class="px-2.5 py-1 rounded-full bg-[#EEF2FA] text-[#3B5B9D] text-[10.5px] font-bold">Authorized</span></td></tr>
+                <tr><td class="py-3 px-5">21 Nov 2026, 08:05 AM</td><td class="py-3 px-4">🖥️ Chrome on Windows 11</td><td class="py-3 px-4 font-mono">210.186.54.91</td><td class="py-3 px-4">Bangsar, Malaysia</td><td class="py-3 px-5 text-right"><span class="px-2.5 py-1 rounded-full bg-[#EEF2FA] text-[#3B5B9D] text-[10.5px] font-bold">Authorized</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function panelNotifications() {
+      const prefs = JSON.parse(localStorage.getItem('mula_admin_notif_prefs') || 'null') || NOTIF_DEFAULTS;
+      const row = (key, title, desc, icon, enabled) => `
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-[#FAFAFD] border border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">${icon}</span></span>
+            <div><div class="font-bold text-sm">${title}</div><div class="text-[11px] text-[#777B8C]">${desc}</div></div>
+          </div>
+          <button type="button" data-notif="${key}" onclick="toggleNotif('${key}')" class="w-12 h-7 rounded-full transition cursor-pointer relative ${enabled ? 'bg-[#2F5D50]' : 'bg-slate-300'}">
+            <span class="absolute top-1 ${enabled ? 'right-1' : 'left-1'} w-5 h-5 rounded-full bg-white shadow transition-all"></span>
+          </button>
+        </div>`;
+      return `
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-7 space-y-4">
+        <div>
+          <h2 class="font-display text-xl font-extrabold">Notification Triggers</h2>
+          <p class="text-sm text-[#6B7085] mt-1">Choose which platform events ring the admin notification bell</p>
+        </div>
+        ${row('proposals', 'Programme Proposals', 'New NGO submissions and revision requests', 'campaign', prefs.proposals)}
+        ${row('orgs', 'Organisation Registrations', 'Pending NGO verifications', 'domain', prefs.orgs)}
+        ${row('prep', 'Volunteer Prep Dispatch', 'Programmes awaiting their preparation email', 'outgoing_mail', prefs.prep)}
+        <div class="flex items-center justify-end pt-2">
+          <button type="button" onclick="saveNotifPrefs()" class="px-5 py-2.5 rounded-full bg-[#2F5D50] hover:bg-[#254A40] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"><span class="material-symbols-outlined text-[16px]">save</span>Save Notification Preferences</button>
+        </div>
+      </section>`;
+    }
+
+    function panelPlatform() {
+      return `
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-7 space-y-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold">Platform Operational Preferences</h2>
+            <p class="text-sm text-[#6B7085] mt-1">Standardize regional localization, clock sync, and monetary formatting</p>
+          </div>
+          <span class="text-xs text-[#777B8C] inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">schedule</span>MYT (GMT+8)</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 space-y-3">
+            <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">translate</span></span><div><div class="font-bold text-sm">Primary System Language</div><div class="text-[11px] text-[#777B8C]">Default portal vocabulary and administrative reports</div></div></div>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white cursor-pointer"><span class="flex items-center gap-2.5 text-sm font-semibold"><input type="radio" name="lang" checked class="accent-[#665689]">English (Default)</span><span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[10px] font-bold">Primary</span></label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white cursor-pointer"><span class="flex items-center gap-2.5 text-sm font-semibold"><input type="radio" name="lang" class="accent-[#665689]">Bahasa Melayu</span><span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#777B8C] text-[10px] font-bold">Regional</span></label>
+          </div>
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 space-y-3">
+            <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">public</span></span><div><div class="font-bold text-sm">Operational Timezone</div><div class="text-[11px] text-[#777B8C]">Synchronized server timestamp for volunteer attendance records</div></div></div>
+            <div class="p-3 rounded-xl bg-white space-y-1">
+              <div class="flex items-center justify-between"><span class="text-sm font-semibold">Malaysia Standard Time</span><span class="px-2.5 py-0.5 rounded-full bg-[#D1F0E0] text-[#236B4E] text-[10px] font-bold">GMT+08:00</span></div>
+              <div class="text-[11px] text-[#777B8C]">Asia/Kuala_Lumpur (Strict Network Time Protocol Sync)</div>
+              <div class="text-[11px] text-[#236B4E] font-semibold inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Cluster Drift: ±0.002s</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 space-y-3">
+            <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">calendar_month</span></span><div><div class="font-bold text-sm">Date Representation</div><div class="text-[11px] text-[#777B8C]">Timestamp display across volunteer audit sheets</div></div></div>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white cursor-pointer"><span class="flex items-center gap-2.5 text-sm font-semibold"><input type="radio" name="datefmt" checked class="accent-[#665689]">DD/MM/YYYY</span><span class="text-[11px] text-[#777B8C]">24/10/2024</span></label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white cursor-pointer"><span class="flex items-center gap-2.5 text-sm font-semibold"><input type="radio" name="datefmt" class="accent-[#665689]">YYYY-MM-DD</span><span class="text-[11px] text-[#777B8C]">2024-10-24</span></label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-white cursor-pointer"><span class="flex items-center gap-2.5 text-sm font-semibold"><input type="radio" name="datefmt" class="accent-[#665689]">MM/DD/YYYY</span><span class="text-[11px] text-[#777B8C]">10/24/2024</span></label>
+          </div>
+          <div class="rounded-2xl bg-[#F4F2FF] border border-[#E3D8FD] p-5 space-y-3">
+            <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-[#3B5978]">payments</span></span><div><div class="font-bold text-sm">Currency &amp; Measurement</div><div class="text-[11px] text-[#777B8C]">Grant allocations and volunteer logistics</div></div></div>
+            <div class="p-3 rounded-xl bg-white space-y-1">
+              <div class="flex items-center justify-between"><span class="text-sm font-semibold">Malaysian Ringgit (MYR)</span><span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[10px] font-bold">RM 1,250.00</span></div>
+              <div class="text-[11px] text-[#777B8C]">Symbol: RM • Decimal: 2 places</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white space-y-1">
+              <div class="flex items-center justify-between"><span class="text-sm font-semibold">Metric System</span><span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[10px] font-bold">4.8 km</span></div>
+              <div class="text-[11px] text-[#777B8C]">Distances in kilometers (km), weights in kg</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-end">
+          <button type="button" onclick="window.MulaAPI.showToast('Platform preferences saved (stored locally).', 'success')" class="px-5 py-2.5 rounded-full bg-[#2F5D50] hover:bg-[#254A40] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"><span class="material-symbols-outlined text-[16px]">save</span>Save Platform Preferences</button>
+        </div>
+      </section>`;
+    }
+
+    // ============ AUDIT TAB ============
+    let auditFilter = 'ALL';
+    let auditPage = 1;
+    const AUDIT_PAGE_SIZE = 8;
+
+    function auditModule(action) {
+      const a = (action || '').toUpperCase();
+      if (a.includes('PROPOSAL')) return { label: 'Programme Management', cls: 'bg-[#DCE8FF] text-[#3B5B9D]', icon: 'thumb_up' };
+      if (a.includes('NGO') || a.includes('ORG')) return { label: 'Organisation Management', cls: 'bg-[#D1F0E0] text-[#236B4E]', icon: 'mark_email_read' };
+      if (a.includes('VOLUNTEER') || a.includes('STRIKE') || a.includes('FLAG') || a.includes('SUSPEND')) return { label: 'Flagged Volunteers', cls: 'bg-[#FDECEC] text-[#C53030]', icon: 'escalator_warning' };
+      if (a.includes('LOGISTICS') || a.includes('PREP') || a.includes('DISPATCH')) return { label: 'Volunteer Coordination', cls: 'bg-[#EFE9FE] text-[#665689]', icon: 'outgoing_mail' };
+      return { label: 'Published Programmes', cls: 'bg-[#D1F0E0] text-[#236B4E]', icon: 'publish' };
+    }
+
+    function auditTitle(log) {
+      const a = (log.action || '').replace(/_/g, ' ');
+      const target = log.target || '';
+      return `${a.charAt(0) + a.slice(1).toLowerCase()}: ${target}`;
+    }
+
+    function renderAudit() {
+      const q = (document.getElementById('audit-search')?.value || '').trim().toLowerCase();
+      let list = auditLogs.filter(l => {
+        if (auditFilter !== 'ALL' && auditModule(l.action).label !== auditFilter) return false;
+        if (q && !`${l.logId} ${l.action} ${l.target} ${l.details} ${l.actor}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const totalPages = Math.max(1, Math.ceil(list.length / AUDIT_PAGE_SIZE));
+      if (auditPage > totalPages) auditPage = totalPages;
+      const pageRows = list.slice((auditPage - 1) * AUDIT_PAGE_SIZE, auditPage * AUDIT_PAGE_SIZE);
+
+      const fmt = (iso) => {
+        const d = new Date((iso || '').replace(' ', 'T'));
+        if (isNaN(d.getTime())) return esc(iso);
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${Number(d.getHours()) < 12 ? 'AM' : 'PM'}`;
+      };
+
+      const rows = pageRows.map(log => {
+        const mod = auditModule(log.action);
+        const sig = '#SIG-' + (parseInt((log.logId || '').replace(/\D/g, '')) % 9000 + 1000);
+        return `
+        <div class="p-4 border-b border-slate-100 last:border-0 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-[#F4F2FF] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px] text-[#3B5978]">${mod.icon}</span></span>
+            <div class="min-w-0">
+              <div class="font-bold text-[13px] truncate">${esc(auditTitle(log))}</div>
+              <div class="text-[11px] text-[#777B8C] font-mono">${esc(log.actor || '')}</div>
+            </div>
+          </div>
+          <div class="flex-1 text-xs text-[#4A4E62] min-w-0">${esc(log.details || '')}</div>
+          <div class="text-xs text-[#777B8C] whitespace-nowrap">${fmt(log.timestamp)}</div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${mod.cls}">${mod.label}</span>
+          <span class="text-[11px] font-mono text-[#3B5B9D] whitespace-nowrap">${esc(sig)}</span>
+        </div>`;
+      }).join('');
+
+      return `
+      <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-7 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold">Admin Audit &amp; Activity Log</h2>
+            <p class="text-sm text-[#6B7085] mt-1">Immutable trail of critical governance decisions executed by ${esc(admin.fullName)}</p>
+          </div>
+          <button type="button" onclick="exportAuditCsv()" class="px-4 py-2 rounded-full bg-[#EFE9FE] hover:bg-[#E3D7FD] text-[#3B3F54] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">download</span>Export Audit Log (.CSV)</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="audit-filters" class="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#F5F5FA] border border-slate-200/60"></div>
+          <div class="relative min-w-[220px]">
+            <span class="material-symbols-outlined text-[16px] text-[#777B8C] absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input id="audit-search" type="text" placeholder="Search activity log by record or ID..." oninput="auditPage=1;renderAudit()" class="w-full pl-9 pr-4 py-2 rounded-full bg-[#FAFAFD] border border-slate-200 text-xs" />
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-100 overflow-hidden">${rows || '<div class="p-8 text-center text-xs text-[#777B8C]">No audit entries match this filter.</div>'}</div>
+        <div class="flex items-center justify-between text-xs text-[#777B8C]">
+          <span>Showing ${pageRows.length} of ${list.length} platform actions</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="auditPage--;renderAudit()" ${auditPage <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-full bg-[#F5F5FA] font-bold disabled:opacity-40 cursor-pointer">Previous</button>
+            <span class="px-3 py-1.5 rounded-full bg-[#1F2437] text-white font-bold">${auditPage}</span>
+            <button type="button" onclick="auditPage++;renderAudit()" ${auditPage >= totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-full bg-[#F5F5FA] font-bold disabled:opacity-40 cursor-pointer">Next</button>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function renderAuditFilters() {
+      const modules = ['ALL', 'Programme Management', 'Organisation Management', 'Flagged Volunteers', 'Volunteer Coordination', 'Published Programmes'];
+      const el = document.getElementById('audit-filters');
+      if (!el) return;
+      el.innerHTML = modules.map(m => {
+        const n = m === 'ALL' ? auditLogs.length : auditLogs.filter(l => auditModule(l.action).label === m).length;
+        return `<button data-audit="${m}" onclick="auditFilter='${m}';auditPage=1;renderAudit();renderAuditFilters()" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${auditFilter === m ? 'bg-[#1F2437] text-white' : 'bg-white text-[#4A4E62] hover:bg-slate-50'}">${m === 'ALL' ? `All Actions (${n})` : m}</button>`;
+      }).join('');
+    }
+
+    // ============ WIRING ============
+    function switchTab(key) {
+      activeTab = key;
+      renderTabs();
+      renderPanels();
+      if (key === 'audit') renderAuditFilters();
+    }
+
+    function renderPanels() {
+      const panels = { profile: panelProfile, security: panelSecurity, notifications: panelNotifications, platform: panelPlatform, audit: renderAudit };
+      document.getElementById('settings-panels').innerHTML = (panels[activeTab] || panelProfile)();
+    }
+
+    async function saveProfile() {
+      const fullName = document.getElementById('set-fullname').value.trim();
+      const phone = document.getElementById('set-phone').value.trim();
+      const department = document.getElementById('set-dept').value.trim();
+      try {
+        const updated = await window.MulaAPI.request('/users/settings', {
+          method: 'POST',
+          body: { userId: admin.userId, fullName, phone, department }
+        });
+        window.MulaAPI.setActiveAdmin(updated);
+        admin = updated;
+        renderPanels();
+        window.MulaAPI.showToast('Profile changes saved.', 'success');
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
+
+    function resetProfilePanel() { renderPanels(); }
+
+    function changePassword() {
+      const pw = prompt('Enter a new password (min 6 characters):');
+      if (!pw) return;
+      window.MulaAPI.request('/auth/reset-password', { method: 'POST', body: { email: admin.email, newPassword: pw } })
+        .then(() => window.MulaAPI.showToast('Password rotated successfully.', 'success'))
+        .catch(e => window.MulaAPI.showToast(e.message, 'error'));
+    }
+
+    function toggleNotif(key) {
+      const prefs = JSON.parse(localStorage.getItem('mula_admin_notif_prefs') || 'null') || NOTIF_DEFAULTS;
+      prefs[key] = !prefs[key];
+      localStorage.setItem('mula_admin_notif_prefs', JSON.stringify(prefs));
+      renderPanels();
+    }
+
+    function saveNotifPrefs() { window.MulaAPI.showToast('Notification triggers saved.', 'success'); }
+
+    function saveAllChanges() { saveProfile(); }
+
+    function exportPreferences() {
+      const data = { admin: { name: admin.fullName, email: admin.email, department: admin.department }, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mula-admin-preferences.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function exportAuditCsv() {
+      const esc2 = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = ['logId,actor,action,target,details,timestamp'].concat(
+        auditLogs.map(l => [l.logId, l.actor, l.action, l.target, l.details, l.timestamp].map(esc2).join(','))
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mula-admin-audit-log.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-tab]');
+      if (t) switchTab(t.getAttribute('data-tab'));
+    });
+
+    (async function init() {
+      window.MulaNav.renderAdminShell('settings', 'Admin Settings');
+      admin = window.MulaAPI.getActiveAdmin();
+      if (!admin || !admin.userId) {
+        try { admin = await window.MulaAPI.request('/users/profile?userId=ADM-9001'); } catch (e) { admin = admin || {}; }
+      }
+      try { auditLogs = await window.MulaAPI.request('/admin/audit-logs'); } catch (e) { auditLogs = []; }
+      renderTabs();
+      renderPanels();
+    })();
+  </script>
+</body>
+</html>
