@@ -985,6 +985,71 @@ public class AdminAndNgoService {
                 + "}";
     }
 
+    /**
+     * GET /api/admin/programme-directory — one row per APPROVED (verified) programme
+     * with NGO partner info, capacity, dates, and preparation status. Feeds the
+     * Programme Directory page that gates the preparation summary page.
+     */
+    public String getProgrammeDirectoryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int out = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+
+            NGO ngo = fm.findNgoById(p.getNgoId());
+
+            int confirmed = 0, checkedIn = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getProgrammeId().equalsIgnoreCase(p.getProgrammeId())) continue;
+                if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                confirmed++;
+                if ("CHECKED_IN".equalsIgnoreCase(reg.getStatus())) checkedIn++;
+            }
+            if (confirmed < p.getRegisteredCount()) confirmed = p.getRegisteredCount();
+
+            AuditLog lastEmailLog = null;
+            for (int a = fm.auditLogCount - 1; a >= 0; a--) {
+                AuditLog log = fm.auditLogs[a];
+                if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction())
+                        && p.getProgrammeId().equalsIgnoreCase(log.getTarget())) {
+                    lastEmailLog = log;
+                    break;
+                }
+            }
+            String prepStatus = lastEmailLog == null ? "NOT_SENT" : "SENT";
+
+            String eventKeyMasked = p.isScannerActive() ? "ACTIVE" : p.getEventKey();
+
+            if (out > 0) sb.append(",");
+            sb.append("{")
+              .append("\"programmeId\":").append(JsonHelper.jsonStr(p.getProgrammeId())).append(",")
+              .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+              .append("\"category\":").append(JsonHelper.jsonStr(p.getCategory())).append(",")
+              .append("\"hub\":").append(JsonHelper.jsonStr(p.getHub())).append(",")
+              .append("\"venue\":").append(JsonHelper.jsonStr(p.getVenue())).append(",")
+              .append("\"date\":").append(JsonHelper.jsonStr(p.getDate())).append(",")
+              .append("\"timeRange\":").append(JsonHelper.jsonStr(p.getTimeRange())).append(",")
+              .append("\"quota\":").append(p.getQuota()).append(",")
+              .append("\"registeredCount\":").append(confirmed).append(",")
+              .append("\"checkedInCount\":").append(checkedIn).append(",")
+              .append("\"status\":").append(JsonHelper.jsonStr(p.getStatus())).append(",")
+              .append("\"ngoName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getName() : p.getNgoName())).append(",")
+              .append("\"ngoId\":").append(JsonHelper.jsonStr(p.getNgoId())).append(",")
+              .append("\"liaisonName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonName() : "")).append(",")
+              .append("\"liaisonEmail\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonEmail() : "")).append(",")
+              .append("\"prepStatus\":").append(JsonHelper.jsonStr(prepStatus)).append(",")
+              .append("\"lastEmailSentAt\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getTimestamp() : "")).append(",")
+              .append("\"scannerActive\":").append(p.isScannerActive()).append(",")
+              .append("\"scannerKey\":").append(JsonHelper.jsonStr(eventKeyMasked))
+              .append("}");
+            out++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
     public String getVolunteerManagementJson() {
         int activeCount = 0;
         int fullySubscribedCount = 0;

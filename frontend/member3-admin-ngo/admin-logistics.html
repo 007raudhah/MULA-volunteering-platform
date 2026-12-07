@@ -16,13 +16,13 @@
       <nav class="flex flex-wrap items-center gap-2 text-[#777B8C] font-medium" aria-label="Breadcrumb">
         <span>Operations</span>
         <span class="text-slate-300">›</span>
-        <a href="./admin-volunteer-management.html" class="hover:text-[#1F2437]">Volunteer Management</a>
+        <a href="./admin-programme-directory.html" class="hover:text-[#1F2437]">Programme Directory</a>
         <span class="text-slate-300">›</span>
         <span class="text-[#1F2437] font-semibold">Programme Preparation</span>
       </nav>
       <a href="./admin-volunteer-management.html" class="text-xs font-semibold text-[#5B637A] hover:text-[#1F2437] inline-flex items-center gap-1.5">
         <span>←</span>
-        <span>Back to Volunteer Management Overview</span>
+        <span>Back to Programme Directory</span>
       </a>
     </div>
 
@@ -675,7 +675,18 @@
           sel.innerHTML = progs.map(p => `<option value="${esc(p.programmeId)}">${esc(p.programmeId)} — ${esc(p.title)}</option>`).join('');
         }
       } catch {}
-      const targetId = requestedId || sel.value || 'PRG-2001';
+      // Preparation Summary is only reachable via the Programme Directory (requires ?programmeId=)
+      if (!requestedId) {
+        document.querySelector('main').innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-10 text-center space-y-4 max-w-lg mx-auto mt-10">
+            <span class="material-symbols-outlined text-4xl text-[#777B8C]">door_front</span>
+            <h2 class="font-display font-extrabold text-xl text-[#1F2437]">Select a Programme First</h2>
+            <p class="text-sm text-[#6B7085]">The Preparation Summary opens from the Programme Directory. Choose a programme there, then click <strong>Prepare</strong>.</p>
+            <a href="./admin-programme-directory.html" class="inline-block px-5 py-2.5 rounded-full bg-[#1F2437] text-white text-xs font-bold cursor-pointer">Go to Programme Directory</a>
+          </div>`;
+        return;
+      }
+      const targetId = requestedId;
       sel.value = targetId;
       await loadLogistics(targetId);
     })();

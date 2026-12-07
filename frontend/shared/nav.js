@@ -692,6 +692,12 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                     </span>
                     <span id="admin-nav-published-count" class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#455E8E] text-xs font-bold leading-tight">–</span>
                   </a>
+                  <a href="${base}/member3-admin-ngo/admin-programme-directory.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'progdir' ? 'bg-[#F3EEFF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
+                    <span class="flex items-center gap-2.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#665689] shrink-0"></span>
+                      <span>Programme Directory</span>
+                    </span>
+                  </a>
                 </div>
               </div>
 
@@ -714,12 +720,6 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                     <span class="flex items-center gap-2.5">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
                       <span>Volunteer Directory</span>
-                    </span>
-                  </a>
-                  <a href="${base}/member3-admin-ngo/admin-logistics.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'logistics' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
-                    <span class="flex items-center gap-2.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
-                      <span>Registration Management</span>
                     </span>
                   </a>
                 </div>

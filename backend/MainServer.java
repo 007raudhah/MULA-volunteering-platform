@@ -469,6 +469,10 @@ public class MainServer {
                     else sendJson(exchange, 200, v.toJson());
                     return;
                 }
+                if ("/api/admin/programme-directory".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getProgrammeDirectoryJson());
+                    return;
+                }
                 if ("/api/admin/volunteer-management".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, adminNgoService.getVolunteerManagementJson());
                     return;
