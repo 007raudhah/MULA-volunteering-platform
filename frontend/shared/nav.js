@@ -177,8 +177,8 @@
                 <span class="material-symbols-outlined text-base">person</span>${window.MulaAPI.escapeHtml(user.fullName.split(' ')[0])}
               </a>
             ` : `
-              <a href="${base}/member2-account/auth.html" class="px-4 py-2 rounded-full text-sm font-semibold text-[#25283B] hover:bg-[#AFC8FF]/20 transition">Log In</a>
-              <a href="${base}/member2-account/auth.html?mode=signup" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-semibold shadow-md hover:opacity-95 transition">Get Started</a>
+              <a href="${base}/member2-account/auth.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}" class="px-4 py-2 rounded-full text-sm font-semibold text-[#25283B] hover:bg-[#AFC8FF]/20 transition">Log In</a>
+              <a href="${base}/member2-account/auth.html?mode=signup&next=${encodeURIComponent(window.location.pathname + window.location.search)}" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-semibold shadow-md hover:opacity-95 transition">Get Started</a>
             `}
           </div>
         </div>

@@ -117,9 +117,23 @@
 
     // Resume a guest's preserved booking intent (set from explore/details "Log In to Register")
     function resolvePostAuthRoute(fallbackRoute) {
-      const pending = window.MulaNav ? window.MulaNav.getPendingProgramme() : '';
       const next = authParams.get('next');
-      if (next && next.includes('programme-details.html')) return '../member1-discovery/' + next.split('/').pop().replace(/^\.\//, '');
+      // 1. Explicit ?next= override (same-origin relative path only)
+      if (next && /^\/?[A-Za-z0-9\-._~/?=&%]+\.(html|php)[A-Za-z0-9\-._~/?=&%]*$/.test(next) && !next.includes('//') && !next.includes('auth.html')) {
+        return next;
+      }
+      // 2. Return to the page the user was on when they pressed Log In (same-origin referrer)
+      try {
+        const ref = document.referrer;
+        if (ref) {
+          const refUrl = new URL(ref);
+          if (refUrl.origin === window.location.origin && !refUrl.pathname.endsWith('/auth.html')) {
+            return refUrl.pathname + refUrl.search + refUrl.hash;
+          }
+        }
+      } catch (e) { /* ignore malformed referrer */ }
+      // 3. Pending registration intent (stale only if no referrer matched)
+      const pending = window.MulaNav ? window.MulaNav.getPendingProgramme() : '';
       if (pending) return `../member1-discovery/programme-details.html?id=${encodeURIComponent(pending)}&register=1`;
       return fallbackRoute;
     }
