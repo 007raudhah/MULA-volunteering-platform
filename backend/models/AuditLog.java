@@ -49,11 +49,4 @@ public class AuditLog {
                 + "\"timestamp\":" + JsonHelper.jsonStr(timestamp)
                 + "}";
     }
-
-    public String getLogId() { return logId; }
-    public String getActor() { return actor; }
-    public String getAction() { return action; }
-    public String getTarget() { return target; }
-    public String getDetails() { return details; }
-    public String getTimestamp() { return timestamp; }
 }
