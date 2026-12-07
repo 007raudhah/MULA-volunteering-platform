@@ -467,9 +467,11 @@ public class DiscoveryAndRafiqService {
         Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
         String safeUserId = (vol != null && vol.getUserId() != null) ? vol.getUserId() : (userId == null ? "" : userId);
 
-        String toolsJson = buildRafiqToolsJson();
+        // Admins get an operations-flavored RAFIQ: same agent loop, different tools + prompt
+        final boolean adminMode = u instanceof Admin;
+        String toolsJson = adminMode ? buildAdminToolsJson() : buildRafiqToolsJson();
         String contents = gemini.buildContentsJson(history == null ? "" : history, message);
-        String systemPrompt = buildRafiqSystemPrompt();
+        String systemPrompt = adminMode ? buildAdminSystemPrompt() : buildRafiqSystemPrompt();
 
         String lastToolName = "";
         StringBuilder conversationContext = new StringBuilder();
@@ -487,7 +489,9 @@ public class DiscoveryAndRafiqService {
                 lastToolName = turn.functionName;
                 String resultJson;
                 try {
-                    resultJson = dispatchTool(turn.functionName, turn.functionArgsJson, vol, safeUserId);
+                    resultJson = adminMode
+                            ? dispatchAdminTool(turn.functionName, turn.functionArgsJson)
+                            : dispatchTool(turn.functionName, turn.functionArgsJson, vol, safeUserId);
                 } catch (Exception e) {
                     System.out.println("[RAFIQ] Tool " + turn.functionName + " failed: " + e.getMessage());
                     resultJson = "{\"error\":" + JsonHelper.jsonStr(
@@ -509,7 +513,11 @@ public class DiscoveryAndRafiqService {
         }
 
         String intent = mapIntent(lastToolName);
-        if ("GENERAL_CHAT".equals(intent)) {
+        final boolean adminModeFinal = adminMode;
+        if (adminModeFinal && "REGISTRATION_STATUS".equals(intent) && lastToolName.isEmpty()) intent = "ADMIN_OPS";
+        if (adminModeFinal && ("GENERAL_CHAT".equals(intent) || "REGISTRATION_STATUS".equals(intent))) {
+            intent = "ADMIN_OPS";
+        } else if ("GENERAL_CHAT".equals(intent)) {
             String lower = message == null ? "" : message.toLowerCase();
             if (lower.contains("my ") || lower.contains("upcoming") || lower.contains("status")
                 || lower.contains("next ") || lower.contains("registered")) intent = "REGISTRATION_STATUS";
@@ -518,10 +526,14 @@ public class DiscoveryAndRafiqService {
                 || lower.contains("beach") || lower.contains("tutor") || lower.contains("shelter")) intent = "MATCH_SUGGESTION";
         }
         if (finalText == null || finalText.isEmpty()) {
-            finalText = localFallbackReply(vol, message, conversationContext.toString(), intent);
+            if (adminMode) {
+                finalText = buildAdminOfflineSummary(message);
+            } else {
+                finalText = localFallbackReply(vol, message, conversationContext.toString(), intent);
+            }
         }
-        // Small talk override: never pitch a programme for greetings
-        if (isSmallTalk(message == null ? "" : message.toLowerCase())) {
+        // Small talk override: never pitch a programme for greetings (volunteer mode only)
+        if (!adminMode && isSmallTalk(message == null ? "" : message.toLowerCase())) {
             finalText = "Hey" + (vol != null ? " " + vol.getFullName().split(" ")[0] : "") + "! I’m RAFIQ, your volunteering companion. "
                 + "Tell me what kind of cause you’re into - beach cleanups, tree planting, animal shelters, STEM tutoring - "
                 + "and I’ll match you with a verified programme, pre-fill your registration, and get your QR pass ready.";
@@ -551,6 +563,227 @@ public class DiscoveryAndRafiqService {
     }
 
     /** RAFIQ system prompt: identity + strict grounding rules. */
+    /** Admin operations prompt: RAFIQ becomes an ops assistant, not a volunteer companion. */
+    private String buildAdminSystemPrompt() {
+        return "You are RAFIQ Ops, the administrative operations assistant for MULA's Super Admin."
+            + " STRICT RULES:"
+            + " (a) Only answer using tool results and provided context - never invent proposal IDs, NGO IDs, volunteer names, or statistics."
+            + " (b) You never mutate anything: you read and summarize only. Admin actions happen through the UI, not through you."
+            + " (c) If information is missing, call a tool before answering."
+            + " (d) Keep answers under 120 words, professional tone, bold key figures.";
+    }
+
+    /** Admin tool declarations: read-only operational queries. */
+    public String buildAdminToolsJson() {
+        String[] decls = new String[] {
+            "{\"name\":\"getPendingProposals\",\"description\":\"List proposals awaiting admin review or revision with NGO, risk score, submission date.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}",
+            "{\"name\":\"getFlaggedVolunteers\",\"description\":\"List volunteers with strikes, FLAGGED or SUSPENDED accounts: name, ID, strike count, status.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}",
+            "{\"name\":\"getPrepPending\",\"description\":\"List approved programmes whose NGO preparation email was not sent: title, ID, NGO, confirmed count, event date.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}",
+            "{\"name\":\"getPlatformStats\",\"description\":\"Platform overview: volunteers, verified NGOs, published programmes, flagged count.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}",
+            "{\"name\":\"searchAdminProgrammes\",\"description\":\"Search approved programmes by keyword or hub for capacity, dates, registered counts.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\"},\"hub\":{\"type\":\"string\"}}}}"
+        };
+        StringBuilder sb = new StringBuilder("[{\"functionDeclarations\":[");
+        for (int i = 0; i < decls.length; i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(decls[i]);
+        }
+        sb.append("]}]");
+        return sb.toString();
+    }
+
+    /** Executes admin tool calls against the plain-array registry (read-only). */
+    private String dispatchAdminTool(String functionName, String argsJson) {
+        try {
+            if ("getPendingProposals".equals(functionName)) return getPendingProposalsJson();
+            if ("getFlaggedVolunteers".equals(functionName)) return getFlaggedVolunteersSummaryJson();
+            if ("getPrepPending".equals(functionName)) return getPrepPendingJson();
+            if ("getPlatformStats".equals(functionName)) return getPlatformStatsJson();
+            if ("searchAdminProgrammes".equals(functionName)) return searchProgrammesAdminJson(JsonHelper.extractField(argsJson, "query"), JsonHelper.extractField(argsJson, "hub"));
+            return "{\"error\":\"Unknown admin tool\"}";
+        } catch (Exception e) {
+            return "{\"error\":\"tool failed\"}";
+        }
+    }
+
+    private String getPendingProposalsJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int n = 0;
+        for (int i = 0; i < fm.proposalCount; i++) {
+            Proposal p = fm.proposals[i];
+            if (p.isArchived()) continue;
+            if (!"PENDING".equalsIgnoreCase(p.getStatus()) && !"REVISION_REQUESTED".equalsIgnoreCase(p.getStatus())) continue;
+            if (n > 0) sb.append(",");
+            sb.append("{")
+              .append("\"proposalId\":").append(JsonHelper.jsonStr(p.getProposalId())).append(",")
+              .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+              .append("\"ngoName\":").append(JsonHelper.jsonStr(p.getNgoName())).append(",")
+              .append("\"status\":").append(JsonHelper.jsonStr(p.getStatus())).append(",")
+              .append("\"aiRiskScore\":").append(p.getAiRiskScore()).append(",")
+              .append("\"submittedAt\":").append(JsonHelper.jsonStr(p.getSubmittedAt()))
+              .append("}");
+            n++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String getFlaggedVolunteersSummaryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int n = 0;
+        for (int i = 0; i < fm.userCount; i++) {
+            User u = fm.users[i];
+            if (!(u instanceof Volunteer)) continue;
+            Volunteer v = (Volunteer) u;
+            if (v.getStrikeCount() <= 0 && "ACTIVE".equalsIgnoreCase(v.getAccountStatus())) continue;
+            if (n > 0) sb.append(",");
+            sb.append("{")
+              .append("\"userId\":").append(JsonHelper.jsonStr(v.getUserId())).append(",")
+              .append("\"fullName\":").append(JsonHelper.jsonStr(v.getFullName())).append(",")
+              .append("\"strikeCount\":").append(v.getStrikeCount()).append(",")
+              .append("\"accountStatus\":").append(JsonHelper.jsonStr(v.getAccountStatus()))
+              .append("}");
+            n++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String getPrepPendingJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int n = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+            boolean sent = false;
+            for (int a = fm.auditLogCount - 1; a >= 0; a--) {
+                AuditLog log = fm.auditLogs[a];
+                if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction()) && p.getProgrammeId().equalsIgnoreCase(log.getTarget())) { sent = true; break; }
+            }
+            if (sent) continue;
+            int confirmed = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (reg.getProgrammeId().equalsIgnoreCase(p.getProgrammeId()) && !"CANCELLED".equalsIgnoreCase(reg.getStatus())) confirmed++;
+            }
+            if (confirmed < p.getRegisteredCount()) confirmed = p.getRegisteredCount();
+            if (n > 0) sb.append(",");
+            sb.append("{")
+              .append("\"programmeId\":").append(JsonHelper.jsonStr(p.getProgrammeId())).append(",")
+              .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+              .append("\"ngoName\":").append(JsonHelper.jsonStr(p.getNgoName())).append(",")
+              .append("\"confirmed\":").append(confirmed).append(",")
+              .append("\"eventDate\":").append(JsonHelper.jsonStr(p.getDate()))
+              .append("}");
+            n++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String searchProgrammesAdminJson(String query, String hub) {
+        String q = query == null ? "" : query.trim().toLowerCase();
+        String hubF = hub == null || hub.isEmpty() ? "ALL" : hub.trim();
+        StringBuilder sb = new StringBuilder("[");
+        int n = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+            if (!"ALL".equalsIgnoreCase(hubF) && !p.getHub().equalsIgnoreCase(hubF)) continue;
+            if (!q.isEmpty() && !(p.getTitle() + " " + p.getNgoName()).toLowerCase().contains(q)) continue;
+            if (n > 0) sb.append(",");
+            sb.append("{")
+              .append("\"programmeId\":").append(JsonHelper.jsonStr(p.getProgrammeId())).append(",")
+              .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+              .append("\"ngoName\":").append(JsonHelper.jsonStr(p.getNgoName())).append(",")
+              .append("\"date\":").append(JsonHelper.jsonStr(p.getDate())).append(",")
+              .append("\"capacity\":").append(p.getRegisteredCount()).append("/").append(p.getQuota()).append(",")
+              .append("\"status\":").append(JsonHelper.jsonStr(p.getStatus()))
+              .append("}");
+            n++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+
+    /** Human-readable offline snapshot for the admin assistant when Gemini is unavailable. */
+    private String buildAdminOfflineSummary(String message) {
+        StringBuilder out = new StringBuilder("**RAFIQ Ops (offline snapshot)** - Gemini is temporarily unavailable, here is the current pending-work picture:\n\n");
+        String lower = message == null ? "" : message.toLowerCase();
+        boolean any = false;
+        if (lower.contains("proposal") || lower.contains("review") || lower.contains("pending")) {
+            String pending = getPendingProposalsJson();
+            int count = countJsonArray(pending);
+            out.append("**Proposals awaiting review:** ").append(count).append("\n");
+            out.append(plainList(pending, "title", "ngoName"));
+            any = true;
+        }
+        if (lower.contains("prep") || lower.contains("email") || lower.contains("programme")) {
+            String prep = getPrepPendingJson();
+            out.append("\n**Programmes awaiting prep email:**\n");
+            out.append(plainList(prep, "title", "eventDate"));
+            any = true;
+        }
+        if (!any) {
+            out.append("**Proposals awaiting review:** ").append(countJsonArray(getPendingProposalsJson())).append("\n");
+            out.append("**Programmes awaiting prep email:**\n").append(plainList(getPrepPendingJson(), "title", "eventDate"));
+        }
+        return out.toString();
+    }
+
+    private int countJsonArray(String json) {
+        int n = 0;
+        int idx = 0;
+        while (JsonHelper.nthObject(json, idx) != null) { idx++; n++; }
+        return n;
+    }
+
+    private String plainList(String json, String fieldA, String fieldB) {
+        StringBuilder sb = new StringBuilder();
+        int idx = 0;
+        while (true) {
+            String obj = JsonHelper.nthObject(json, idx);
+            if (obj == null) break;
+            idx++;
+            String a = JsonHelper.extractField(obj, fieldA);
+            String b = JsonHelper.extractField(obj, fieldB);
+            sb.append("- ").append(a).append(b.isEmpty() ? "" : " (" + b + ")").append("\n");
+        }
+        return sb.toString();
+    }
+
+    /** Platform overview stats for the admin assistant (plain-array aggregation). */
+    private String getPlatformStatsJson() {
+        int volunteers = 0, flagged = 0;
+        for (int i = 0; i < fm.userCount; i++) {
+            User u = fm.users[i];
+            if (!(u instanceof Volunteer)) continue;
+            Volunteer v = (Volunteer) u;
+            volunteers++;
+            if (v.getStrikeCount() >= 3 || "FLAGGED".equalsIgnoreCase(v.getAccountStatus())
+                    || "SUSPENDED".equalsIgnoreCase(v.getAccountStatus())) flagged++;
+        }
+        int verifiedNgos = 0;
+        for (int i = 0; i < fm.ngoCount; i++) {
+            if ("VERIFIED".equalsIgnoreCase(fm.ngos[i].getStatus())) verifiedNgos++;
+        }
+        int published = 0, totalQuota = 0, totalReg = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (p.isVerified()) published++;
+            totalQuota += p.getQuota();
+            totalReg += p.getRegisteredCount();
+        }
+        int capacityPct = totalQuota > 0 ? Math.round((totalReg * 100f) / totalQuota) : 0;
+        return "{"
+            + "\"volunteers\":" + volunteers + ","
+            + "\"flaggedVolunteers\":" + flagged + ","
+            + "\"verifiedNgos\":" + verifiedNgos + ","
+            + "\"publishedProgrammes\":" + published + ","
+            + "\"capacityUtilizationPct\":" + capacityPct
+            + "}";
+    }
+
     private String buildRafiqSystemPrompt() {
         return "You are RAFIQ, MULA's friendly autonomous volunteer companion for Malaysian students and youth."
             + " STRICT RULES:"
