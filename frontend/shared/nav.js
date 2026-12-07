@@ -851,7 +851,7 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
               iconTone: 'bg-[#AFC8FF]/50 text-[#25283B]',
               title: `${n.name} (ROS: ${n.rosNumber || '—'})`, subtitle: n.location || n.category || '',
               when: fmtWhen(n.createdAt), days,
-              href: `${base}/member3-admin-ngo/admin-organisations.html`
+              href: `${base}/member3-admin-ngo/admin-org-profile.html?id=${encodeURIComponent(n.ngoId || '')}`
             });
           });
         } catch (e) { /* org alerts unavailable */ }
