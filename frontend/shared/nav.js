@@ -869,35 +869,10 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                 when: fmtWhen(p.date), days,
                 href: `${base}/member3-admin-ngo/admin-logistics.html?programmeId=${encodeURIComponent(p.programmeId)}`
               });
-            } else if (p.lastEmailSentAt) {
-              const sentAgo = Math.floor((now - new Date(p.lastEmailSentAt.replace(' ', 'T')).getTime()) / 86400000);
-              if (sentAgo <= 1) {
-                alerts.push({
-                  type: 'PREP EMAIL SENT', typeTone: 'bg-[#E5F7EF] text-[#236B4E]', icon: 'mark_email_read',
-                  iconTone: 'bg-[#D1F0E0] text-[#236B4E]',
-                  title: `${p.title} (#${p.programmeId})`, subtitle: `Dispatched to ${p.liaisonEmail || 'NGO liaison'} • ${p.registeredCount}/${p.quota} volunteers`,
-                  when: fmtWhen(p.lastEmailSentAt), days: 0,
-                  href: `${base}/member3-admin-ngo/admin-logistics.html?programmeId=${encodeURIComponent(p.programmeId)}`
-                });
-              }
             }
           });
         } catch (e) { /* prep alerts unavailable */ }
 
-        try {
-          const flagged = await window.MulaAPI.request('/governance/flagged');
-          (Array.isArray(flagged) ? flagged : []).forEach(f => {
-            const v = f.volunteer || {};
-            const days = daysBetween(v.joinedAt || v.createdAt);
-            alerts.push({
-              type: 'FLAGGED VOLUNTEER', typeTone: 'bg-[#FDECEC] text-[#A8384B]', icon: 'gavel',
-              iconTone: 'bg-[#F3C5DB]/50 text-[#7a2e4e]',
-              title: `${v.fullName || 'Volunteer'} (#${v.userId || '—'})`, subtitle: v.accountStatus || 'Under review',
-              when: fmtWhen(v.joinedAt || v.createdAt), days,
-              href: `${base}/member3-admin-ngo/admin-volunteer-management.html`
-            });
-          });
-        } catch (e) { /* governance alerts unavailable */ }
 
         // Oldest pending first
         alerts.sort((a, b) => b.days - a.days);
