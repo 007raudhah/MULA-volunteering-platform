@@ -690,7 +690,7 @@
       const pageRows = filtered.slice(startIdx, startIdx + pageSize);
 
       document.getElementById('table-body').innerHTML = pageRows.map(pr => `
-        <tr onclick="window.MulaAPI.navigateTo('./admin-programme-directory.html')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+        <tr class="hover:bg-[#FAF9FE] transition">
           <td class="py-4 px-5">
             <div class="font-semibold text-[13.5px] text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.title)}</div>
             <div class="flex items-center gap-2 mt-1.5">
@@ -722,9 +722,12 @@
             ${pr.registeredCount} / ${pr.quota} volunteers
           </td>
           <td class="py-4 px-5 whitespace-nowrap">
-            ${pr.status === 'TAKEN_DOWN'
-              ? `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold hover:bg-[#BCEBD8] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="republish"><span class="material-symbols-outlined text-xs align-middle mr-1">publish</span>Republish</button>`
-              : `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold hover:bg-[#FBD5D9] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="takedown"><span class="material-symbols-outlined text-xs align-middle mr-1">delete_sweep</span>Take Down</button>`}
+            <div class="flex items-center justify-end gap-2">
+              <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(pr.programmeId)}" target="_blank" rel="noopener" title="View this programme as a volunteer sees it" class="px-3 py-1.5 rounded-full bg-[#EEF2FA] text-[#3B5978] text-[11px] font-bold hover:bg-[#DCE8FF] transition inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs align-middle">visibility</span>View Programme</a>
+              ${pr.status === 'TAKEN_DOWN'
+                ? `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold hover:bg-[#BCEBD8] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="republish"><span class="material-symbols-outlined text-xs align-middle mr-1">publish</span>Republish</button>`
+                : `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold hover:bg-[#FBD5D9] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="takedown"><span class="material-symbols-outlined text-xs align-middle mr-1">delete_sweep</span>Take Down</button>`}
+            </div>
           </td>
         </tr>`).join('') || '<tr><td colspan="7" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
 
