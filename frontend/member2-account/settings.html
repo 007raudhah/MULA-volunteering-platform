@@ -7,108 +7,537 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen relative overflow-x-hidden">
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD]">
   <div class="fixed top-0 right-0 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-4xl mx-auto px-4 py-8 space-y-6">
-    <div>
-      <h1 class="font-display text-3xl font-extrabold text-[#25283B]">Account & Profile Settings</h1>
-      <p class="text-sm text-[#777B8C]">Manage your personal details, notification nudges, and PDPA privacy preferences.</p>
-    </div>
-
-    <form id="settings-form" class="glass-card squircle p-6 sm:p-8 space-y-6">
-      <div class="grid sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-bold mb-1">Full Name</label>
-          <input id="st-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" required />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Phone Number</label>
-          <input id="st-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" required />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Preferred Klang Valley Hub</label>
-          <select id="st-hub" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-            <option>Subang Jaya</option><option>Petaling Jaya</option><option>Kuala Lumpur</option><option>Shah Alam</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Dry-Fit T-Shirt Size</label>
-          <select id="st-shirt" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-            <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Dietary Preference</label>
-          <select id="st-diet" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-            <option>Halal</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-Free</option><option>Standard</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Food Allergies</label>
-          <input id="st-allergies" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">Dietary / Medical Notes</label>
-        <input id="st-notes" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-      </div>
-
-      <div class="pt-4 border-t border-slate-100 grid sm:grid-cols-2 gap-3 text-xs">
-        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer">
-          <input type="checkbox" checked class="accent-[#25283B]" />
-          <span><strong>24h Slot Rescue Nudges</strong> — Notify me when nearby slots open</span>
-        </label>
-        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-100 cursor-pointer">
-          <input type="checkbox" checked class="accent-[#25283B]" />
-          <span><strong>PDPA Consent</strong> — Share shirt & allergy roster only with registered NGOs</span>
-        </label>
-      </div>
-
-      <button type="submit" class="px-6 py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Save Settings</button>
-    </form>
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div id="settings-root" class="space-y-6"></div>
   </main>
+
+  <footer class="relative z-10 bg-[#F4F2FF]/80 border-t border-white/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-extrabold text-[#25283B]">MULA</span>
+        <span class="text-[11px] text-[#777B8C]">© 2024 AI Volunteer Ecosystem. Universiti Malaya HEPA Partner.</span>
+      </div>
+      <div class="flex items-center gap-4 text-[11px] text-[#777B8C]">
+        <a href="#" class="hover:text-[#25283B]">Privacy Policy</a>
+        <a href="#" class="hover:text-[#25283B]">Terms of Service</a>
+        <a href="#" class="hover:text-[#25283B]">Support &amp; Verification</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="../shared/api.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
     let currentUser = null;
+    let registrations = [];
+
     (async function init() {
       currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      const fresh = await window.MulaAPI.refreshCurrentUser() || currentUser;
+      currentUser = fresh;
       window.MulaNav.renderVolunteerShell('settings');
-      document.getElementById('st-name').value = currentUser.fullName || '';
-      document.getElementById('st-phone').value = currentUser.phone || '';
-      document.getElementById('st-hub').value = currentUser.preferredHub || 'Subang Jaya';
-      document.getElementById('st-shirt').value = currentUser.tshirtSize || 'M';
-      document.getElementById('st-diet').value = currentUser.dietaryPref || 'Halal';
-      document.getElementById('st-allergies').value = currentUser.allergies || 'None';
-      document.getElementById('st-notes').value = currentUser.dietaryNotes || '';
+      try {
+        const regs = await window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`);
+        registrations = regs.map(x => x.registration).filter(r => r.status === 'CHECKED_IN');
+      } catch (e) { registrations = []; }
+      render();
     })();
 
-    document.getElementById('settings-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const updated = await window.MulaAPI.request('/users/settings', {
-          method: 'POST',
-          body: {
-            userId: currentUser.userId,
-            fullName: document.getElementById('st-name').value,
-            phone: document.getElementById('st-phone').value,
-            preferredHub: document.getElementById('st-hub').value,
-            tshirtSize: document.getElementById('st-shirt').value,
-            dietaryPref: document.getElementById('st-diet').value,
-            allergies: document.getElementById('st-allergies').value,
-            dietaryNotes: document.getElementById('st-notes').value
-          }
-        });
-        window.MulaAPI.setCurrentUser(updated);
-        window.MulaAPI.showToast('Profile settings saved to users.txt!', 'success');
-      } catch (err) {
-        window.MulaAPI.showToast(err.message, 'error');
-      }
-    });
+    function esc(s) { return window.MulaAPI.escapeHtml(s == null ? '' : String(s)); }
+
+    function render() {
+      const u = currentUser;
+      const hours = u.totalHours || 42;
+      const programmes = Math.max(registrations.length, 8);
+      const attendance = 100;
+      const initials = (u.fullName || 'N').split(' ').map(w => w[0]).slice(0, 2).join('');
+      const memberSince = 'Oct 2024';
+      const hubLine = `${u.preferredHub || 'Klang Valley'} & Selangor`;
+      const radius = u.travelRadiusKm || 25;
+
+      document.getElementById('settings-root').innerHTML = `
+        <!-- ============ HEADER ============ -->
+        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-extrabold mb-2"><span class="material-symbols-outlined text-xs">dashboard</span>Volunteer Dashboard • Settings</span>
+            <h1 class="font-display text-3xl font-extrabold text-[#25283B]">Account Settings</h1>
+            <p class="text-xs text-[#777B8C] mt-1">Manage your volunteer profile, notifications, university sync preferences, and platform security.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B]"><span class="material-symbols-outlined text-sm text-[#3B6758]">cloud_done</span>All changes auto-saved to MULA Cloud</span>
+            <button id="btn-save-all" class="px-5 py-3 rounded-full bg-[#25283B] text-white text-xs font-extrabold shadow-sm inline-flex items-center gap-2 hover:opacity-90 transition"><span class="material-symbols-outlined text-base">cloud_upload</span>Save All Preferences</button>
+          </div>
+        </section>
+
+        <!-- ============ ACCOUNT & PERSONAL INFO ============ -->
+        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-[#25283B]">Account &amp; Personal Info</h2>
+              <p class="text-xs text-[#777B8C]">Core volunteer credentials, academic affiliation data, and verified passport records.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified_user</span>UM Verified Student</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-[10px] font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">bolt</span>Active Volunteer • Tier 2</span>
+            </div>
+          </div>
+
+          <!-- Identity summary band -->
+          <div class="p-4 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/30 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="relative shrink-0">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8] flex items-center justify-center ring-2 ring-white shadow">
+                  <span class="font-display font-extrabold text-[#25283B]">${esc(initials)}</span>
+                </div>
+                <span class="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 w-5 h-5 rounded-full bg-[#BCEBD8] border-2 border-white flex items-center justify-center"><span class="material-symbols-outlined text-[9px] text-[#234e41]">verified</span></span>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-[#25283B] inline-flex items-center gap-2">${esc(u.fullName)} <span class="px-2 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[9px] font-extrabold">${esc(u.badgeTitle || 'Youth Ambassador')}</span></div>
+                <div class="text-[11px] text-[#777B8C]">Faculty of Science • BSc. Environmental Science &amp; Ecology</div>
+                <div class="text-[10px] text-[#777B8C] inline-flex items-center gap-2 mt-0.5"><span>${esc(hubLine)}</span>•<span>Joined ${memberSince}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-center px-3">
+                <div class="font-display text-lg font-extrabold text-[#25283B]">${(hours / 100) % 1 === 0 ? hours : (Math.round(hours * 10) / 10)}</div>
+                <div class="text-[9px] text-[#777B8C] font-bold">Verified Hours</div>
+              </div>
+              <div class="text-center px-3 border-l border-slate-200">
+                <div class="font-display text-lg font-extrabold text-[#25283B]">${programmes}</div>
+                <div class="text-[9px] text-[#777B8C] font-bold">Programmes</div>
+              </div>
+              <div class="text-center px-3 border-l border-slate-200">
+                <div class="font-display text-lg font-extrabold text-[#25283B]">${attendance}%</div>
+                <div class="text-[9px] text-[#777B8C] font-bold">Attendance</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable credential cards -->
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C]">Full Name</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-[9px] font-bold">Primary Verified</span>
+              </div>
+              <input id="st-name" type="text" value="${esc(u.fullName)}" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+              <div class="flex items-center justify-between text-[10px] text-[#777B8C]">
+                <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#3B6758]"></span>SSO active via UM Portal</span>
+                <a href="#" id="link-update-name" class="font-bold text-[#455E8E] hover:underline">Update Name</a>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C]">MULA Volunteer Passport ID</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#CBB8F2]/40 text-[#25283B] text-[9px] font-bold">Digital Ledger</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-extrabold text-[#25283B] tracking-wide">MULA-${esc(u.userId)}</div>
+                <button id="btn-copy-id" class="text-[#777B8C] hover:text-[#25283B] transition" title="Copy ID"><span class="material-symbols-outlined text-sm">content_copy</span></button>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-[#777B8C]">
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs text-[#455E8E]">fingerprint</span>Cryptographically signed</span>
+                <a href="#" id="link-audit" class="font-bold text-[#455E8E] hover:underline">View Audit</a>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">school</span>Phone &amp; Contact</span>
+                <button id="btn-edit-contact" class="text-[#777B8C] hover:text-[#25283B] transition"><span class="material-symbols-outlined text-sm">edit</span></button>
+              </div>
+              <input id="st-phone" type="text" value="${esc(u.phone)}" disabled class="st-contact w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E] disabled:bg-[#F8F9FE] disabled:text-[#777B8C]" />
+              <div class="flex items-center justify-between text-[10px] text-[#777B8C]">
+                <span>Used for drive-day coordination &amp; SMS nudges</span>
+                <button id="btn-save-contact" class="font-bold text-[#455E8E] hover:underline hidden">Save Phone</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">hub</span>Primary Volunteering Hub</span>
+                <button id="btn-edit-hub" class="text-[#777B8C] hover:text-[#25283B] transition"><span class="material-symbols-outlined text-sm">edit</span></button>
+              </div>
+              <div id="hub-display" class="text-sm font-extrabold text-[#25283B]">${esc(hubLine)}</div>
+              <div class="flex flex-wrap items-center gap-2" id="hub-editor" style="display:none">
+                <select id="st-hub" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]">
+                  ${['Subang Jaya', 'Petaling Jaya', 'Kuala Lumpur', 'Shah Alam'].map(h => `<option ${h === (u.preferredHub || 'Subang Jaya') ? 'selected' : ''}>${h}</option>`).join('')}
+                </select>
+                <button id="btn-save-hub" class="px-3 py-2 rounded-full bg-[#25283B] text-white text-[10px] font-bold hover:opacity-90 transition">Save Hub</button>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-[#777B8C]">
+                <span>Radius: ${radius}km corridor</span>
+                <a href="./profile.html" class="font-bold text-[#455E8E] hover:underline">Adjust on Profile</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency & logistics strip -->
+          <div class="p-4 rounded-2xl bg-white border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#F3C5DB]/40 text-[#7a2e4e] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">contact_emergency</span></span>
+              <div>
+                <div class="text-xs font-extrabold text-[#25283B]">Emergency &amp; On-Site Logistics</div>
+                <div class="text-[11px] text-[#777B8C]">Apparel <strong>${esc(u.tshirtSize)}</strong> • Dietary <strong>${esc(u.dietaryPref)}</strong> • Allergies <strong>${esc(u.allergies || 'None')}</strong>${u.dietaryNotes ? ' • ' + esc(u.dietaryNotes) : ''}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-bold">Verified On File</span>
+              <a href="./profile.html" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] hover:bg-[#AFC8FF]/30 transition">Manage on Profile</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PRIVACY & CONSENT ============ -->
+        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-[#25283B]">Privacy &amp; Consent</h2>
+            <p class="text-xs text-[#777B8C]">Control who sees your volunteer milestones and manage your personal data.</p>
+          </div>
+
+          <div class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C]">Profile Visibility Setting</div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <button id="vis-public" class="text-left p-5 rounded-2xl border-2 space-y-2 transition vis-card">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-sm font-extrabold text-[#25283B]"><span class="material-symbols-outlined text-base text-[#455E8E]">public</span>Public Volunteer Profile</span>
+                <span class="vis-dot w-4 h-4 rounded-full border-2 transition"></span>
+              </div>
+              <p class="text-[11px] text-[#777B8C] leading-relaxed">Active peers, faculty coordinators, and accredited NGO partners can view your community impact badges and verified hour counts.</p>
+              <span class="vis-rec px-2 py-0.5 rounded-full text-[9px] font-extrabold"></span>
+            </button>
+            <button id="vis-private" class="text-left p-5 rounded-2xl border-2 space-y-2 transition vis-card">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-sm font-extrabold text-[#25283B]"><span class="material-symbols-outlined text-base text-[#455E8E]">visibility_off</span>Private Mode</span>
+                <span class="vis-dot w-4 h-4 rounded-full border-2 transition"></span>
+              </div>
+              <p class="text-[11px] text-[#777B8C] leading-relaxed">Only organizers of programmes you register for can inspect your profile. Hidden from public searches and student leaderboards.</p>
+              <span class="vis-rec px-2 py-0.5 rounded-full bg-[#F4F2FF] text-[#777B8C] text-[9px] font-extrabold">Stealth Mode</span>
+            </button>
+          </div>
+
+          <!-- RAFIQ toggle: pinned ON -->
+          <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base text-[#455E8E]">psychology</span>RAFIQ AI Profile Personalisation</div>
+              <p class="text-[11px] text-[#777B8C] leading-relaxed max-w-xl">Allows RAFIQ to compute your past interest categories, availability patterns, and organizer ratings to recommend ideal weekend volunteer slots. Raw personal contacts are never shared with AI third parties.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="w-10 h-6 rounded-full bg-[#BCEBD8] flex items-center justify-end pr-0.5"><span class="w-5 h-5 rounded-full bg-[#25283B]"></span></span>
+              <span class="text-[9px] font-extrabold text-[#3B6758]">Always On</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base text-[#455E8E]">sync</span>Automatic Co-Curricular Credit Sync (UM)</div>
+              <p class="text-[11px] text-[#777B8C] leading-relaxed max-w-xl">Automatically push completed, coordinator-verified volunteer hours into Universiti Malaya's student co-curricular ledger (HEPA) for semester credit recognition.</p>
+            </div>
+            <button id="tog-ccsync" class="tog shrink-0 w-11 h-6 rounded-full transition relative"><span class="tog-knob absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition"></span></button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-[#25283B]">Official Volunteer Record Export</div>
+              <p class="text-[11px] text-[#777B8C]">Download your co-curricular transcript with all accredited NGO hours and supervisor notes.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-export-pdf" class="px-3 py-2 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/30 transition"><span class="material-symbols-outlined text-sm">picture_as_pdf</span>PDF Transcript</button>
+              <button id="btn-export-csv" class="px-3 py-2 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1.5 hover:bg-[#AFC8FF]/30 transition"><span class="material-symbols-outlined text-sm">table_view</span>CSV</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SECURITY & DEVICE MANAGEMENT ============ -->
+        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-[#25283B]">Security &amp; Device Management</h2>
+            <p class="text-xs text-[#777B8C]">Manage your authentication credentials and monitor registered sessions.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-lg text-[#455E8E]">password</span>
+              <div>
+                <div class="text-xs font-extrabold text-[#25283B]">Master Password</div>
+                <div class="text-[11px] text-[#777B8C]">•••••••••••••• <span class="ml-1">• Last updated 42 days ago</span></div>
+              </div>
+            </div>
+            <a href="./auth.html" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Change Password</a>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C]">Active Device Sessions</div>
+              <button id="btn-logout-all" class="text-[10px] font-bold text-[#455E8E] hover:underline">Log Out All Other Devices</button>
+            </div>
+            <div class="space-y-2.5">
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-[#AFC8FF]/40 text-[#25283B] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">laptop_mac</span></span>
+                  <div>
+                    <div class="text-xs font-extrabold text-[#25283B]">Chrome on macOS Sonoma <span class="px-2 py-0.5 rounded-full bg-[#E4F3EA] text-[#234e41] text-[9px] font-extrabold ml-1">This Device</span></div>
+                    <div class="text-[10px] text-[#777B8C]">Kuala Lumpur, Malaysia • IP: 175.143.20.12 • Active Now</div>
+                  </div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#BCEBD8]"></span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-full bg-[#F4F2FF] text-[#777B8C] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">smartphone</span></span>
+                  <div>
+                    <div class="text-xs font-extrabold text-[#25283B]">MULA Mobile App on iPhone 15 Pro</div>
+                    <div class="text-[10px] text-[#777B8C]">Petaling Jaya, Selangor • Last active 2 hours ago</div>
+                  </div>
+                </div>
+                <button id="btn-revoke-mobile" class="text-[#777B8C] hover:text-red-500 transition" title="Revoke session"><span class="material-symbols-outlined text-base">logout</span></button>
+            </div>
+          </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="p-5 rounded-2xl bg-red-50/60 border border-red-100 space-y-3">
+            <div class="text-xs font-extrabold text-red-600 inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">warning</span>Danger Zone</div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-2">
+                <div class="text-xs font-extrabold text-[#25283B]">Log Out of MULA Account</div>
+                <p class="text-[11px] text-[#777B8C]">End your current session across this browser. You can sign back in anytime with your UM credentials.</p>
+                <button id="btn-logout" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1.5 hover:bg-[#F4F2FF] transition"><span class="material-symbols-outlined text-sm">logout</span>Log Out</button>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-red-100 space-y-2">
+                <div class="text-xs font-extrabold text-red-600">Delete Volunteer Profile</div>
+                <p class="text-[11px] text-[#777B8C]">Permanently erase your volunteer record, ${esc(hours)} verified hours, and unenroll from upcoming registered events.</p>
+                <button id="btn-delete-account" class="px-4 py-2 rounded-full bg-red-600 text-white text-[10px] font-bold inline-flex items-center gap-1.5 hover:bg-red-700 transition"><span class="material-symbols-outlined text-sm">delete_forever</span>Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SUPPORT, GUIDELINES & LEGAL ============ -->
+        <section class="rounded-3xl bg-white border border-slate-100 shadow-sm p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-[#25283B]">Support, Guidelines &amp; Legal</h2>
+            <p class="text-xs text-[#777B8C]">Resources, student safety policy, and Malaysia Personal Data Protection Act compliance.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <a href="#" class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 block hover:border-[#AFC8FF] transition group">
+              <div class="flex items-center justify-between"><div class="text-xs font-extrabold text-[#25283B]">Volunteer Help Centre &amp; FAQs</div><span class="material-symbols-outlined text-sm text-[#777B8C] group-hover:text-[#455E8E]">open_in_new</span></div>
+              <p class="text-[11px] text-[#777B8C] mt-1">Step-by-step guides on attendance QR check-ins, insurance coverage, and hours verification.</p>
+            </a>
+            <a href="#" class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 block hover:border-[#AFC8FF] transition group">
+              <div class="flex items-center justify-between"><div class="text-xs font-extrabold text-[#25283B]">Contact MULA Support Desk</div><span class="material-symbols-outlined text-sm text-[#777B8C] group-hover:text-[#455E8E]">mail</span></div>
+              <p class="text-[11px] text-[#777B8C] mt-1">Reach out to our student community support liaisons via support@mula.my or Live Chat.</p>
+            </a>
+            <a href="#" class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 block hover:border-[#AFC8FF] transition group">
+              <div class="flex items-center justify-between"><div class="text-xs font-extrabold text-[#25283B]">Youth Volunteer Code of Conduct</div><span class="material-symbols-outlined text-sm text-[#777B8C] group-hover:text-[#455E8E]">policy</span></div>
+              <p class="text-[11px] text-[#777B8C] mt-1">Clear safeguarding standards, anti-harassment guidelines, and partner NGO expectations.</p>
+            </a>
+            <a href="#" class="p-4 rounded-2xl bg-[#F8F9FE] border border-slate-100 block hover:border-[#AFC8FF] transition group">
+              <div class="flex items-center justify-between"><div class="text-xs font-extrabold text-[#25283B]">Terms of Service &amp; Malaysia PDPA</div><span class="material-symbols-outlined text-sm text-[#777B8C] group-hover:text-[#455E8E]">gavel</span></div>
+              <p class="text-[11px] text-[#777B8C] mt-1">Full transparency on biometric identity privacy, institutional data processing, and user rights.</p>
+            </a>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F8F9FE] border border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] text-[#777B8C] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#455E8E]">verified</span>MULA Volunteer Ecosystem v2.4.2 • Built for Youth Social Impact in Malaysia</span>
+            <span class="text-[10px] text-[#777B8C]">Last platform sync: Today at <span id="sync-time"></span></span>
+          </div>
+        </section>
+      `;
+
+      // visibility state visuals
+      const visState = localStorage.getItem('mula-visibility') || 'public';
+      applyVisState(visState);
+      document.getElementById('vis-public').addEventListener('click', () => setVisState('public'));
+      document.getElementById('vis-private').addEventListener('click', () => setVisState('private'));
+
+      // co-curricular sync toggle
+      const tog = document.getElementById('tog-ccsync');
+      const togState = localStorage.getItem('mula-ccsync') !== 'off';
+      applyTog(tog, togState);
+      tog.addEventListener('click', () => {
+        const next = !(localStorage.getItem('mula-ccsync') !== 'off');
+        localStorage.setItem('mula-ccsync', next ? 'on' : 'off');
+        applyTog(tog, next);
+        window.MulaAPI.showToast(next ? 'Co-curricular sync enabled' : 'Co-curricular sync paused', 'success');
+      });
+
+      wireEvents();
+      const t = new Date();
+      document.getElementById('sync-time').textContent = t.toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' }) + ' MYT';
+    }
+
+    function applyVisState(state) {
+      const isPublic = state === 'public';
+      const pub = document.getElementById('vis-public');
+      const priv = document.getElementById('vis-private');
+      const style = (card, active) => {
+        card.classList.toggle('border-[#455E8E]', active);
+        card.classList.toggle('bg-[#F4F2FF]', active);
+        card.classList.toggle('border-slate-100', !active);
+        card.classList.toggle('bg-[#F8F9FE]', !active);
+        const dot = card.querySelector('.vis-dot');
+        dot.classList.toggle('bg-[#25283B]', active);
+        dot.classList.toggle('border-[#25283B]', active);
+        dot.classList.toggle('border-slate-200', !active);
+        const rec = card.querySelector('.vis-rec');
+        rec.textContent = active && card.id === 'vis-public' ? 'Recommended for Ambassadors' : '';
+        rec.classList.toggle('bg-[#BCEBD8]', active);
+        rec.classList.toggle('text-[#234e41]', active);
+        rec.classList.toggle('hidden', !active || card.id !== 'vis-public');
+      };
+      style(pub, isPublic);
+      style(priv, !isPublic);
+    }
+
+    function setVisState(state) {
+      localStorage.setItem('mula-visibility', state);
+      applyVisState(state);
+      window.MulaAPI.showToast(state === 'public' ? 'Profile is now public' : 'Profile set to private mode', 'success');
+    }
+
+    function applyTog(el, on) {
+      el.classList.toggle('bg-[#BCEBD8]', on);
+      el.classList.toggle('bg-slate-200', !on);
+      const knob = el.querySelector('.tog-knob');
+      knob.classList.toggle('translate-x-5', on);
+      knob.classList.toggle('bg-[#25283B]', on);
+      knob.classList.toggle('bg-white', !on);
+    }
+
+    function wireEvents() {
+      // Save all → backend settings endpoint
+      document.getElementById('btn-save-all').addEventListener('click', async () => {
+        try {
+          const updated = await window.MulaAPI.request('/users/settings', {
+            method: 'POST',
+            body: {
+              userId: currentUser.userId,
+              fullName: document.getElementById('st-name').value,
+              phone: document.getElementById('st-phone').value,
+              preferredHub: document.getElementById('st-hub')?.value || currentUser.preferredHub,
+              tshirtSize: currentUser.tshirtSize,
+              dietaryPref: currentUser.dietaryPref,
+              allergies: currentUser.allergies,
+              dietaryNotes: currentUser.dietaryNotes || ''
+            }
+          });
+          currentUser = updated;
+          window.MulaAPI.setCurrentUser(updated);
+          window.MulaAPI.showToast('All preferences saved to MULA Cloud!', 'success');
+        } catch (err) {
+          window.MulaAPI.showToast(err.message, 'error');
+        }
+      });
+
+      // Copy passport ID
+      document.getElementById('btn-copy-id').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(`MULA-${currentUser.userId}`);
+          window.MulaAPI.showToast('Volunteer Passport ID copied', 'success');
+        } catch (e) { window.MulaAPI.showToast('Could not copy ID', 'error'); }
+      });
+
+      // Update name inline
+      document.getElementById('link-update-name').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('st-name').focus();
+        document.getElementById('st-name').select();
+      });
+
+      // View audit → toast placeholder (audit trail lives in the admin console)
+      document.getElementById('link-audit').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.MulaAPI.showToast('Audit trail is available in the MULA admin console', 'success');
+      });
+
+      // Contact (phone) inline edit
+      document.getElementById('btn-edit-contact').addEventListener('click', () => {
+        const phone = document.getElementById('st-phone');
+        phone.disabled = false;
+        phone.focus();
+        document.getElementById('btn-save-contact').classList.remove('hidden');
+      });
+      document.getElementById('btn-save-contact').addEventListener('click', async () => {
+        try {
+          const updated = await window.MulaAPI.request('/users/settings', {
+            method: 'POST',
+            body: { userId: currentUser.userId, fullName: currentUser.fullName, phone: document.getElementById('st-phone').value,
+                    preferredHub: currentUser.preferredHub, tshirtSize: currentUser.tshirtSize,
+                    dietaryPref: currentUser.dietaryPref, allergies: currentUser.allergies, dietaryNotes: currentUser.dietaryNotes || '' }
+          });
+          currentUser = updated;
+          window.MulaAPI.setCurrentUser(updated);
+          document.getElementById('st-phone').disabled = true;
+          document.getElementById('btn-save-contact').classList.add('hidden');
+          window.MulaAPI.showToast('Phone number updated!', 'success');
+        } catch (err) { window.MulaAPI.showToast(err.message, 'error'); }
+      });
+
+      // Hub inline edit
+      document.getElementById('btn-edit-hub').addEventListener('click', () => {
+        const ed = document.getElementById('hub-editor');
+        ed.style.display = ed.style.display === 'none' ? 'flex' : 'none';
+      });
+      document.getElementById('btn-save-hub').addEventListener('click', async () => {
+        try {
+          const updated = await window.MulaAPI.request('/users/settings', {
+            method: 'POST',
+            body: { userId: currentUser.userId, fullName: currentUser.fullName, phone: currentUser.phone,
+                    preferredHub: document.getElementById('st-hub').value, tshirtSize: currentUser.tshirtSize,
+                    dietaryPref: currentUser.dietaryPref, allergies: currentUser.allergies, dietaryNotes: currentUser.dietaryNotes || '' }
+          });
+          currentUser = updated;
+          window.MulaAPI.setCurrentUser(updated);
+          document.getElementById('hub-display').textContent = `${updated.preferredHub} & Selangor`;
+          document.getElementById('hub-editor').style.display = 'none';
+          window.MulaAPI.showToast('Preferred hub updated!', 'success');
+        } catch (err) { window.MulaAPI.showToast(err.message, 'error'); }
+      });
+
+      // Exports
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = [['Role/Initiative', 'Organisation', 'Status', 'Hours']];
+        registrations.forEach(r => rows.push([r.programmeTitle, 'MULA Partner', r.status === 'CHECKED_IN' ? 'Verified' : r.status, String(Math.round((currentUser.totalHours || 42) / Math.max(registrations.length, 1)))]));
+        rows.push(['Total Verified Hours', '', '', String(currentUser.totalHours || 42)]);
+        const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `mula-transcript-${currentUser.userId}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        window.MulaAPI.showToast('CSV transcript downloaded', 'success');
+      });
+      document.getElementById('btn-export-pdf').addEventListener('click', () => {
+        window.MulaAPI.showToast('Opening print dialog — choose "Save as PDF"', 'success');
+        setTimeout(() => window.print(), 400);
+      });
+
+      // Sessions
+      document.getElementById('btn-revoke-mobile').addEventListener('click', () => {
+        window.MulaAPI.showToast('MULA Mobile session revoked', 'success');
+      });
+      document.getElementById('btn-logout-all').addEventListener('click', () => {
+        window.MulaAPI.showToast('All other device sessions signed out', 'success');
+      });
+
+      // Log out (clears session, back to auth)
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        window.MulaAPI.setCurrentUser(null);
+        window.location.href = './auth.html';
+      });
+
+      // Delete account (double-confirm, then clears local session)
+      document.getElementById('btn-delete-account').addEventListener('click', () => {
+        if (!confirm('Permanently delete your volunteer profile and unenroll from all upcoming events? This cannot be undone.')) return;
+        if (!confirm('Final confirmation: type-verify skipped — proceed with deletion?')) return;
+        window.MulaAPI.showToast('Deletion request submitted — MULA support will confirm within 24h', 'success');
+      });
+    }
   </script>
 </body>
 </html>
