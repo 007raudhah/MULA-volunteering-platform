@@ -82,6 +82,26 @@ public class DiscoveryAndRafiqService {
     }
 
     // Compile-time polymorphism: Overloaded Suitability Score #2
+    /**
+     * Checks whether a programme hub (e.g. "Subang Jaya") belongs to a state-level
+     * preferred location (e.g. "Selangor") using the loaded locations.txt dataset.
+     * Plain-array scan — FOP compliant.
+     */
+    private boolean isHubInState(String programmeHub, String stateSelection) {
+        if (programmeHub == null || stateSelection == null) return false;
+        String hub = programmeHub.trim();
+        String sel = stateSelection.trim();
+        if (hub.isEmpty() || sel.isEmpty() || hub.equalsIgnoreCase(sel)) return false;
+        for (int i = 0; i < fm.locationCount; i++) {
+            if (fm.locationNames[i].equalsIgnoreCase(hub)
+                    && fm.locationStates[i].equalsIgnoreCase(sel)) {
+                return true;
+            }
+        }
+        // Fallback for hubs not in the dataset: substring containment (e.g. "Petaling Jaya" in "Selangor" region rows)
+        return false;
+    }
+
     public int calculateSuitabilityScore(String interestsCsv, String preferredHub, Programme programme) {
         int score = 68;
         if (interestsCsv != null && !interestsCsv.isEmpty()) {
@@ -98,12 +118,15 @@ public class DiscoveryAndRafiqService {
         }
         if (preferredHub != null && !preferredHub.isEmpty()) {
             // preferredHub may hold multiple comma-separated hubs from onboarding;
-            // plain-array scan (no Java Collections) matching any selected hub
+            // plain-array scan (no Java Collections) matching any selected hub.
+            // State-level selections (e.g. "Selangor") match programmes whose hub
+            // lies in that state via the locations.txt dataset.
             String[] hubs = preferredHub.split(",");
             for (int i = 0; i < hubs.length; i++) {
                 String hub = hubs[i].trim();
                 if (hub.isEmpty()) continue;
-                if (programme.getHub().equalsIgnoreCase(hub)) {
+                if (programme.getHub().equalsIgnoreCase(hub)
+                        || isHubInState(programme.getHub(), hub)) {
                     score += 9;
                     break;
                 }

@@ -182,7 +182,7 @@
           </div>
           <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#3B6758]">
             <span class="material-symbols-outlined text-[14px]">location_on</span>
-            <span id="match-counter">Unlocks matching opportunities nearby</span>
+            <span id="match-counter">Programmes in your selected hubs & radius are ranked higher</span>
           </div>
         </div>
       </section>
@@ -209,14 +209,21 @@
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-bold text-[#25283B]" for="location-search">Search Area or Hub</label>
-            <span class="text-[11px] text-[#777B8C]">State, city, or postcode</span>
+            <span class="text-[11px] text-[#777B8C]">State, city, or district — anywhere in Malaysia</span>
           </div>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg">search</span>
-            <input id="location-search" type="text" placeholder="Search city, district, or postal code in Malaysia (e.g. Subang Jaya)" class="w-full pl-11 pr-28 py-3 rounded-full bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
-            <button type="button" id="location-add-btn" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#d8e2ff] text-[#2d4675] text-xs font-bold hover:bg-[#AFC8FF]/60 cursor-pointer">Auto-detect</button>
+            <input id="location-search" type="text" autocomplete="off" placeholder="Search state, city, or district in Malaysia (e.g. Ipoh, Penang, Johor)" class="w-full pl-11 pr-4 py-3 rounded-full bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <div id="location-results" class="hidden absolute z-20 left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-xl"></div>
           </div>
           <p id="location-error" class="ob-error text-[11px] text-red-600 hidden" data-for="location"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="detect-location-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#d8e2ff] text-[#2d4675] text-xs font-bold hover:bg-[#AFC8FF]/60 cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]">my_location</span> Detect My Location
+          </button>
+          <span id="detect-status" class="text-[11px] text-[#777B8C]">Optional — uses your browser's current position. Your preferred hubs below are chosen separately.</span>
         </div>
 
         <div class="space-y-2">
@@ -258,48 +265,113 @@
       </section>
 
       <!-- Step 4: Availability -->
-      <section data-step="4" class="ob-step hidden space-y-4">
-        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Preferred Days & Shifts</h2>
-        <div class="flex flex-wrap gap-2" id="avail-grid">
-          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Sat-Morning">Saturday Morning</button>
-          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Sat-Afternoon">Saturday Afternoon</button>
-          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Sun-Morning">Sunday Morning</button>
-          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Fri-Evening">Friday Evening</button>
-          <button type="button" class="pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Flexible">Flexible Schedule</button>
+      <!-- Step 4: Availability (Stitch: "Onboarding — Availability, Step 4 of 5") -->
+      <section data-step="4" class="ob-step hidden space-y-5">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#455E8E] text-base">event_available</span>
+            <span class="text-[11px] font-bold text-[#455E8E] uppercase tracking-widest">General Availability</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">When Are You Available?</h2>
+          <p class="text-sm text-[#777B8C]">Tell us your general availability so we can match programmes that fit your weekly schedule. You can update this anytime in your profile.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Available Days</h3>
+            <span id="day-count" class="px-3 py-1 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold">0 selected</span>
+          </div>
+          <p class="text-[11px] text-[#777B8C]">Select all days you are generally free to volunteer (Select all that apply).</p>
+          <p id="day-error" class="ob-error text-[11px] text-red-600 hidden" data-for="days"></p>
+          <div id="days-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ececff] text-[#5b4b7d] text-[10px] font-extrabold uppercase tracking-wide"><span class="material-symbols-outlined text-[13px]">schedule</span> Time Slots</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Preferred Time Slots</h3>
+            <span id="slot-count" class="px-3 py-1 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold">0 selected</span>
+          </div>
+          <p class="text-[11px] text-[#777B8C]">Choose the times of day you can typically join a programme (Select all that apply).</p>
+          <p id="slot-error" class="ob-error text-[11px] text-red-600 hidden" data-for="slots"></p>
+          <div id="slots-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <label class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#f4f2ff]/70 cursor-pointer w-fit">
+          <input id="ob-flexible" type="checkbox" class="w-4 h-4 accent-[#25283B] cursor-pointer" />
+          <span class="text-xs font-bold text-[#25283B]">My schedule is flexible — match me anytime</span>
+        </label>
+
+        <div class="flex items-start gap-2.5 p-4 rounded-2xl bg-[#ececff]/70">
+          <span class="material-symbols-outlined text-[#455E8E] text-lg">info</span>
+          <p class="text-[11px] text-[#3a5383] leading-relaxed">This describes your <b>general weekly availability</b>, not registration for any specific programme. MULA uses it to rank programmes whose date and time fit your schedule.</p>
         </div>
       </section>
 
       <!-- Step 5: Meal & Dietary Preferences -->
-      <section data-step="5" class="ob-step hidden space-y-4">
-        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Meal & Critical Allergy Profile</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Catering Specification</label>
-            <select id="ob-diet" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-              <option>Halal</option><option>Vegetarian</option><option>Vegan</option><option>Gluten-Free</option><option>Standard</option>
-            </select>
+      <!-- Step 5: Meal & Dietary Preferences (Stitch: "Onboarding — Step 5 of 5") -->
+      <section data-step="5" class="ob-step hidden space-y-6">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#5b4b7d] text-base">restaurant</span>
+            <span class="text-[11px] font-bold text-[#5b4b7d] uppercase tracking-widest">Catering Protocol</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Critical Food Allergies</label>
-            <input id="ob-allergies" type="text" placeholder="e.g. Peanuts, Shellfish, or None" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">What Are Your Meal Preferences?</h2>
+          <p class="text-sm text-[#777B8C]">Help us understand your dietary preferences and requirements so programme organisers can prepare suitable meals for you.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Dietary Preferences <span class="text-xs font-semibold text-[#777B8C]">(Select all that apply)</span></h3>
+            <span id="diet-count" class="px-3 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[11px] font-bold">0 selected</span>
+          </div>
+          <div id="dietary-group" class="flex flex-wrap gap-2"></div>
+          <div id="other-diet-wrap" class="hidden">
+            <input id="other-diet-input" type="text" maxlength="40" placeholder="Specify your dietary preference (e.g. Gluten-Free)" class="w-full sm:w-80 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Custom Medical / Dietary Notes</label>
-          <textarea id="ob-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" placeholder="e.g. No peanut oil, bring own adrenaline pen"></textarea>
+
+        <div class="space-y-2.5 pt-2">
+          <h3 class="font-display text-lg font-extrabold text-[#25283B]">Do You Have Any Food Allergies?</h3>
+          <p class="text-[11px] text-[#777B8C]">Select any food allergies that programme organisers should be aware of.</p>
+          <div id="allergies-group" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-1.5 pt-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="dietary-notes">Anything else we should know? <span class="font-semibold text-[#777B8C]">(Optional)</span></label>
+            <span id="char-counter" class="text-[11px] text-[#777B8C] tabular-nums">0 / 250</span>
+          </div>
+          <textarea id="dietary-notes" rows="3" maxlength="250" placeholder="e.g. Specific dietary requirements, food restrictions, or preparation needs…" class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40"></textarea>
+        </div>
+
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-[#f4f2ff]/70">
+          <span class="material-symbols-outlined text-[#455E8E] text-lg">verified_user</span>
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-[#25283B]">Privacy Promise · Verified Safe</div>
+            <p class="text-[11px] text-[#777B8C] leading-relaxed">Saved securely to your MULA profile. This information is only shared with organisers when programmes provide catering.</p>
+          </div>
         </div>
       </section>
 
       <!-- Success Summary -->
-      <section data-step="6" class="ob-step hidden text-center space-y-4 py-4">
-        <div class="w-16 h-16 mx-auto rounded-3xl bg-[#BCEBD8] text-[#234e41] flex items-center justify-center">
-          <span class="material-symbols-outlined text-4xl">verified</span>
+      <!-- Step 6: Profile Complete (Stitch: "Onboarding — Profile Complete Success") -->
+      <section data-step="6" class="ob-step hidden text-center space-y-4 py-6">
+        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[#455E8E] to-[#3B6758] text-white flex items-center justify-center shadow-lg">
+          <span class="material-symbols-outlined text-4xl">check</span>
         </div>
-        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Profile Complete!</h2>
-        <p id="ob-summary" class="text-sm text-[#777B8C]"></p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <a href="../member1-discovery/explore.html" class="px-6 py-3 rounded-full bg-[#25283B] text-white text-sm font-bold">Explore AI Matches</a>
-          <a href="../member1-discovery/rafiq.html" class="px-6 py-3 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-sm font-bold">Chat with RAFIQ</a>
+        <span class="inline-block px-4 py-1.5 rounded-full bg-[#dcefe3] text-[#234e41] text-xs font-bold">Profile Complete</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] leading-snug">You're one step away from<br/>making a difference!</h2>
+        <p class="text-sm text-[#777B8C] max-w-md mx-auto">Your MULA profile is ready. Let's find volunteering opportunities that match your interests, skills and availability.</p>
+        <div id="ob-summary" class="flex flex-wrap justify-center gap-2 pt-1"></div>
+        <div class="flex flex-col items-center gap-3 pt-3">
+          <a id="complete-dashboard-btn" href="../member1-discovery/index.html" class="px-8 py-3.5 rounded-full bg-[#25283B] text-white text-sm font-bold inline-flex items-center gap-2 hover:opacity-90 cursor-pointer">Explore My Dashboard <span class="material-symbols-outlined text-base">arrow_forward</span></a>
+          <a href="./profile.html" class="text-xs font-bold text-[#777B8C] hover:text-[#25283B] hover:underline inline-flex items-center gap-1 cursor-pointer"><span class="material-symbols-outlined text-sm">edit</span> Review Profile Settings</a>
         </div>
       </section>
 
@@ -394,21 +466,27 @@
     });
     let selectedHubs = new Set();
 
-    // Stitch quick-add hubs (exact names from the design)
-    const QUICK_HUBS = ['Kuala Lumpur', 'Petaling Jaya', 'Subang Jaya', 'Shah Alam', 'Port Dickson & Coast', 'Penang Island', 'Johor Bahru'];
-    // Known Malaysian state/city aliases for search normalisation
-    const HUB_ALIASES = { 'kl': 'Kuala Lumpur', 'pj': 'Petaling Jaya', 'sj': 'Subang Jaya', 'sa': 'Shah Alam' };
+    // Nationwide quick-add hubs (one chip per state/territory; full dataset searchable via the backend)
+    const QUICK_HUBS = ['Kuala Lumpur', 'Selangor', 'Putrajaya', 'Negeri Sembilan', 'Melaka', 'Johor', 'Perak', 'Kedah', 'Penang', 'Perlis', 'Kelantan', 'Terengganu', 'Pahang', 'Sabah', 'Sarawak'];
+    // Known aliases for search normalisation
+    const HUB_ALIASES = { 'kl': 'Kuala Lumpur', 'pj': 'Petaling Jaya', 'sj': 'Subang Jaya', 'sa': 'Shah Alam', 'ipoh': 'Ipoh', 'kuching': 'Kuching', 'kota kinabalu': 'Kota Kinabalu' };
 
     function renderHubChips() {
       const wrap = document.getElementById('chips-container');
       const vals = Array.from(selectedHubs);
       wrap.innerHTML = vals.map(v => `
         <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#dcefe3] border border-[#3B6758]/30 text-xs font-bold text-[#234e41]">
-          <span class="material-symbols-outlined text-[14px]">location_on</span>${v}
+          <span class="material-symbols-outlined text-[14px]">location_on</span>${v} · ${radiusLabel(selectedRadius)}
           <button type="button" class="chip-remove text-[#3B6758] hover:text-[#234e41] cursor-pointer leading-none" data-val="${v}" aria-label="Remove ${v}">×</button>
         </span>`).join('');
       document.getElementById('selected-count').textContent = vals.length;
       document.getElementById('clear-all-btn').classList.toggle('hidden', vals.length === 0);
+    }
+
+    function radiusLabel(r) {
+      if (r === 999) return 'Remote / Virtual';
+      if (r === 50) return 'State-wide';
+      return `within ${r} km`;
     }
 
     function addHub(name) {
@@ -443,7 +521,7 @@
         e.preventDefault();
         const val = e.target.value.trim();
         if (!val) return;
-        if (addHub(val)) e.target.value = '';
+        if (addHub(val)) { e.target.value = ''; hideLocationResults(); }
         else {
           const err = document.getElementById('location-error');
           err.textContent = selectedHubs.size >= 6 ? 'You can select up to 6 hubs — remove one to add another.' : 'Enter a location name to add it.';
@@ -451,17 +529,81 @@
         }
       }
     });
-    document.getElementById('location-add-btn').addEventListener('click', () => {
-      const input = document.getElementById('location-search');
-      const val = input.value.trim();
-      if (!val) {
-        // Auto-detect with no query: fall back to the first quick hub as the demo default
-        const err = document.getElementById('location-error');
-        err.textContent = 'Type a city, district, or postal code first — auto-detect uses your search text.';
-        err.classList.remove('hidden');
+    document.getElementById('location-search').addEventListener('input', (e) => {
+      scheduleLocationSearch(e.target.value.trim());
+    });
+    document.getElementById('location-search').addEventListener('focus', (e) => {
+      scheduleLocationSearch(e.target.value.trim());
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#location-results') && !e.target.closest('#location-search')) hideLocationResults();
+    });
+
+    let locationSearchTimer = null;
+    function scheduleLocationSearch(q) {
+      clearTimeout(locationSearchTimer);
+      locationSearchTimer = setTimeout(() => runLocationSearch(q), 180);
+    }
+
+    async function runLocationSearch(q) {
+      const box = document.getElementById('location-results');
+      try {
+        const results = await window.MulaAPI.request(`/locations/search?q=${encodeURIComponent(q)}`);
+        if (!Array.isArray(results) || results.length === 0) {
+          box.innerHTML = '<div class="px-4 py-3 text-xs text-[#777B8C]">No matching Malaysian location — you can still press Enter to add it as typed.</div>';
+          box.classList.remove('hidden');
+          return;
+        }
+        box.innerHTML = results.map(r => `
+          <button type="button" class="loc-result w-full text-left px-4 py-2.5 hover:bg-[#f4f2ff] cursor-pointer border-b border-slate-100 last:border-0" data-name="${r.name}" data-state="${r.state}">
+            <span class="text-sm font-bold text-[#25283B]">${r.name}</span>
+            <span class="text-[11px] text-[#777B8C]"> — ${r.state} (${r.type})</span>
+          </button>`).join('');
+        box.classList.remove('hidden');
+      } catch (err) {
+        box.innerHTML = '<div class="px-4 py-3 text-xs text-[#777B8C]">Location search unavailable — press Enter to add your text as typed.</div>';
+        box.classList.remove('hidden');
+      }
+    }
+
+    function hideLocationResults() {
+      document.getElementById('location-results').classList.add('hidden');
+    }
+
+    document.getElementById('location-results').addEventListener('click', (e) => {
+      const btn = e.target.closest('.loc-result');
+      if (!btn) return;
+      // Prefer the exact dataset name so state-level context is preserved in the chip
+      const name = btn.dataset.name;
+      if (addHub(name)) hideLocationResults();
+      document.getElementById('location-search').value = '';
+      document.getElementById('location-search').focus();
+    });
+
+    // ---- Detect My Location (optional, explicit, never modifies preferences) ----
+    document.getElementById('detect-location-btn').addEventListener('click', () => {
+      const status = document.getElementById('detect-status');
+      if (!navigator.geolocation) {
+        status.textContent = 'Geolocation is not supported by this browser — please search for your area manually below.';
         return;
       }
-      if (addHub(val)) input.value = '';
+      status.textContent = 'Requesting location permission…';
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await window.MulaAPI.request('/users/detected-location', {
+            method: 'POST',
+            body: { userId: currentUser.userId, detectedLocation: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` }
+          });
+          status.textContent = `Current position recorded (${res.detectedLocation}). Your preferred hubs below are unchanged — add them by searching.`;
+        } catch (err) {
+          status.textContent = 'Could not save your detected position — your preferences are unchanged.';
+        }
+      }, (geoErr) => {
+        status.textContent = geoErr.code === 1
+          ? 'Location permission denied — no problem, search for your preferred areas manually below.'
+          : 'Could not determine your position — search for your preferred areas manually below.';
+      }, { timeout: 10000 });
     });
 
     document.getElementById('quick-hubs').innerHTML = QUICK_HUBS.map(h =>
@@ -480,14 +622,15 @@
           ? 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold bg-white shadow-sm text-[#25283B] cursor-pointer'
           : 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer';
       });
+      // The travel preference applies to every selected hub — refresh chip labels
+      renderHubChips();
     }));
-    let selectedAvail = new Set(['Sat-Morning', 'Sun-Morning', 'Flexible']);
     let selectedShirt = 'M';
 
     const titles = [
       'Step 1 of 5: Personal Info & IC Tiering',
       'Step 2 of 5: Interests & Causes',
-      'Step 3 of 5: Klang Valley Location & Transit',
+      'Step 3 of 5: Preferred Location',
       'Step 4 of 5: Availability Shifts',
       'Step 5 of 5: Meal & Allergy Preferences',
       'Complete!'
@@ -678,13 +821,233 @@
       document.getElementById('ob-controls').classList.toggle('hidden', step === 6);
     }
 
-    document.querySelectorAll('.pill-avail').forEach(b => b.addEventListener('click', () => {
-      const val = b.dataset.val;
-      if (selectedAvail.has(val)) selectedAvail.delete(val); else selectedAvail.add(val);
-      b.className = selectedAvail.has(val)
-        ? 'pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer'
-        : 'pill-avail px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 cursor-pointer';
-    }));
+    // Availability model: days of the week × time slots, stored as "Day-Slot" tokens
+    // (backwards-compatible with the backend's existing Day-Slot CSV format)
+    const DAY_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAY_LABELS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+    const SLOT_OPTIONS = ['Morning', 'Afternoon', 'Evening'];
+
+    let selectedDays = new Set();
+    let selectedSlots = new Set();
+    let flexibleSchedule = false;
+
+    function renderAvailability() {
+      document.getElementById('days-grid').innerHTML = DAY_OPTIONS.map(d => {
+        const sel = selectedDays.has(d);
+        return `<button type="button" data-day="${d}" class="ob-avail-card rounded-2xl p-3 border text-center cursor-pointer transition-all focus:outline-none ${sel ? 'bg-[#dcefe3] border-[#3B6758]/40' : 'bg-[#f4f2ff] border-slate-200 hover:border-[#AFC8FF]'}">
+          <span class="block text-sm font-bold ${sel ? 'text-[#234e41]' : 'text-[#25283B]'}">${DAY_LABELS[d]}</span>
+          <span class="block text-[10px] mt-0.5 font-semibold ${sel ? 'text-[#3B6758]' : 'text-[#777B8C]'}">${sel ? 'Available' : 'Tap to select'}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('slots-grid').innerHTML = SLOT_OPTIONS.map(s => {
+        const sel = selectedSlots.has(s);
+        const icons = { Morning: 'wb_sunny', Afternoon: 'light_mode', Evening: 'nights_stay' };
+        return `<button type="button" data-slot="${s}" class="ob-avail-card rounded-2xl p-4 border text-left cursor-pointer transition-all focus:outline-none ${sel ? 'bg-[#dcefe3] border-[#3B6758]/40' : 'bg-[#f4f2ff] border-slate-200 hover:border-[#AFC8FF]'}">
+          <span class="material-symbols-outlined text-xl ${sel ? 'text-[#3B6758]' : 'text-[#455E8E]'}">${icons[s]}</span>
+          <span class="block mt-1.5 text-sm font-bold ${sel ? 'text-[#234e41]' : 'text-[#25283B]'}">${s}</span>
+          <span class="block text-[10px] mt-0.5 text-[#777B8C]">${s === 'Morning' ? '8:00 AM – 12:00 PM' : s === 'Afternoon' ? '12:00 PM – 5:00 PM' : '5:00 PM – 9:00 PM'}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('day-count').textContent = `${selectedDays.size} selected`;
+      document.getElementById('slot-count').textContent = `${selectedSlots.size} selected`;
+    }
+
+    function toggleDay(d) {
+      if (selectedDays.has(d)) selectedDays.delete(d); else selectedDays.add(d);
+      document.getElementById('day-error').classList.add('hidden');
+      renderAvailability();
+    }
+    function toggleSlot(s) {
+      if (selectedSlots.has(s)) selectedSlots.delete(s); else selectedSlots.add(s);
+      document.getElementById('slot-error').classList.add('hidden');
+      renderAvailability();
+    }
+    document.getElementById('days-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-day]');
+      if (btn) toggleDay(btn.dataset.day);
+    });
+    document.getElementById('slots-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-slot]');
+      if (btn) toggleSlot(btn.dataset.slot);
+    });
+    document.getElementById('ob-flexible').addEventListener('change', (e) => {
+      flexibleSchedule = e.target.checked;
+      document.getElementById('slot-error').classList.add('hidden');
+      document.getElementById('day-error').classList.add('hidden');
+    });
+
+    /** Step-4 gate: at least one day AND one time slot (or flexible mode). */
+    function validateAvailability() {
+      if (flexibleSchedule) return true;
+      let ok = true;
+      if (selectedDays.size === 0) {
+        const err = document.getElementById('day-error');
+        err.textContent = 'Select at least one day you are generally available (or tick flexible schedule).';
+        err.classList.remove('hidden');
+        ok = false;
+      }
+      if (selectedSlots.size === 0) {
+        const err = document.getElementById('slot-error');
+        err.textContent = 'Select at least one preferred time slot (or tick flexible schedule).';
+        err.classList.remove('hidden');
+        ok = false;
+      }
+      return ok;
+    }
+
+    /** Serialises availability as "Day-Slot" CSV, e.g. "Sat-Morning,Sun-Afternoon".
+     *  Flexible mode appends the historical "Flexible" token. */
+    function availabilityCsv() {
+      if (flexibleSchedule) return 'Flexible';
+      const tokens = [];
+      for (const d of selectedDays) for (const s of selectedSlots) tokens.push(`${d}-${s}`);
+      return tokens.join(',');
+    }
+
+    /** Restores day/slot selections from the saved "Day-Slot[,…]|Flexible" CSV. */
+    function restoreAvailability(csv) {
+      selectedDays.clear();
+      selectedSlots.clear();
+      const tokens = String(csv || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (tokens.includes('Flexible')) {
+        flexibleSchedule = true;
+        document.getElementById('ob-flexible').checked = true;
+        return;
+      }
+      for (const t of tokens) {
+        const dash = t.indexOf('-');
+        if (dash <= 0) continue;
+        const day = t.slice(0, dash);
+        const slot = t.slice(dash + 1);
+        if (DAY_OPTIONS.includes(day)) selectedDays.add(day);
+        if (SLOT_OPTIONS.includes(slot)) selectedSlots.add(slot);
+      }
+    }
+
+    // ---------- Step 5: Meal & Dietary Preferences (Stitch: exact option set) ----------
+    const DIET_OPTIONS = ['No Dietary Restrictions', 'Halal', 'Vegetarian', 'Vegan'];
+    const ALLERGY_OPTIONS = ['Peanuts', 'Seafood', 'Eggs', 'Milk / Dairy', 'Soy', 'Wheat / Gluten', 'None'];
+    let selectedDiets = new Set();
+    let selectedAllergies = new Set();
+    let otherDietEnabled = false;
+
+    function chipHtml(val, selected, icon) {
+      const dot = `<span class="w-2 h-2 rounded-full ${selected ? 'bg-white/60' : 'bg-[#777B8C]/40'}"></span>`;
+      const lead = icon !== undefined
+        ? `<span class="material-symbols-outlined text-[16px] ${selected ? 'text-white' : 'text-[#777B8C]'}">${selected ? 'check_circle' : icon}</span>`
+        : dot;
+      return `<button type="button" data-chip="${val}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${selected ? 'bg-[#25283B] text-white shadow' : 'bg-[#f4f2ff] text-[#25283B] hover:bg-[#ececff]'}">${lead}${val}</button>`;
+    }
+
+    function renderDietAllergies() {
+      const dietWrap = document.getElementById('dietary-group');
+      dietWrap.innerHTML = DIET_OPTIONS.map(v => chipHtml(v, selectedDiets.has(v), 'radio_button_unchecked')).join('')
+        + chipHtml('+ Other', otherDietEnabled, 'add');
+      document.getElementById('other-diet-wrap').classList.toggle('hidden', !otherDietEnabled);
+      const allergyWrap = document.getElementById('allergies-group');
+      allergyWrap.innerHTML = ALLERGY_OPTIONS.map(v => chipHtml(v, selectedAllergies.has(v), 'radio_button_unchecked')).join('');
+      document.getElementById('diet-count').textContent = `${selectedDiets.size + (otherDietEnabled ? 1 : 0)} selected`;
+    }
+
+    function toggleDietChip(val) {
+      if (val === '+ Other') {
+        otherDietEnabled = !otherDietEnabled;
+        renderDietAllergies();
+        if (otherDietEnabled) document.getElementById('other-diet-input').focus();
+        return;
+      }
+      if (val === 'No Dietary Restrictions') {
+        // Exclusive: choosing no-restrictions clears specific diets; picking a diet clears it
+        if (selectedDiets.has(val)) selectedDiets.delete(val);
+        else { selectedDiets.clear(); selectedDiets.add(val); }
+      } else {
+        if (selectedDiets.has(val)) selectedDiets.delete(val);
+        else { selectedDiets.add(val); selectedDiets.delete('No Dietary Restrictions'); }
+      }
+      renderDietAllergies();
+    }
+
+    function toggleAllergyChip(val) {
+      if (val === 'None') {
+        if (selectedAllergies.has(val)) selectedAllergies.delete(val);
+        else { selectedAllergies.clear(); selectedAllergies.add(val); }
+      } else {
+        if (selectedAllergies.has(val)) selectedAllergies.delete(val);
+        else { selectedAllergies.add(val); selectedAllergies.delete('None'); }
+      }
+      renderDietAllergies();
+    }
+
+    document.getElementById('dietary-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-chip]');
+      if (btn) toggleDietChip(btn.dataset.chip);
+    });
+    document.getElementById('allergies-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-chip]');
+      if (btn) toggleAllergyChip(btn.dataset.chip);
+    });
+    document.getElementById('dietary-notes').addEventListener('input', (e) => {
+      document.getElementById('char-counter').textContent = `${e.target.value.length} / 250`;
+    });
+
+    /** Step-5 gate: a catering preference is required (a diet chip, +Other with text, or none). */
+    function validateMealPreferences() {
+      if (selectedDiets.size === 0 && !otherDietEnabled) {
+        window.MulaAPI.showToast('Select at least one dietary preference (or "No Dietary Restrictions").', 'error');
+        return false;
+      }
+      if (otherDietEnabled && document.getElementById('other-diet-input').value.trim().length < 2) {
+        window.MulaAPI.showToast('Specify your custom dietary preference, or untick "+ Other".', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function dietaryCsv() {
+      const parts = Array.from(selectedDiets);
+      if (otherDietEnabled) {
+        const custom = document.getElementById('other-diet-input').value.trim();
+        if (custom) parts.push(custom);
+      }
+      return parts.length ? parts.join(',') : 'None';
+    }
+
+    function allergyCsv() {
+      return selectedAllergies.size ? Array.from(selectedAllergies).join(',') : 'None';
+    }
+
+    function restoreMealPreferences(user) {
+      selectedDiets.clear();
+      selectedAllergies.clear();
+      otherDietEnabled = false;
+      document.getElementById('ob-flexible').checked = flexibleSchedule;
+      const diets = String(user.dietaryPref || '').split(',').map(s => s.trim()).filter(Boolean);
+      for (const d of diets) {
+        if (d === 'None' || DIET_OPTIONS.includes(d)) selectedDiets.add(d);
+        else { otherDietEnabled = true; document.getElementById('other-diet-input').value = d; }
+      }
+      const allergies = String(user.allergies || '').split(',').map(s => s.trim()).filter(Boolean);
+      for (const a of allergies) if (ALLERGY_OPTIONS.includes(a)) selectedAllergies.add(a);
+      document.getElementById('dietary-notes').value = user.dietaryNotes || '';
+      document.getElementById('char-counter').textContent = `${(user.dietaryNotes || '').length} / 250`;
+      renderDietAllergies();
+    }
+
+    /** Fills the Stitch success screen summary chips from the saved profile. */
+    function renderCompletionSummary(updated) {
+      const interests = String(updated.interests || '').split(',').map(s => s.trim()).filter(Boolean);
+      const interestLabel = interests.length > 2 ? `${interests.slice(0, 2).join(' & ')} & more` : interests.join(' & ') || '—';
+      const hubs = String(updated.preferredHub || '').split(',').map(s => s.trim()).filter(Boolean);
+      const hubLabel = hubs.length > 2 ? `${hubs.slice(0, 2).join(', ')} & more` : hubs.join(', ') || '—';
+      const avail = String(updated.availability || '');
+      const availLabel = avail === 'Flexible' ? 'Flexible schedule'
+        : avail.split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).join(' · ') || '—';
+      const wrap = document.getElementById('ob-summary');
+      wrap.innerHTML = `
+        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#dcefe3] text-[#234e41] text-xs font-bold"><span class="material-symbols-outlined text-[15px]">eco</span> Interests: ${interestLabel}</span>
+        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#d8e2ff] text-[#2d4675] text-xs font-bold"><span class="material-symbols-outlined text-[15px]">location_on</span> Location: ${hubLabel}</span>
+        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#eaddff] text-[#4e3e70] text-xs font-bold"><span class="material-symbols-outlined text-[15px]">schedule</span> Availability: ${availLabel}</span>`;
+    }
 
     document.getElementById('ob-prev').addEventListener('click', () => { if (step > 1) { step--; renderStep(); } });
     document.getElementById('ob-next').addEventListener('click', async () => {
@@ -707,6 +1070,8 @@
           return;
         }
       }
+      if (step === 4 && !validateAvailability()) return;
+      if (step === 5 && !validateMealPreferences()) return;
       if (step < 5) { step++; renderStep(); return; }
       if (step === 5 && !validateStep1()) { step = 1; renderStep(); return; }
       try {
@@ -726,19 +1091,18 @@
             roles: Array.from(selectedRoles).join(','),
             preferredHub: Array.from(selectedHubs).join(','),
             travelRadiusKm: selectedRadius,
-            availability: Array.from(selectedAvail).join(','),
-            dietaryPref: document.getElementById('ob-diet').value,
-            allergies: document.getElementById('ob-allergies').value,
-            dietaryNotes: document.getElementById('ob-notes').value
+            availability: availabilityCsv(),
+            dietaryPref: dietaryCsv(),
+            allergies: allergyCsv(),
+            dietaryNotes: document.getElementById('dietary-notes').value
           }
         });
         window.MulaAPI.setCurrentUser(updated);
-        document.getElementById('ob-summary').textContent = `Saved for ${updated.fullName} • Hub: ${updated.preferredHub} (${updated.travelRadiusKm}km) • Shirt: ${updated.tshirtSize} • Catering: ${updated.dietaryPref} • Synergy Score: ${updated.synergyScore}%`;
+        renderCompletionSummary(updated);
         step = 6;
         renderStep();
-        window.MulaAPI.showToast('Onboarding complete! Taking you to your dashboard...', 'success');
-        // Backend persists onboardingComplete=true in users.txt; refresh session then go to dashboard
-        setTimeout(() => { window.MulaAPI.navigateTo('../member1-discovery/index.html'); }, 1100);
+        window.MulaAPI.showToast('Profile saved — onboarding complete!', 'success');
+        // Stay on the completion screen; the user chooses "Explore My Dashboard" or "Review Profile Settings".
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }
@@ -771,9 +1135,6 @@
               : 'pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer';
           });
         }
-        if (currentUser.dietaryPref) document.getElementById('ob-diet').value = currentUser.dietaryPref;
-        if (currentUser.allergies) document.getElementById('ob-allergies').value = currentUser.allergies;
-        if (currentUser.dietaryNotes) document.getElementById('ob-notes').value = currentUser.dietaryNotes;
         // Restore saved interest/role selections from the profile (backend persistence)
         const savedInterests = String(currentUser.interests || '').split(',').map(s => s.trim()).filter(Boolean);
         savedInterests.forEach(v => selectedInterests.add(v));
@@ -792,9 +1153,17 @@
         });
         renderHubChips();
         refreshInterestUI();
+        // Restore saved availability (Day-Slot CSV or "Flexible") from the profile
+        restoreAvailability(currentUser.availability);
+        renderAvailability();
+        // Step-5 chips must re-render AFTER restoreAvailability so the flexible
+        // checkbox reflects the availability CSV ("Flexible" token)
+        restoreMealPreferences(currentUser);
         updateBracket();
       } else {
         refreshInterestUI();
+        renderAvailability();
+        renderDietAllergies();
       }
       renderStep();
     })();

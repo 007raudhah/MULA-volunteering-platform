@@ -69,12 +69,13 @@ public class GeminiClient {
         for (int i = 0; i < paths.length; i++) {
             File envFile = new File(paths[i]);
             if (envFile.exists() && envFile.isFile()) {
-                try (BufferedReader br = new BufferedReader(new FileReader(envFile))) {
+                try (BufferedReader br = new BufferedReader(
+                        new java.io.InputStreamReader(new java.io.FileInputStream(envFile), java.nio.charset.StandardCharsets.UTF_8))) {
                     String line;
                     while ((line = br.readLine()) != null) {
-                        String trimmed = line.trim();
-                        if (trimmed.startsWith("GEMINI_API_KEY=")) {
-                            return trimmed.substring("GEMINI_API_KEY=".length()).trim().replace("\"", "");
+                        String value = extractEnvValue(line, "GEMINI_API_KEY");
+                        if (!value.isEmpty()) {
+                            return value;
                         }
                     }
                 } catch (IOException e) {
@@ -83,6 +84,40 @@ public class GeminiClient {
             }
         }
         return "";
+    }
+
+    /**
+     * Parses one .env line for the given key. Tolerates a UTF-8 BOM, an optional
+     * "export " prefix, whitespace around "=", inline comments (outside quotes),
+     * and single/double-quoted values. Returns "" when the line does not define
+     * the key. The value is never logged or exposed elsewhere.
+     */
+    static String extractEnvValue(String rawLine, String key) {
+        if (rawLine == null) return "";
+        String line = rawLine;
+        // Strip a UTF-8 BOM if the file was saved with one
+        if (!line.isEmpty() && line.charAt(0) == '\uFEFF') {
+            line = line.substring(1);
+        }
+        line = line.trim();
+        if (line.isEmpty() || line.startsWith("#")) return "";
+        if (line.startsWith("export ")) line = line.substring(7).trim();
+        int eq = line.indexOf('=');
+        if (eq <= 0) return "";
+        String k = line.substring(0, eq).trim();
+        if (!k.equals(key)) return "";
+        String v = line.substring(eq + 1).trim();
+        // Strip an inline comment outside quotes (e.g. KEY=value # comment)
+        if (v.length() > 1 && v.charAt(0) != '"' && v.charAt(0) != '\'') {
+            int hash = v.indexOf(" #");
+            if (hash != -1) v = v.substring(0, hash).trim();
+        }
+        // Remove matching surrounding quotes
+        if (v.length() >= 2 && ((v.charAt(0) == '"' && v.charAt(v.length() - 1) == '"')
+                || (v.charAt(0) == '\'' && v.charAt(v.length() - 1) == '\''))) {
+            v = v.substring(1, v.length() - 1).trim();
+        }
+        return v;
     }
 
     public boolean isLiveKeyConfigured() {

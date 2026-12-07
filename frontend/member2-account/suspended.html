@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Discipline & Appeal Portal — MULA</title>
+  <title>Suspended Volunteer Dashboard — MULA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
@@ -11,35 +11,66 @@
   <div class="fixed top-0 left-0 w-96 h-96 fluid-glow-pink pointer-events-none"></div>
   <div id="mula-nav-root"></div>
 
-  <main class="relative z-10 max-w-4xl mx-auto px-4 py-8 space-y-6">
-    <div id="status-banner" class="glass-card squircle p-6 sm:p-8 border-l-8 border-amber-400 space-y-3"></div>
-
-    <section class="glass-card squircle p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display font-bold text-xl text-[#25283B]">My Appeal History</h2>
-        <button id="open-appeal-btn" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Submit New Appeal</button>
-      </div>
-      <div id="appeals-list" class="space-y-3 mula-stagger"></div>
-    </section>
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div id="dashboard-root" class="space-y-6">
+      <div class="glass-card squircle p-6 text-center text-sm text-[#777B8C]">Loading your account status…</div>
+    </div>
   </main>
 
-  <div id="appeal-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-sm">
-    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display font-bold text-lg text-[#25283B]">Submit Attendance Appeal</h2>
-        <button id="close-appeal-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+  <!-- Appeal Modal (Stitch: suspended_volunteer_dashboard_appeal_modal) -->
+  <div id="appeal-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-[#25283B]/60 backdrop-blur-md overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 relative border border-slate-200 my-8">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">rate_review</span></span>
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Submit an Appeal</h3>
+          </div>
+          <p class="text-xs text-[#777B8C]">Explain your circumstances and request an administrative review of your account suspension. Our volunteer relations team reviews each appeal thoroughly.</p>
+        </div>
+        <button id="close-appeal-modal" class="p-1.5 rounded-full hover:bg-slate-100 text-[#777B8C] cursor-pointer" aria-label="Close appeal form"><span class="material-symbols-outlined text-[20px]">close</span></button>
       </div>
-      <form id="appeal-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold mb-1">Reason for Missed Shifts</label>
-          <textarea id="ap-reason" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Explain medical emergencies, exam rescheduling, or transit disruptions..."></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#777B8C] text-[18px]">folder</span>
+          <span class="font-bold text-[#25283B]">Case Ref: <span id="modal-case-ref">—</span></span>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Supporting Document Reference (MC / Letter)</label>
-          <input id="ap-evidence" type="text" required placeholder="e.g. Medical Certificate #MC-2026-102" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <span id="modal-case-policy" class="px-2 py-0.5 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold">Suspension Case</span>
+      </div>
+      <form id="appeal-form" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="flex items-center justify-between text-xs font-bold text-[#25283B]" for="appeal-explanation">
+            <span>Your Explanation <span class="text-red-600">*</span></span>
+            <span class="font-normal text-[#777B8C]">Min 10 characters</span>
+          </label>
+          <textarea id="appeal-explanation" rows="4" required placeholder="Please explain what happened, provide relevant context, or clarify if you believe this suspension was issued in error…" class="w-full px-4 py-3 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40"></textarea>
+          <p class="text-[11px] text-[#777B8C]">Please provide an honest and accurate explanation. Reference medical certificates or emergency proof if relevant.</p>
         </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Submit Appeal to Governance Team</button>
+        <div class="space-y-1.5">
+          <label class="flex items-center justify-between text-xs font-bold text-[#25283B]" for="appeal-evidence">
+            <span>Supporting Documents <span class="font-normal text-[#777B8C]">(reference)</span></span>
+            <span class="font-normal text-[#777B8C]">Required</span>
+          </label>
+          <input id="appeal-evidence" type="text" placeholder="e.g. Medical Certificate #MC-2026-102, KTM delay notice #KTM-4521" class="w-full px-4 py-3 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <p class="text-[11px] text-[#777B8C]">File uploads are not part of the MVP — record the document reference here for the governance team.</p>
+        </div>
+        <div class="flex items-start gap-2.5 pt-1">
+          <input id="appeal-confirm-check" type="checkbox" required class="mt-0.5 w-4 h-4 accent-[#25283B] cursor-pointer" />
+          <label for="appeal-confirm-check" class="text-[12px] text-[#777B8C] cursor-pointer">I confirm that the information provided in this appeal is true, accurate and complete to the best of my knowledge.</label>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" id="cancel-appeal" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-[#25283B] text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#25283B] hover:opacity-90 text-white text-xs font-bold cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">send</span> Submit Appeal
+          </button>
+        </div>
       </form>
+      <div id="appeal-success-panel" class="hidden flex-col items-center text-center space-y-3 py-4">
+        <div class="w-14 h-14 rounded-full bg-[#BCEBD8] text-[#234e41] flex items-center justify-center shadow"><span class="material-symbols-outlined text-[32px]">task_alt</span></div>
+        <h4 class="font-display text-lg font-extrabold text-[#25283B]">Appeal Submitted Successfully</h4>
+        <p class="text-xs text-[#777B8C] max-w-md">Case <b id="success-case-ref">—</b> has been placed under administrative review. The governance team will deliver a formal decision and your account status will update once reviewed.</p>
+        <button type="button" id="return-dashboard-btn" class="px-6 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Return to Dashboard</button>
+      </div>
     </div>
   </div>
 
@@ -48,55 +79,266 @@
   <script>
     let currentUser = null;
 
-    async function loadAppeals() {
-      const appeals = await window.MulaAPI.request(`/governance/appeals?userId=${encodeURIComponent(currentUser.userId)}`);
-      const list = document.getElementById('appeals-list');
-      if (appeals.length === 0) {
-        list.innerHTML = `<p class="text-sm text-[#777B8C]">No appeals submitted under your account.</p>`;
-        return;
+    function statusBadge(appeals) {
+      const pending = (appeals || []).filter(a => (a.status || '').toUpperCase() === 'PENDING');
+      const resolved = (appeals || []).filter(a => ['APPROVED', 'REJECTED', 'RESOLVED'].includes((a.status || '').toUpperCase()));
+      if (pending.length) {
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold"><span class="material-symbols-outlined text-[14px]">hourglass_empty</span>Appeal Status: Under Review</span>';
       }
-      list.innerHTML = appeals.map(a => `
-        <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span>${a.appealId} • ${a.submittedAt}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#AFC8FF]/40 text-[#25283B]">${a.status}</span>
-          </div>
-          <p class="text-sm text-[#25283B]">${window.MulaAPI.escapeHtml(a.reason)}</p>
-          <div class="text-xs text-[#777B8C]">Evidence: ${window.MulaAPI.escapeHtml(a.evidenceNote)} • Admin Note: ${window.MulaAPI.escapeHtml(a.adminNote)}</div>
-        </div>`).join('');
+      if (resolved.length) {
+        const last = resolved[0].status.toUpperCase();
+        const cls = (last === 'APPROVED' || last === 'RESOLVED') ? 'bg-[#BCEBD8]/70 text-[#234e41]' : 'bg-red-100 text-red-700';
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${cls} text-[11px] font-bold"><span class="material-symbols-outlined text-[14px]">fact_check</span>Appeal Status: ${last}</span>`;
+      }
+      return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-[11px] font-bold"><span class="material-symbols-outlined text-[14px]">pending_actions</span>Appeal Status: No Appeal Submitted</span>';
     }
 
-    document.getElementById('open-appeal-btn').addEventListener('click', () => window.MulaAPI.openModal('appeal-modal'));
-    document.getElementById('close-appeal-modal').addEventListener('click', () => window.MulaAPI.closeModal('appeal-modal'));
-    document.getElementById('appeal-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await window.MulaAPI.request('/governance/appeal', {
-        method: 'POST',
-        body: {
-          userId: currentUser.userId,
-          reason: document.getElementById('ap-reason').value,
-          evidenceNote: document.getElementById('ap-evidence').value
-        }
-      });
-      window.MulaAPI.closeModal('appeal-modal');
-      window.MulaAPI.showToast('Appeal submitted to Admin Governance Team!', 'success');
-      loadAppeals();
+    function openAppealModal() {
+      const modal = document.getElementById('appeal-modal');
+      document.getElementById('appeal-form').classList.remove('hidden');
+      document.getElementById('appeal-success-panel').classList.add('hidden');
+      document.getElementById('appeal-success-panel').classList.remove('flex');
+      document.getElementById('appeal-explanation').value = '';
+      document.getElementById('appeal-evidence').value = '';
+      document.getElementById('appeal-confirm-check').checked = false;
+      document.getElementById('modal-case-ref').textContent = 'Not assigned';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeAppealModal() {
+      const modal = document.getElementById('appeal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      loadDashboard();
+    }
+    document.getElementById('close-appeal-modal').addEventListener('click', closeAppealModal);
+    document.getElementById('cancel-appeal').addEventListener('click', closeAppealModal);
+    document.getElementById('return-dashboard-btn').addEventListener('click', closeAppealModal);
+    document.getElementById('appeal-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('appeal-modal')) closeAppealModal();
     });
 
-    (async function init() {
-      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1003');
+    document.getElementById('appeal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const explanation = document.getElementById('appeal-explanation').value.trim();
+      const evidence = document.getElementById('appeal-evidence').value.trim();
+      const confirmed = document.getElementById('appeal-confirm-check').checked;
+      if (explanation.length < 10) {
+        window.MulaAPI.showToast('Your explanation must be at least 10 characters.', 'error');
+        return;
+      }
+      if (!evidence) {
+        window.MulaAPI.showToast('Provide a supporting document reference (MC number, transit slip, etc.).', 'error');
+        return;
+      }
+      if (!confirmed) {
+        window.MulaAPI.showToast('Please confirm your appeal is true and accurate before submitting.', 'error');
+        return;
+      }
+      try {
+        const appeal = await window.MulaAPI.request('/governance/appeal', {
+          method: 'POST',
+          body: { userId: currentUser.userId, reason: explanation, evidenceNote: evidence }
+        });
+        document.getElementById('success-case-ref').textContent = appeal.appealId || 'submitted';
+        document.getElementById('appeal-form').classList.add('hidden');
+        const panel = document.getElementById('appeal-success-panel');
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+        window.MulaAPI.showToast('Appeal submitted to the governance team.', 'success');
+      } catch (err) {
+        // Backend enforces duplicate-pending and good-standing rules
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    async function loadDashboard() {
+      const fresh = await window.MulaAPI.refreshCurrentUser() || currentUser;
+      if (!fresh) {
+        window.MulaNav.renderVolunteerShell('suspended');
+        document.getElementById('dashboard-root').innerHTML = `
+          <div class="glass-card squircle p-8 text-center space-y-3">
+            <h1 class="font-display text-2xl font-extrabold text-[#25283B]">Sign in required</h1>
+            <p class="text-sm text-[#777B8C]">Sign in to view your account standing.</p>
+            <a href="./auth.html" class="inline-block px-6 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Sign In</a>
+          </div>`;
+        return;
+      }
+      // Server-backed routing: this page is only for suspended accounts
+      if (fresh.accountStatus !== 'SUSPENDED') {
+        window.MulaAPI.navigateTo('../' + (fresh.dashboardRoute || '/member2-account/dashboard.html').replace(/^\//, ''));
+        return;
+      }
       window.MulaNav.renderVolunteerShell('suspended');
-      const isSuspended = currentUser.accountStatus === 'SUSPENDED';
-      const isFlagged = currentUser.accountStatus === 'FLAGGED';
-      document.getElementById('status-banner').innerHTML = `
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="px-3 py-1 rounded-full text-xs font-bold ${isSuspended ? 'bg-red-100 text-red-700' : isFlagged ? 'bg-amber-100 text-amber-800' : 'bg-[#BCEBD8] text-[#234e41]'}">Account Status: ${currentUser.accountStatus}</span>
-          <span class="text-xs font-bold text-[#777B8C]">Strike Counter: ${currentUser.strikeCount || 0} / 3</span>
-        </div>
-        <h1 class="font-display text-2xl font-extrabold text-[#25283B]">${isSuspended ? 'Your Volunteering Access Is Temporarily Paused' : isFlagged ? '3-Strike Governance Review Active' : 'Good Standing — 0 Active Restrictions'}</h1>
-        <p class="text-sm text-[#777B8C]">${isSuspended || isFlagged ? 'MULA protects NGO partners from unexcused no-shows. If you had a medical, exam, or transit emergency, submit an appeal below for human admin review.' : 'Tip: Switch Demo Persona in the top bar to Aina Sofea (Suspended) or Danial Hakim (Flagged) to preview the appeal workflow.'}</p>
-      `;
-      loadAppeals();
+
+      const [regs, programmes, appeals] = await Promise.all([
+        window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`),
+        window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(fresh.userId)}`),
+        window.MulaAPI.request(`/governance/appeals?userId=${encodeURIComponent(fresh.userId)}`).catch(() => [])
+      ]);
+
+      const activeRegs = regs.filter(r => ['CONFIRMED', 'WAITLISTED'].includes((r.registration && r.registration.status) || ''));
+      const completedRegs = regs.filter(r => (r.registration && r.registration.status) === 'COMPLETED');
+      const totalHours = Number(fresh.totalHours) || 0;
+      const joinedIds = regs.map(r => r.registration && r.registration.programmeId);
+      const browseOnly = programmes.filter(p => p.isVerified && !joinedIds.includes(p.programmeId)).slice(0, 3);
+      const strikeNote = Number(fresh.strikeCount) >= 3
+        ? `${fresh.strikeCount} unexcused absences logged for confirmed community shifts without prior notice.`
+        : 'Policy violation recorded by the governance team. Review the case details and submit an appeal if you believe it was issued in error.';
+
+      const frozenRow = (r) => {
+        const p = r.programme || {};
+        const st = (r.registration && r.registration.status) || '';
+        return `
+        <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-[#25283B] truncate">${p.title || (r.registration && r.registration.programmeTitle) || 'Programme'}</div>
+            <div class="text-[11px] text-[#777B8C]">${p.date || 'Date TBA'} · ${p.hub || p.venue || ''}</div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[10px] font-extrabold uppercase shrink-0">
+            <span class="material-symbols-outlined text-[12px]">lock</span> ${st === 'WAITLISTED' ? 'Waitlist On Hold' : 'Enrolment Frozen'}
+          </span>
+        </div>`;
+      };
+
+      const browseCard = (p) => `
+        <div class="glass-card squircle-sm p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#CBB8F2]/40 text-[#4e3e70]">${p.category || 'General'}</span>
+            <span class="text-[10px] font-extrabold text-[#3B6758]">${p.matchScore != null ? p.matchScore + '% Match' : ''}</span>
+          </div>
+          <div class="text-sm font-bold text-[#25283B] leading-snug">${p.title}</div>
+          <div class="text-[11px] text-[#777B8C]">${p.ngoName || ''} · ${p.date || ''} · ${p.hub || ''}</div>
+          <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="inline-block pt-1 text-[11px] font-bold text-[#455E8E] hover:underline">View Details (Read Only)</a>
+        </div>`;
+
+      const fmtName = (fresh.fullName || 'Volunteer').split(' ')[0];
+
+      document.getElementById('dashboard-root').innerHTML = `
+        <section class="glass-card squircle p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Welcome back, ${fmtName}</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">
+                <span class="material-symbols-outlined text-[13px]">block</span> Account Standing: Suspended
+              </span>
+            </div>
+            <p class="text-sm text-[#777B8C]">Here is your volunteering summary. Browsing stays available; new registrations and slot actions are restricted during the suspension.</p>
+          </div>
+          <a href="./profile.html" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#AFC8FF] transition-all shrink-0 cursor-pointer">
+            <span class="w-10 h-10 rounded-full bg-[#455E8E] text-white flex items-center justify-center font-display font-extrabold">${fmtName.charAt(0)}</span>
+            <span class="text-left">
+              <span class="block text-xs font-bold text-[#25283B]">${fresh.fullName}</span>
+              <span class="block text-[10px] text-[#777B8C]">ID: ${fresh.userId}</span>
+            </span>
+            <span class="material-symbols-outlined text-base text-[#777B8C]">chevron_right</span>
+          </a>
+        </section>
+
+        <section class="rounded-2xl border-t-4 border-red-500 bg-white shadow p-6 space-y-4" id="account-standing-notice">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <span class="w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[28px]">block</span></span>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-display text-lg font-extrabold text-[#25283B]">Account Temporarily Suspended</h2>
+                  ${statusBadge(appeals)}
+                </div>
+                <p class="text-xs text-[#777B8C] max-w-3xl">Your volunteering account has been temporarily suspended following a governance decision (<b class="text-[#25283B]">Strike Count: ${fresh.strikeCount}</b>). During this suspension period, active volunteering enrolments, roll-calls, pass generation, and new programme registrations are restricted.</p>
+              </div>
+            </div>
+            <button type="button" id="submit-appeal-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-[16px]">rate_review</span> Submit an Appeal
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-xl bg-slate-50 text-xs">
+            <div><span class="block text-[10px] text-[#777B8C] uppercase font-bold tracking-wide">Account Status</span><span class="font-bold text-[#25283B]">${fresh.accountStatus}</span></div>
+            <div><span class="block text-[10px] text-[#777B8C] uppercase font-bold tracking-wide">Strikes Recorded</span><span class="font-bold text-[#25283B]">${fresh.strikeCount}</span></div>
+            <div><span class="block text-[10px] text-[#777B8C] uppercase font-bold tracking-wide">Penalty Imposed</span><span class="font-bold text-red-600">Restricted Access &amp; Hours Hold</span></div>
+            <div><span class="block text-[10px] text-[#777B8C] uppercase font-bold tracking-wide">Admin Violation Case</span><span class="font-bold text-[#777B8C]">— Not assigned</span></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-[#777B8C]">
+            <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[15px]">info</span> Case Note: ${strikeNote}</span>
+            <a href="#" class="font-bold text-[#455E8E] hover:underline">Review Volunteering Policy Guidelines</a>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#AFC8FF]/50 text-[#3a5383] flex items-center justify-center"><span class="material-symbols-outlined">groups</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${activeRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Programmes Joined</div><div class="text-[10px] text-[#777B8C]">Enrolled total</div></div>
+          </div>
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined">task_alt</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${completedRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Programmes Attended</div><div class="text-[10px] text-[#777B8C]">Completed records</div></div>
+          </div>
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#CBB8F2]/40 text-[#4e3e70] flex items-center justify-center"><span class="material-symbols-outlined">schedule</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${totalHours.toFixed(1)}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Total Volunteer Hours</div><div class="text-[10px] text-[#777B8C]">Hours Credited (on hold)</div></div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-extrabold text-[#25283B]">My Upcoming Activities</h2>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">pause_circle</span> Enrolments Frozen</span>
+            </div>
+            <div class="glass-card squircle p-6 space-y-2">
+              ${activeRegs.length ? activeRegs.map(frozenRow).join('') : '<p class="text-sm text-[#777B8C] py-2">No active enrolments. New registrations are paused until your account is reinstated.</p>'}
+              <div class="flex items-center gap-2 text-[11px] text-red-700 pt-2"><span class="material-symbols-outlined text-[15px]">info</span> Registration actions are disabled during suspension. Submit an appeal to request reinstatement.</div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-extrabold text-[#25283B]">Waitlist Registry &amp; Slot Offers</h2>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[10px] font-extrabold uppercase"><span class="material-symbols-outlined text-[12px]">pause_circle</span> Queue Activity Frozen</span>
+            </div>
+            <div class="glass-card squircle p-6 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[#777B8C] text-[10px] font-bold"><span class="material-symbols-outlined text-[12px]">lock</span> Slot On Hold — Account Under Suspension</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 text-[#777B8C] text-[10px] font-medium"><span class="material-symbols-outlined text-[12px]">schedule</span> Reservation Paused Pending Appeal</span>
+              </div>
+              <p class="text-xs text-[#777B8C]">Waitlist advancement and slot acceptance cannot be completed while an account suspension remains active. Positions are preserved and will resume once your account is reinstated.</p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button type="button" disabled class="px-4 py-2 rounded-full bg-slate-100 text-[#777B8C] text-xs font-semibold cursor-not-allowed">Decline Offer</button>
+                <button type="button" disabled title="Acceptance disabled while account is suspended" class="inline-flex items-center gap-1 px-5 py-2 rounded-full bg-slate-100 text-[#777B8C] text-xs font-bold cursor-not-allowed"><span class="material-symbols-outlined text-[14px]">lock</span> Accept Slot</button>
+              </div>
+            </div>
+
+            <div class="glass-card squircle p-6 space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-lg font-extrabold text-[#25283B]">My Appeal History</h2>
+                <button type="button" id="open-appeal-btn" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[11px] font-bold cursor-pointer">Submit New Appeal</button>
+              </div>
+              ${(Array.isArray(appeals) && appeals.length) ? appeals.map(a => `
+                <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-[#25283B]">${a.appealId} · ${a.submittedAt ? String(a.submittedAt).slice(0, 10) : ''}</div>
+                    <div class="text-[11px] text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(a.reason || '')}</div>
+                    ${a.adminNote ? `<div class="text-[11px] text-[#3a5383]">Admin note: ${window.MulaAPI.escapeHtml(a.adminNote)}</div>` : ''}
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0 ${['APPROVED','RESOLVED'].includes((a.status||'').toUpperCase()) ? 'bg-[#BCEBD8]/70 text-[#234e41]' : (a.status||'').toUpperCase()==='REJECTED' ? 'bg-red-100 text-red-700' : 'bg-[#ececff] text-[#3a5383]'}">${a.status || 'PENDING'}</span>
+                </div>`).join('') : '<p class="text-sm text-[#777B8C] py-2">No appeals submitted under your account yet.</p>'}
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <div class="glass-card squircle p-5 space-y-2">
+              <h2 class="font-display text-base font-extrabold text-[#25283B]">AI Recommendations</h2>
+              <p class="text-[11px] text-[#777B8C]">Browsing is unaffected — plan your return while your account is under review.</p>
+              <div class="pt-1 space-y-3">${browseOnly.length ? browseOnly.map(browseCard).join('') : '<p class="text-[12px] text-[#777B8C]">No recommendations available right now.</p>'}</div>
+              <span class="inline-flex items-center gap-1.5 mt-2 px-3 py-2 rounded-full bg-slate-100 text-[#777B8C] text-[11px] font-bold"><span class="material-symbols-outlined text-[14px]">visibility</span> Browsing Only — Registration Paused</span>
+            </div>
+          </div>
+        </section>`;
+
+      document.getElementById('submit-appeal-btn').addEventListener('click', openAppealModal);
+      document.getElementById('open-appeal-btn').addEventListener('click', openAppealModal);
+    }
+
+    (async function init() {
+      currentUser = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      await loadDashboard();
     })();
   </script>
 </body>

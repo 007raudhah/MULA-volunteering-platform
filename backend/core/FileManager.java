@@ -28,6 +28,7 @@ public class FileManager {
     public static final int MAX_APPEALS = 150;
     public static final int MAX_AUDIT_LOGS = 800;
     public static final int MAX_OTPS = 100;
+    public static final int MAX_LOCATIONS = 400;
 
     private final String dataDir;
 
@@ -64,6 +65,12 @@ public class FileManager {
     public long[] otpExpiresAt = new long[MAX_OTPS];
     public int otpCount = 0;
 
+    // Plain-array Malaysia location dataset (name|state|type) for nationwide onboarding search
+    public String[] locationNames = new String[MAX_LOCATIONS];
+    public String[] locationStates = new String[MAX_LOCATIONS];
+    public String[] locationTypes = new String[MAX_LOCATIONS];
+    public int locationCount = 0;
+
     public FileManager() {
         File direct = new File("data");
         if (direct.exists() && direct.isDirectory()) {
@@ -85,6 +92,7 @@ public class FileManager {
         auditLogCount = 0;
 
         loadUsers();
+        loadLocations();
         loadNgos();
         loadProgrammes();
         loadRegistrations();
@@ -122,7 +130,7 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 31);
+                String[] f = JsonHelper.splitPipe(line, 32);
                 if (userCount >= MAX_USERS) break;
                 if ("ADMIN".equalsIgnoreCase(f[1])) {
                     users[userCount++] = new Admin(
@@ -144,10 +152,30 @@ public class FileManager {
                     Volunteer vol = (Volunteer) users[userCount - 1];
                     vol.setEmergencyContactName(f[26]);
                     vol.setEmergencyContactRelation(f[27]);
+                    vol.setDetectedLocation(f[31]);
                 }
             }
         } catch (IOException e) {
             throw new DataPersistenceException("Failed loading users.txt", e);
+        }
+    }
+
+    private void loadLocations() throws DataPersistenceException {
+        File file = resolveFile("locations.txt");
+        if (!file.exists()) return;
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty() || line.startsWith("#")) continue;
+                String[] f = JsonHelper.splitPipe(line, 3);
+                if (locationCount >= MAX_LOCATIONS) break;
+                locationNames[locationCount] = f[0];
+                locationStates[locationCount] = f[1];
+                locationTypes[locationCount] = f[2];
+                locationCount++;
+            }
+        } catch (IOException e) {
+            throw new DataPersistenceException("Failed loading locations.txt", e);
         }
     }
 
@@ -311,7 +339,7 @@ public class FileManager {
     public synchronized void saveUsers() throws DataPersistenceException {
         File file = resolveFile("users.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|extraField1|extraField2|emergencyContact|emergencyContactName|emergencyContactRelation|bio|skills|notificationPrefs");
+            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|extraField1|extraField2|emergencyContact|emergencyContactName|emergencyContactRelation|bio|skills|notificationPrefs|detectedLocation");
             bw.newLine();
             for (int i = 0; i < userCount; i++) {
                 bw.write(users[i].toPipeString());

@@ -9,6 +9,7 @@ import models.*;
 import services.AdminAndNgoService;
 import services.DiscoveryAndRafiqService;
 import services.EventCheckInService;
+import services.LocationService;
 import services.UserAndGovernanceService;
 
 import java.io.ByteArrayOutputStream;
@@ -34,6 +35,7 @@ public class MainServer {
     private static UserAndGovernanceService userService;
     private static AdminAndNgoService adminNgoService;
     private static EventCheckInService checkInService;
+    private static LocationService locationService;
     private static File frontendRoot;
 
     public static void main(String[] args) throws Exception {
@@ -46,6 +48,7 @@ public class MainServer {
         discoveryService.setAdminNgoService(adminNgoService);
         userService = new UserAndGovernanceService(fileManager);
         checkInService = new EventCheckInService(fileManager);
+        locationService = new LocationService(fileManager);
         adminNgoService.setUserService(userService);
         adminNgoService.setCheckInService(checkInService);
 
@@ -85,6 +88,11 @@ public class MainServer {
                 // === MEMBER 1: DISCOVERY, RAFIQ AI, QR PASS & SCANNER ===
                 if ("/api/stats".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, discoveryService.getLandingStatsJson());
+                    return;
+                }
+                if ("/api/locations/search".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String q = getQueryParam(query, "q");
+                    sendJson(exchange, 200, locationService.search(q));
                     return;
                 }
                 if ("/api/programmes".equals(path) && "GET".equalsIgnoreCase(method)) {
@@ -246,6 +254,14 @@ public class MainServer {
                     User u = fileManager.findUserById(userId);
                     if (u == null) sendError(exchange, 404, "User not found.");
                     else sendJson(exchange, 200, u.toJson());
+                    return;
+                }
+                if ("/api/users/detected-location".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String detected = JsonHelper.extractField(body, "detectedLocation");
+                    User u = userService.saveDetectedLocation(userId, detected);
+                    if (u == null) sendError(exchange, 404, "User not found.");
+                    else sendJson(exchange, 200, "{\"status\":\"DETECTED_LOCATION_SAVED\",\"detectedLocation\":" + JsonHelper.jsonStr(u instanceof models.Volunteer ? ((models.Volunteer) u).getDetectedLocation() : "") + "}");
                     return;
                 }
                 if ("/api/users/onboarding".equals(path) && "POST".equalsIgnoreCase(method)) {

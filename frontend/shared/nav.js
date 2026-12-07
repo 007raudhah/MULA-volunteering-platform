@@ -2,21 +2,47 @@
  * Shared Stitch-aligned Navigation Shells (Public, Volunteer Sliding Drawer, Admin Command Suite).
  */
 (function () {
-  const MULA_LOGO_MARK = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" class="w-9 h-9 shrink-0">
+  // ===== MULA Brand Logo Suite (mula_brand_logo_suite_admin_volunteer_ngo_portals) =====
+  // "Confluence M" mark. LIGHT MODE = Volunteer & NGO portals; DARK MODE = Admin console.
+  // No standalone asset files exist in the export, so the suite's vector mark is
+  // rendered as inline SVG (gradient M + dot, squircle container) per the suite sheets.
+  const MULA_LOGO_LIGHT = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 shrink-0" role="img" aria-label="MULA">
       <defs>
-        <linearGradient id="mulaLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="mulaGradLight" x1="20%" y1="0%" x2="80%" y2="100%">
           <stop offset="0%" stop-color="#AFC8FF"/>
-          <stop offset="50%" stop-color="#CBB8F2"/>
-          <stop offset="100%" stop-color="#BCEBD8"/>
+          <stop offset="55%" stop-color="#CBB8F2"/>
+          <stop offset="100%" stop-color="#DCE8FF"/>
         </linearGradient>
       </defs>
-      <rect width="60" height="60" rx="16" fill="#25283B"/>
-      <path d="M18 42V24L30 35L42 24V42" stroke="url(#mulaLogoGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <circle cx="30" cy="20" r="3" fill="#BCEBD8"/>
-      <circle cx="18" cy="42" r="2.5" fill="#AFC8FF"/>
-      <circle cx="42" cy="42" r="2.5" fill="#F3C5DB"/>
+      <path d="M14 50 V26 C14 18 22 14 28 20 L32 24 L36 20 C42 14 50 18 50 26 V50"
+            fill="none" stroke="url(#mulaGradLight)" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="32" cy="27" r="5" fill="#25283B"/>
     </svg>`;
+
+  const MULA_LOGO_DARK = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 shrink-0" role="img" aria-label="MULA">
+      <defs>
+        <linearGradient id="mulaGradDark" x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stop-color="#DCE8FF"/>
+          <stop offset="55%" stop-color="#D0BDF8"/>
+          <stop offset="100%" stop-color="#F3C5DB"/>
+        </linearGradient>
+      </defs>
+      <path d="M14 50 V26 C14 18 22 14 28 20 L32 24 L36 20 C42 14 50 18 50 26 V50"
+            fill="none" stroke="url(#mulaGradDark)" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="32" cy="27" r="5" fill="#FAFAFD"/>
+    </svg>`;
+
+  // Light-mode lockup used across volunteer/public interfaces (logo mark + wordmark)
+  const MULA_LOGO_LIGHT_LOCKUP = (sublabel) => `
+    <span class="flex items-center gap-2.5">
+      ${MULA_LOGO_LIGHT}
+      <span class="leading-tight">
+        <span class="font-display font-extrabold text-lg tracking-tight text-[#25283B]">MULA</span>
+        ${sublabel ? `<span class="block text-[10px] font-semibold uppercase tracking-wider text-[#777B8C]">${sublabel}</span>` : ''}
+      </span>
+    </span>`;
 
   function getBasePath() {
     const path = window.location.pathname;
@@ -37,7 +63,7 @@
       <aside id="mula-drawer-panel" class="relative w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col justify-between p-5 overflow-y-auto drawer-panel" role="dialog" aria-label="MULA navigation menu">
         <div class="flex-1 flex flex-col min-h-0">
           <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div class="flex items-center gap-2.5">${MULA_LOGO_MARK}<span class="font-display font-extrabold text-xl text-[#25283B]">MULA</span></div>
+            <div class="flex items-center gap-2.5">${MULA_LOGO_LIGHT}<span class="font-display font-extrabold text-xl tracking-tight text-[#25283B]">MULA</span></div>
             <button id="mula-drawer-close" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer" aria-label="Close menu"><span class="material-symbols-outlined">close</span></button>
           </div>
           <nav class="mt-4 space-y-1 flex-1 overflow-y-auto">
@@ -80,33 +106,22 @@
     });
     document.getElementById('mula-logout-btn')?.addEventListener('click', () => {
       window.MulaAPI.setCurrentUser(null);
-      window.MulaAPI.navigateTo(`${getBasePath()}/member2-account/auth.html`);
+      // Logout returns to the public Home page with public navigation
+      window.MulaAPI.navigateTo(`${getBasePath()}/member1-discovery/index.html`);
     });
     return overlay;
   }
 
+  // Public (guest) drawer — supplementary links; Home/Explore/Partner/Login/Sign Up live in the top bar
   const GUEST_DRAWER_ITEMS = (base) => [
-    // De-duplication rule: Home / Explore / Partner / Log In / Get Started live in the top bar only
     { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'Demo' },
     { divider: true },
     { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
   ];
 
-  const PUBLIC_DRAWER_ITEMS = (base) => [
-    // Logged-in volunteer sidebar — de-duplicated against the top bar
-    // (Home / Explore / Partner live in the top bar; My Passes pill covers quick access)
-    { key: 'home', icon: 'home', label: 'Home', href: `${base}/member1-discovery/index.html` },
-    { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
-    { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
-    { divider: true },
-    { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
-    { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
-    { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
-    { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` },
-    { key: 'admin', icon: 'admin_panel_settings', label: 'Admin Console', href: `${base}/member3-admin-ngo/admin-login.html` }
-  ];
-
+  // Volunteers use the dedicated Stitch drawer built inside renderVolunteerShell.
   const ADMIN_DRAWER_ITEMS = null; // Admin pages use a fixed sidebar only — no drawer per navigation spec
+
 
   function renderPublicHeader(activeKey = 'home') {
     const base = getBasePath();
@@ -127,7 +142,7 @@
               <span class="material-symbols-outlined">menu</span>
             </button>
             <a href="${base}/member1-discovery/index.html" class="flex items-center gap-3 group">
-              ${MULA_LOGO_MARK}
+              ${MULA_LOGO_LIGHT}
               <div class="flex items-center gap-2">
                 <span class="font-display font-extrabold text-xl tracking-tight text-[#25283B]">MULA</span>
                 <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-[#AFC8FF]/30 text-[#25283B]">AI + IMPACT</span>
@@ -168,10 +183,8 @@
                     <span>Notifications synced in real time</span>
                     
                   </div>
-                </div>
-              </div>
               <a href="${base}/member1-discovery/registrations.html" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#BCEBD8]/50 text-[#234e41] text-sm font-semibold hover:bg-[#BCEBD8] transition">
-                <span class="material-symbols-outlined text-base">qr_code_2</span>My Passes
+                <span class="material-symbols-outlined text-base">event_available</span>My Registrations
               </a>
               <a href="${base}/member2-account/profile.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25283B] text-white text-sm font-semibold shadow-sm hover:opacity-90 transition">
                 <span class="material-symbols-outlined text-base">person</span>${window.MulaAPI.escapeHtml(user.fullName.split(' ')[0])}
@@ -188,8 +201,8 @@
       fullName: user.fullName,
       email: user.email
     } : null;
-    // Guest vs Volunteer drawer links (role-adaptive)
-    const drawerItems = user ? PUBLIC_DRAWER_ITEMS(base) : GUEST_DRAWER_ITEMS(base);
+    // Guest drawer: supplementary links (the top bar carries the primary public nav)
+    const drawerItems = GUEST_DRAWER_ITEMS(base);
     buildDrawer(activeKey, drawerItems, drawerUser);
     if (user) initNotificationPopout(user, base);
   }
@@ -206,16 +219,23 @@
       badgeTitle: 'First Aid Certified',
       accountStatus: 'ACTIVE'
     };
+    const active = (user.accountStatus || 'ACTIVE').toUpperCase() === 'ACTIVE';
+    const suspended = (user.accountStatus || '').toUpperCase() === 'SUSPENDED';
+    const totalHours = Number(user.totalHours) || 0;
 
-    const items = [
-      { key: 'home', icon: 'home', label: 'Home', href: `${base}/member1-discovery/index.html` },
-      { key: 'rafiq', icon: 'neurology', label: 'RAFIQ AI', href: `${base}/member1-discovery/rafiq.html`, pill: 'AI Active' },
-      { key: 'registrations', icon: 'event_available', label: 'My Registrations', href: `${base}/member1-discovery/registrations.html` },
-      { key: 'profile', icon: 'person', label: 'My Profile', href: `${base}/member2-account/profile.html` },
-      { key: 'settings', icon: 'settings', label: 'Settings', href: `${base}/member2-account/settings.html` },
-      { key: 'suspended', icon: 'gavel', label: 'Discipline & Appeal Portal', href: `${base}/member2-account/suspended.html` },
-      { key: 'partner', icon: 'handshake', label: 'NGO Partner Portal', href: `${base}/member3-admin-ngo/partner.html` }
-    ];
+    function impactTierLevel(hours) {
+      if (hours >= 40) return 4;
+      if (hours >= 24) return 3;
+      if (hours >= 10) return 2;
+      return 1;
+    }
+    function impactTierTitle(hours) {
+      const lvl = impactTierLevel(hours);
+      return lvl >= 4 ? 'Impact Tier: Impact Champion'
+        : lvl === 3 ? 'Impact Tier: Youth Ambassador'
+        : lvl === 2 ? 'Impact Tier: Community Contributor'
+        : 'Impact Tier: Rising Volunteer';
+    }
 
     root.innerHTML = `
       <header class="sticky top-0 z-40 glass-card border-b border-white/70 no-print">
@@ -225,7 +245,7 @@
               <span class="material-symbols-outlined">menu</span>
             </button>
             <a href="${base}/member1-discovery/index.html" class="flex items-center gap-2.5">
-              ${MULA_LOGO_MARK}
+              ${MULA_LOGO_LIGHT}
               <div class="leading-tight">
                 <span class="font-display font-extrabold text-lg text-[#25283B]">MULA</span>
                 <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#777B8C]">Volunteer Portal</span>
@@ -267,11 +287,10 @@
                 </div>
               </div>
             </div>
-            ${activeKey !== 'registrations' ? `
+            ${active && activeKey !== 'registrations' ? `
             <a href="${base}/member1-discovery/registrations.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold hover:bg-[#BCEBD8] transition">
-              <span class="material-symbols-outlined text-base">qr_code_2</span>My Passes
+              <span class="material-symbols-outlined text-base">event_available</span>My Registrations
             </a>` : ''}
-
             <a href="${base}/member2-account/profile.html" class="flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-xs font-semibold">
               <span class="w-7 h-7 rounded-full bg-[#AFC8FF] text-[#25283B] flex items-center justify-center font-bold">${window.MulaAPI.escapeHtml((user.fullName || 'N')[0])}</span>
               <span class="hidden sm:inline">${window.MulaAPI.escapeHtml(user.fullName)}</span>
@@ -282,38 +301,67 @@
 
       <div id="mula-drawer-overlay" class="fixed inset-0 z-50 drawer-overlay no-print" aria-hidden="true">
         <div id="mula-drawer-backdrop" class="absolute inset-0 bg-[#25283B]/40 backdrop-blur-sm drawer-backdrop"></div>
-        <aside id="mula-drawer-panel" class="relative w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col justify-between p-5 overflow-y-auto drawer-panel">
-          <div>
+        <aside id="mula-drawer-panel" class="relative w-72 max-w-[85vw] h-full bg-white shadow-[0_24px_48px_-8px_rgba(37,40,59,0.12)] flex flex-col drawer-panel">
+          <div class="flex-1 flex flex-col min-h-0 p-4 overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div class="flex items-center gap-2.5">${MULA_LOGO_MARK}<span class="font-display font-extrabold text-xl text-[#25283B]">MULA</span></div>
-              <button id="mula-drawer-close" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+              <span class="flex items-center gap-2.5">${MULA_LOGO_LIGHT}<span class="font-display font-extrabold text-lg tracking-tight text-[#25283B]">MULA Portal</span></span>
+              <button id="mula-drawer-close" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer" aria-label="Close navigation drawer"><span class="material-symbols-outlined">close</span></button>
             </div>
-            <div class="mt-4 p-3.5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/30">
-              <div class="text-sm font-bold text-[#25283B]">${window.MulaAPI.escapeHtml(user.fullName)}</div>
-              <div class="text-xs text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(user.email)}</div>
-              <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${user.accountStatus === 'SUSPENDED' ? 'bg-red-100 text-red-700' : user.accountStatus === 'FLAGGED' ? 'bg-amber-100 text-amber-800' : 'bg-[#BCEBD8] text-[#234e41]'}">${window.MulaAPI.escapeHtml(user.accountStatus)} • ${window.MulaAPI.escapeHtml(user.badgeTitle || 'Volunteer')}</span>
-            </div>
-            <nav class="mt-4 space-y-1">
-              ${items.map(it => {
-                if (it.divider) return '<div class="my-3 border-t border-slate-200/80"></div>';
-                const isActive = it.key === activeKey;
-                return `<a href="${it.href}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${isActive ? 'bg-[#25283B] text-white' : 'text-[#25283B]/80 hover:bg-[#AFC8FF]/20'}">
-                  <span class="flex items-center gap-3"><span class="material-symbols-outlined text-lg">${it.icon}</span>${it.label}</span>
-                  ${it.pill ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-[#BCEBD8] text-[#25283B]' : 'bg-[#CBB8F2]/50 text-[#25283B]'}">${it.pill}</span>` : ''}
-                </a>`;
-              }).join('')}
+
+            <div class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wider px-2 pt-5 pb-1">Main Navigation</div>
+            <nav class="flex flex-col gap-0.5 mt-1">
+              <a href="${base}/member2-account/dashboard.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'dashboard' || activeKey === 'home' || activeKey === 'overview' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span>
+              </a>
+              <a href="${base}/member1-discovery/rafiq.html" class="drawer-link flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'rafiq' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-[#665689]">auto_awesome</span><span>RAFIQ</span></span>
+                <span class="px-2 py-0.5 rounded-full bg-[#CBB8F2]/40 text-[#4e3e70] text-[11px] font-bold">AI</span>
+              </a>
+              <a href="${base}/member1-discovery/explore.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'explore' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="material-symbols-outlined text-[20px]">explore</span><span>Explore Programmes</span>
+              </a>
+              <a href="${base}/member1-discovery/registrations.html" class="drawer-link flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'registrations' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">event_available</span><span>My Registrations</span></span>
+                <span id="mula-drawer-regcount" class="px-2 py-0.5 rounded-full bg-[#3B6758] text-white text-[11px] font-bold">0</span>
+              </a>
+              <a href="${base}/member2-account/notifications.html" class="drawer-link flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'notifications' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="flex items-center gap-3 relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span>Notifications</span><span class="absolute -top-0.5 left-5 w-2 h-2 rounded-full bg-red-500"></span></span>
+              </a>
             </nav>
-          </div>
-          <div class="pt-4 border-t border-slate-100 mt-4">
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-full bg-[#AFC8FF] text-[#25283B] flex items-center justify-center font-display font-extrabold">${window.MulaAPI.escapeHtml((user.fullName || 'V')[0])}</div>
-              <div class="min-w-0">
-                <div class="text-sm font-bold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(user.fullName)}</div>
-                <div class="text-xs text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(user.email)}</div>
+
+            <div class="text-[10px] font-bold text-[#777B8C] uppercase tracking-wider px-2 pt-5 pb-1">Account</div>
+            <nav class="flex flex-col gap-0.5 mt-1">
+              <a href="${base}/member2-account/profile.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'profile' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="material-symbols-outlined text-[20px]">account_circle</span><span>My Profile</span>
+              </a>
+              <a href="${base}/member2-account/settings.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${activeKey === 'settings' ? 'bg-[#d8e2ff] text-[#2d4675] font-bold' : 'text-[#25283B] hover:bg-slate-100'}">
+                <span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span>
+              </a>
+              ${suspended && !active ? `
+              <a href="${base}/member2-account/suspended.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition bg-red-50 text-red-700 font-bold">
+                <span class="material-symbols-outlined text-[20px]">gavel</span><span>Suspension &amp; Appeal</span>
+              </a>` : ''}
+            </nav>
+
+            <div class="mt-5 p-3.5 rounded-2xl bg-[#BCEBD8]/60 border border-[#3B6758]/20 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#3B6758] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[16px]">volunteer_activism</span></span>
+              <div class="leading-tight">
+                <div class="text-[12px] font-bold text-[#234e41]">${suspended ? 'Impact Tier: On Hold' : impactTierTitle(totalHours)}</div>
+                <div class="text-[11px] text-[#3B6758] font-medium mt-0.5">${suspended ? 'Hours pending reinstatement' : `Level ${impactTierLevel(totalHours)} · ${totalHours} Verified Hours`}</div>
               </div>
             </div>
-            <button id="mula-logout-btn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-700 font-semibold text-sm hover:bg-red-100 transition cursor-pointer">
-              <span class="material-symbols-outlined text-lg">logout</span>Log Out
+          </div>
+
+          <div class="border-t border-slate-100 p-4 flex items-center justify-between gap-2">
+            <a href="${base}/member2-account/profile.html" class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-[#455E8E] text-white flex items-center justify-center text-sm font-bold shrink-0">${window.MulaAPI.escapeHtml((user.fullName || 'V')[0])}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(user.fullName)}</div>
+                <div class="text-[11px] text-[#777B8C] truncate">${window.MulaAPI.escapeHtml(user.email)}</div>
+              </div>
+            </a>
+            <button id="mula-logout-btn" class="p-2.5 rounded-full hover:bg-red-50 hover:text-red-700 text-[#777B8C] transition cursor-pointer shrink-0" aria-label="Log Out" title="Log Out">
+              <span class="material-symbols-outlined text-[20px]">logout</span>
             </button>
           </div>
         </aside>
@@ -342,8 +390,22 @@
 
     logoutBtn?.addEventListener('click', () => {
       window.MulaAPI.setCurrentUser(null);
-      window.MulaAPI.navigateTo(`${base}/member2-account/auth.html`);
+      // Logout returns to the public Home page with public navigation
+      window.MulaAPI.navigateTo(`${base}/member1-discovery/index.html`);
     });
+
+    // Live "My Registrations" count for the drawer badge (Stitch shows the enrolment count)
+    if (window.MulaAPI && user.userId) {
+      window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(user.userId)}`)
+        .then(regs => {
+          const n = Array.isArray(regs)
+            ? regs.filter(r => ['CONFIRMED', 'WAITLISTED'].includes(((r.registration || {}).status) || '')).length
+            : 0;
+          const badge = document.getElementById('mula-drawer-regcount');
+          if (badge) badge.textContent = String(n);
+        })
+        .catch(() => { /* badge keeps 0 */ });
+    }
 
 
     initNotificationPopout(user, base);
@@ -557,7 +619,7 @@ function renderNotifList() {
             <span class="material-symbols-outlined text-[20px]">menu</span>
           </button>
           <a href="${base}/member3-admin-ngo/admin-proposals.html" class="flex items-center gap-2.5">
-            ${MULA_LOGO_MARK}
+            ${MULA_LOGO_DARK}
             <span class="font-display font-extrabold text-base tracking-tight text-[#25283B]">MULA</span>
             <span class="px-2 py-0.5 rounded-full bg-[#E3D8FD] text-[#665689] text-[10px] font-extrabold tracking-wider uppercase">ADMIN</span>
           </a>
@@ -629,7 +691,7 @@ function renderNotifList() {
             <!-- Drawer Brand Header -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
               <div class="flex items-center gap-3">
-                <div class="shrink-0">${MULA_LOGO_MARK}</div>
+                <div class="shrink-0">${MULA_LOGO_DARK}</div>
                 <div>
                   <div class="flex items-center gap-2">
                     <span class="font-display font-extrabold text-lg leading-none text-[#25283B]">MULA</span>
@@ -796,11 +858,32 @@ function renderNotifList() {
     try { localStorage.removeItem('mula_pending_programme'); } catch {}
   }
 
+  /**
+   * Status-aware redirect for authenticated-only pages (e.g. the login page).
+   * Resolves the destination from the backend-provided dashboardRoute, which is
+   * computed server-side from account status (suspended → suspended.html,
+   * onboarding incomplete → onboarding.html, active → dashboard.html).
+   * Returns true when a redirect was issued, false when the user is a guest.
+   */
+  function redirectIfAuthenticated() {
+    const user = window.MulaAPI ? window.MulaAPI.getCurrentUser() : null;
+    if (!user || !user.userId) return false;
+    window.MulaAPI.refreshCurrentUser().then(fresh => {
+      if (!fresh) return false;
+      const route = fresh.dashboardRoute || '/member2-account/dashboard.html';
+      window.MulaAPI.navigateTo('..' + route);
+      return true;
+    }).catch(() => false);
+    return true;
+  }
+
   window.MulaNav = {
-    MULA_LOGO_MARK,
+    MULA_LOGO_LIGHT,
+    MULA_LOGO_DARK,
     renderPublicHeader,
     renderVolunteerShell,
     renderAdminShell,
+    redirectIfAuthenticated,
     setPendingProgramme,
     getPendingProgramme,
     clearPendingProgramme

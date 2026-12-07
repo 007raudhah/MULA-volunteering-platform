@@ -36,39 +36,51 @@
       const fresh = await window.MulaAPI.refreshCurrentUser() || user;
       window.MulaNav.renderVolunteerShell('home');
 
-      // QR pass / attendance features are out of MVP scope — hide the shared "My Passes" link on this page only
-      document.querySelectorAll('#mula-nav-root a[href*="registrations.html"]').forEach(a => {
-        if (a.textContent.includes('My Passes')) a.style.display = 'none';
-      });
-
-      // Suspended / flagged volunteers are governed by the dedicated pages
+      // Server-backed routing: suspended accounts are redirected to their governed dashboard
       if (fresh.accountStatus === 'SUSPENDED') {
         window.MulaAPI.navigateTo('./suspended.html');
         return;
       }
 
-      const [regs, programmes] = await Promise.all([
+      // QR pass / attendance features are out of MVP scope — hide the shared "My Passes" link on this page only
+      document.querySelectorAll('#mula-nav-root a[href*="registrations.html"]').forEach(a => {
+        if (a.textContent.includes('My Passes')) a.style.display = 'none';
+      });
+
+      const [regs, programmes, updates] = await Promise.all([
         window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`),
-        window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(fresh.userId)}`)
+        window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(fresh.userId)}`),
+        window.MulaAPI.request(`/governance/appeals?userId=${encodeURIComponent(fresh.userId)}`).catch(() => [])
       ]);
 
       const activeRegs = regs.filter(r => {
         const st = (r.registration && r.registration.status) || '';
         return st === 'CONFIRMED' || st === 'WAITLISTED';
       });
-      const completedHours = Number(fresh.totalHours) || 0;
-      const impactScore = Number(fresh.reliabilityPercent) || 0;
+      const completedRegs = regs.filter(r => (r.registration && r.registration.status) === 'COMPLETED');
+      const totalHours = Number(fresh.totalHours) || 0;
       const bookmarkIds = Array.isArray(fresh.bookmarks) ? fresh.bookmarks : String(fresh.bookmarks || '').split(',').filter(Boolean);
       const savedProgrammes = programmes.filter(p => bookmarkIds.includes(p.programmeId));
 
-      // Next upcoming confirmed programme (soonest date string that still lies ahead)
+      // Next upcoming confirmed programme (soonest date that still lies ahead)
       const nowIso = new Date().toISOString().slice(0, 10);
       const upcoming = activeRegs
         .filter(r => r.programme && (r.programme.date || '') >= nowIso)
         .sort((a, b) => String(a.programme.date).localeCompare(String(b.programme.date)))[0];
       const nextReg = upcoming || activeRegs[0] || null;
 
-      // AI recommendations: top-scoring open programmes the volunteer has not joined
+      // Roll-call countdown for the next programme (days : hours, real date math)
+      function rollCallCountdown(dateStr, timeRange) {
+        if (!dateStr) return '';
+        const end = new Date(dateStr + 'T23:59:59');
+        const ms = end - new Date();
+        if (ms <= 0) return 'Roll-call today';
+        const d = Math.floor(ms / 86400000);
+        const h = Math.floor((ms % 86400000) / 3600000);
+        return `${d}d : ${h}h until roll-call`;
+      }
+
+      // AI recommendations: top-scoring verified programmes not yet joined
       const joinedIds = regs.map(r => r.registration && r.registration.programmeId);
       const recommendations = programmes
         .filter(p => p.isVerified && !joinedIds.includes(p.programmeId))
@@ -76,10 +88,18 @@
 
       const statusPill = (st) => {
         const s = st || 'CONFIRMED';
-        if (s === 'CONFIRMED') return '<span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">Confirmed</span>';
-        if (s === 'WAITLISTED') return '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Waitlisted</span>';
-        return `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-[#777B8C] text-[10px] font-extrabold uppercase">${s}</span>`;
+        if (s === 'CONFIRMED') return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">Confirmed</span>';
+        if (s === 'WAITLISTED') return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Waitlisted</span>';
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[#777B8C] text-[10px] font-extrabold uppercase">${s}</span>`;
       };
+
+      const impactTier = () => {
+        if (totalHours >= 40) return { title: 'Impact Tier: Impact Champion', sub: `Level 4 · ${totalHours} Verified Hours` };
+        if (totalHours >= 24) return { title: 'Impact Tier: Youth Ambassador', sub: `Level 3 · ${totalHours} Verified Hours` };
+        if (totalHours >= 10) return { title: 'Impact Tier: Community Contributor', sub: `Level 2 · ${totalHours} Verified Hours` };
+        return { title: 'Impact Tier: Rising Volunteer', sub: `Level 1 · ${totalHours} Verified Hours` };
+      };
+      const tier = impactTier();
 
       const regRow = (r) => {
         const p = r.programme || {};
@@ -100,12 +120,12 @@
         <div class="glass-card squircle-sm p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#CBB8F2]/40 text-[#4e3e70]">${p.category || 'General'}</span>
-            <span class="text-[10px] font-extrabold text-[#3B6758]">${p.matchScore != null ? p.matchScore + '% match' : ''}</span>
+            <span class="text-[10px] font-extrabold text-[#3B6758]">${p.matchScore != null ? p.matchScore + '% Match' : ''}</span>
           </div>
           <div class="text-sm font-bold text-[#25283B] leading-snug">${p.title}</div>
           <div class="text-[11px] text-[#777B8C]">${p.ngoName || ''} · ${p.date || ''} · ${p.hub || ''}</div>
           <div class="pt-1.5 flex items-center justify-between">
-            <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View details →</a>
+            <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View Details</a>
             <span class="text-[10px] text-[#777B8C]">${p.slotsRemaining != null ? p.slotsRemaining + ' slots left' : ''}</span>
           </div>
         </div>`;
@@ -115,83 +135,84 @@
           No recommendations yet — complete your 5-step onboarding so RAFIQ can match programmes to your interests and availability.
         </div>`;
 
-      const savedRow = (p) => `
-        <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-[#25283B] truncate">${p.title}</div>
-            <div class="text-[11px] text-[#777B8C]">${p.date || ''} · ${p.hub || ''}</div>
-          </div>
-          <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="text-[11px] font-bold text-[#455E8E] hover:underline shrink-0">View</a>
-        </div>`;
-
       const fmtName = (fresh.fullName || 'Volunteer').split(' ')[0];
 
       document.getElementById('dashboard-root').innerHTML = `
         <section class="glass-card squircle p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Welcome back, ${fmtName}! 👋</h1>
-              ${fresh.badgeTitle ? `<span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">${fresh.badgeTitle}</span>` : ''}
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Welcome back, ${fmtName}!</h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">
+                <span class="material-symbols-outlined text-[13px]">verified</span> Account Standing: ${fresh.accountStatus || 'ACTIVE'}
+              </span>
             </div>
-            <p class="text-sm text-[#777B8C]">Here's your volunteering journey and what's coming up next across Malaysia.</p>
+            <p class="text-sm text-[#777B8C]">Here is your volunteering summary and upcoming community commitments across your selected hubs.</p>
           </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <a href="../member1-discovery/rafiq.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/80 cursor-pointer">
-              <span class="material-symbols-outlined text-base">auto_awesome</span> Ask RAFIQ AI
-            </a>
-            <a href="../member1-discovery/explore.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 cursor-pointer">Explore Programmes</a>
-          </div>
+          <a href="./profile.html" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 hover:border-[#AFC8FF] transition-all shrink-0 cursor-pointer">
+            <span class="w-10 h-10 rounded-full bg-[#455E8E] text-white flex items-center justify-center font-display font-extrabold">${fmtName.charAt(0)}</span>
+            <span class="text-left">
+              <span class="block text-xs font-bold text-[#25283B]">${fresh.fullName}</span>
+              <span class="block text-[10px] text-[#777B8C]">ID: ${fresh.userId} · ${tier.title.split(': ')[1]}</span>
+            </span>
+            <span class="material-symbols-outlined text-base text-[#777B8C]">chevron_right</span>
+          </a>
         </section>
 
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="glass-card squircle-sm p-5 flex items-center gap-4">
-            <span class="w-11 h-11 rounded-2xl bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined">event_available</span></span>
-            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${activeRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold">Active registrations</div></div>
+            <span class="w-11 h-11 rounded-2xl bg-[#AFC8FF]/50 text-[#3a5383] flex items-center justify-center"><span class="material-symbols-outlined">groups</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${activeRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Programmes Joined</div><div class="text-[10px] text-[#777B8C]">Enrolled total</div></div>
           </div>
           <div class="glass-card squircle-sm p-5 flex items-center gap-4">
-            <span class="w-11 h-11 rounded-2xl bg-[#AFC8FF]/50 text-[#3a5383] flex items-center justify-center"><span class="material-symbols-outlined">schedule</span></span>
-            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${completedHours}</div><div class="text-[11px] text-[#777B8C] font-semibold">Verified impact hours</div></div>
+            <span class="w-11 h-11 rounded-2xl bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined">task_alt</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${completedRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Programmes Attended</div><div class="text-[10px] text-[#777B8C]">Completed records</div></div>
           </div>
           <div class="glass-card squircle-sm p-5 flex items-center gap-4">
-            <span class="w-11 h-11 rounded-2xl bg-[#CBB8F2]/40 text-[#4e3e70] flex items-center justify-center"><span class="material-symbols-outlined">trending_up</span></span>
-            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${impactScore}</div><div class="text-[11px] text-[#777B8C] font-semibold">Reliability score</div></div>
+            <span class="w-11 h-11 rounded-2xl bg-[#CBB8F2]/40 text-[#4e3e70] flex items-center justify-center"><span class="material-symbols-outlined">schedule</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${totalHours.toFixed(1)}</div><div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">Total Volunteer Hours</div><div class="text-[10px] text-[#777B8C]">Hours Credited</div></div>
           </div>
         </section>
 
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="lg:col-span-2 space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-extrabold text-[#25283B]">Next Upcoming Programme</h2>
+              <a href="../member1-discovery/registrations.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Personalised Report</a>
+            </div>
             ${nextReg ? `
             <div class="glass-card squircle p-6 space-y-4">
               <div class="flex items-center justify-between">
-                <h2 class="font-display text-lg font-extrabold text-[#25283B]">Your Next Programme</h2>
-                ${statusPill((nextReg.registration && nextReg.registration.status) || '')}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">
+                  <span class="material-symbols-outlined text-[13px]">check_circle</span> Confirmed Spot
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#d8e2ff] text-[#2d4675] text-[10px] font-bold">
+                  <span class="material-symbols-outlined text-[13px]">timer</span> ${rollCallCountdown(nextReg.programme.date)}
+                </span>
               </div>
               <div class="rounded-2xl bg-[#ececff]/60 p-4 space-y-1.5">
+                <div class="text-[11px] text-[#777B8C] font-semibold uppercase tracking-wide">${nextReg.programme.ngoName || 'Verified Partner'}</div>
                 <div class="font-display text-lg font-bold text-[#25283B]">${nextReg.programme.title}</div>
-                <div class="text-xs text-[#777B8C]">Organised by ${nextReg.programme.ngoName || 'a verified partner'} · ${nextReg.programme.category || ''}</div>
                 <div class="text-xs text-[#777B8C] flex flex-wrap gap-x-4 gap-y-1 pt-1">
-                  <span>📅 ${nextReg.programme.date || 'Date TBA'}</span>
-                  <span>⏰ ${nextReg.programme.timeRange || ''}</span>
-                  <span>📍 ${nextReg.programme.venue || nextReg.programme.hub || ''}</span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">calendar_month</span> ${nextReg.programme.date || 'Date TBA'} · ${nextReg.programme.timeRange || ''}</span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> ${nextReg.programme.venue || nextReg.programme.hub || ''}</span>
                 </div>
-                ${nextReg.programme.shuttleInfo && nextReg.programme.shuttleInfo !== 'None' ? `<div class="text-[11px] text-[#3a5383] pt-1">🚌 Shuttle: ${nextReg.programme.shuttleInfo}</div>` : ''}
+                ${nextReg.programme.shuttleInfo && nextReg.programme.shuttleInfo !== 'None' ? `<div class="text-[11px] text-[#3a5383] pt-1">Shuttle: ${nextReg.programme.shuttleInfo}</div>` : ''}
               </div>
               <div class="flex flex-wrap gap-3">
-                <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(nextReg.programme.programmeId)}&register=1" class="px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-90 cursor-pointer">Manage Registration</a>
+                <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(nextReg.programme.programmeId)}" class="px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-90 cursor-pointer">Programme Briefing →</a>
                 <a href="../member1-discovery/registrations.html" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-[#25283B] text-xs font-bold hover:bg-slate-50 cursor-pointer">View All Registrations</a>
               </div>
               <p class="text-[10px] text-[#777B8C]">Attendance confirmation and event check-in are handled on-site by your NGO coordinator.</p>
             </div>` : `
             <div class="glass-card squircle p-6 space-y-3">
-              <h2 class="font-display text-lg font-extrabold text-[#25283B]">Your Next Programme</h2>
               <p class="text-sm text-[#777B8C]">No upcoming registrations yet. Explore verified programmes or let RAFIQ match one for you.</p>
-              <a href="../member1-discovery/explore.html" class="inline-block px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Find a Programme</a>
+              <a href="../member1-discovery/explore.html" class="inline-block px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Explore Programmes</a>
             </div>`}
 
             <div class="glass-card squircle p-6 space-y-2">
               <div class="flex items-center justify-between">
-                <h2 class="font-display text-lg font-extrabold text-[#25283B]">All Registrations</h2>
-                <a href="../member1-discovery/registrations.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Manage space →</a>
+                <h2 class="font-display text-lg font-extrabold text-[#25283B]">My Upcoming Activities</h2>
+                <a href="../member1-discovery/explore.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Explore Programmes</a>
               </div>
               ${activeRegs.length ? activeRegs.map(regRow).join('') : '<p class="text-sm text-[#777B8C] py-2">Nothing here yet — your confirmed and waitlisted programmes will appear here.</p>'}
             </div>
@@ -201,30 +222,47 @@
                 <h2 class="font-display text-lg font-extrabold text-[#25283B]">Saved Programmes</h2>
                 <a href="../member1-discovery/explore.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Browse more →</a>
               </div>
-              ${savedProgrammes.length ? savedProgrammes.slice(0, 4).map(savedRow).join('') : '<p class="text-sm text-[#777B8C] py-2">No saved programmes — tap the bookmark icon on any programme in Explore to save it here.</p>'}
+              ${savedProgrammes.length ? savedProgrammes.slice(0, 4).map(regRow).join('') : '<p class="text-sm text-[#777B8C] py-2">No saved programmes — tap the bookmark icon on any programme in Explore to save it here.</p>'}
             </div>
           </div>
 
           <div class="space-y-5">
             <div class="glass-card squircle p-5 space-y-2">
-              <h2 class="font-display text-base font-extrabold text-[#25283B]">AI Recommendations</h2>
-              <p class="text-[11px] text-[#777B8C]">Based on your interests, skills and availability — powered by RAFIQ matching.</p>
-              <div class="pt-1 space-y-3">${recommendations.length ? recommendations.map(recCard).join('') : emptyRecs}</div>
-              <a href="../member1-discovery/rafiq.html" class="inline-flex items-center gap-1.5 pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer"><span class="material-symbols-outlined text-sm">auto_awesome</span> Open RAFIQ for a personalised match</a>
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-base font-extrabold text-[#25283B]">Recent Updates</h2>
+                <a href="./notifications.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">View All</a>
+              </div>
+              <div class="space-y-2 pt-1">
+                ${(regs.length || updates.length) ? `
+                  ${regs.slice(0, 3).map(r => `
+                  <div class="flex items-start gap-2.5 py-1.5 border-b border-slate-100 last:border-0">
+                    <span class="material-symbols-outlined text-base text-[#455E8E] pt-0.5">how_to_reg</span>
+                    <div class="text-[12px] leading-snug">
+                      <span class="font-bold text-[#25283B]">${r.registration.status === 'CANCELLED' ? 'Registration Cancelled' : 'Registration Confirmed'}</span>
+                      <span class="text-[#777B8C]"> — ${r.registration.programmeTitle}</span>
+                    </div>
+                  </div>`).join('')}
+                  ${Array.isArray(updates) ? updates.slice(0, 2).map(a => `
+                  <div class="flex items-start gap-2.5 py-1.5 border-b border-slate-100 last:border-0">
+                    <span class="material-symbols-outlined text-base text-[#4e3e70] pt-0.5">rate_review</span>
+                    <div class="text-[12px] leading-snug">
+                      <span class="font-bold text-[#25283B]">Appeal ${a.status || 'PENDING'}</span>
+                      <span class="text-[#777B8C]"> — ${a.appealId}</span>
+                    </div>
+                  </div>`).join('') : ''}
+                ` : '<p class="text-[12px] text-[#777B8C] py-1">No account activity yet.</p>'}
+              </div>
+              <a href="./notifications.html" class="inline-block pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View All Notifications →</a>
             </div>
 
             <div class="glass-card squircle p-5 space-y-2">
-              <h2 class="font-display text-base font-extrabold text-[#25283B]">Recent Updates</h2>
-              ${regs.length ? `<div class="space-y-2 pt-1">${regs.slice(0, 4).map(r => `
-                <div class="flex items-start gap-2.5 py-1.5 border-b border-slate-100 last:border-0">
-                  <span class="material-symbols-outlined text-base text-[#455E8E] pt-0.5">event_note</span>
-                  <div class="text-[12px] leading-snug">
-                    <span class="font-bold text-[#25283B]">${r.registration.status === 'CANCELLED' ? 'Registration cancelled' : 'Registration active'}</span>
-                    <span class="text-[#777B8C]"> — ${r.registration.programmeTitle}</span>
-                  </div>
-                </div>`).join('')}</div>`
-              : '<p class="text-[12px] text-[#777B8C] pt-1">No account activity yet.</p>'}
-              <a href="./notifications.html" class="inline-block pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View all notifications →</a>
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-base font-extrabold text-[#25283B]">AI Recommendations</h2>
+                <span class="text-[10px] font-bold text-[#777B8C]">${(fresh.preferredHub || 'Malaysia').split(',')[0]}</span>
+              </div>
+              <p class="text-[11px] text-[#777B8C]">Based on your interest in ${(fresh.interests || 'your causes').split(',').slice(0, 2).join(' and ')}.</p>
+              <div class="pt-1 space-y-3">${recommendations.length ? recommendations.map(recCard).join('') : emptyRecs}</div>
+              <a href="../member1-discovery/rafiq.html" class="inline-flex items-center gap-1.5 pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer"><span class="material-symbols-outlined text-sm">auto_awesome</span> Explore All with MULA AI</a>
             </div>
 
             <div class="glass-card squircle p-5 space-y-2">

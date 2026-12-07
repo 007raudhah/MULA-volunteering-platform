@@ -299,6 +299,24 @@ public class UserAndGovernanceService {
                 + "}";
     }
 
+    /**
+     * Stores the browser-detected CURRENT location (from optional geolocation)
+     * as a separate record from the user's preferred volunteering hubs.
+     * Detection never modifies preferredHub or travelRadiusKm.
+     */
+    public synchronized User saveDetectedLocation(String userId, String detectedLocation)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (u == null) return null;
+        if (u instanceof Volunteer) {
+            ((Volunteer) u).setDetectedLocation(detectedLocation == null ? "" : detectedLocation.trim());
+            fm.saveUsers();
+            fm.addAuditLog(u.getFullName(), "LOCATION_DETECTED", u.getUserId(),
+                    "Browser geolocation recorded (stored separately from preferences)");
+        }
+        return u;
+    }
+
     public synchronized boolean resetPassword(String email, String newPassword)
             throws InvalidCredentialsException, DataPersistenceException {
         return resetPassword(email, "", newPassword);
@@ -427,8 +445,9 @@ public class UserAndGovernanceService {
             throw new IncompleteProfileException("Select at least one preferred location or hub.");
         }
         if (cleanAvail.isEmpty()) {
-            throw new IncompleteProfileException("Please select at least one availability shift.");
+            throw new IncompleteProfileException("Select at least one availability shift.");
         }
+        validateAvailability(cleanAvail);
         if (cleanDiet.isEmpty()) {
             throw new IncompleteProfileException("Please select your dietary preference.");
         }
@@ -497,6 +516,35 @@ public class UserAndGovernanceService {
         fm.addAuditLog(v.getFullName(), "ONBOARDING_COMPLETED", v.getUserId(),
                 "Hub=" + v.getPreferredHub() + ", Shirt=" + v.getTshirtSize() + ", Diet=" + v.getDietaryPref());
         return v;
+    }
+
+    /**
+     * Validates the availability CSV: either the single token "Flexible", or
+     * 1-21 "Day-Slot" tokens (7 days × 3 slots) with valid day and slot parts.
+     * Plain-array parsing — FOP compliant.
+     */
+    private void validateAvailability(String csv) throws IncompleteProfileException {
+        String[] tokens = csv.split(",");
+        if (tokens.length == 1 && tokens[0].trim().equalsIgnoreCase("Flexible")) {
+            return;
+        }
+        if (tokens.length > 21) {
+            throw new IncompleteProfileException("Availability cannot exceed 21 day-slot combinations.");
+        }
+        for (int i = 0; i < tokens.length; i++) {
+            String token = tokens[i].trim();
+            int dash = token.indexOf('-');
+            if (dash <= 0 || dash == token.length() - 1) {
+                throw new IncompleteProfileException("Availability entries must use the Day-Slot format (e.g. Sat-Morning).");
+            }
+            String day = token.substring(0, dash);
+            String slot = token.substring(dash + 1);
+            boolean validDay = day.matches("Mon|Tue|Wed|Thu|Fri|Sat|Sun");
+            boolean validSlot = slot.matches("Morning|Afternoon|Evening");
+            if (!validDay || !validSlot) {
+                throw new IncompleteProfileException("Availability contains an invalid day or time slot: " + token);
+            }
+        }
     }
 
     /**

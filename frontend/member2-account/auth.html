@@ -227,6 +227,9 @@
   <script src="../shared/nav.js"></script>
   <script>
     window.MulaNav.renderPublicHeader('auth');
+    // Authenticated volunteers opening the login page are sent to their
+    // backend-resolved dashboard (suspended → suspended, active → dashboard)
+    window.MulaNav.redirectIfAuthenticated();
 
     const authParams = new URLSearchParams(window.location.search);
 

@@ -1,0 +1,164 @@
+# Malaysia location dataset for MULA nationwide onboarding search
+# Format: name|state|type   (type: State|City|District)
+# Covers all 13 states + 3 federal territories and their major cities/districts.
+Kuala Lumpur|Kuala Lumpur|Federal Territory
+Putrajaya|Putrajaya|Federal Territory
+Labuan|Labuan|Federal Territory
+Johor Bahru|Johor|City
+Iskandar Puteri|Johor|City
+Batu Pahat|Johor|District
+Muar|Johor|District
+Segamat|Johor|District
+Kluang|Johor|District
+Mersing|Johor|District
+Kota Iskandar|Johor|District
+Klang|Selangor|City
+Shah Alam|Selangor|City
+Petaling Jaya|Selangor|City
+Subang Jaya|Selangor|City
+Kajang|Selangor|City
+Rawang|Selangor|City
+Ampang Jaya|Selangor|City
+Sepang|Selangor|District
+Hulu Langat|Selangor|District
+Gombak|Selangor|District
+Kuala Selangor|Selangor|District
+Sabak Bernam|Selangor|District
+Kuala Lumpur City Centre|Kuala Lumpur|District
+Bukit Bintang|Kuala Lumpur|District
+Cheras|Kuala Lumpur|District
+Wangsa Maju|Kuala Lumpur|District
+Setapak|Kuala Lumpur|District
+Kepong|Kuala Lumpur|District
+Segambut|Kuala Lumpur|District
+Lembah Pantai|Kuala Lumpur|District
+Bandar Tun Razak|Kuala Lumpur|District
+Seputeh|Kuala Lumpur|District
+Titiwangsa|Kuala Lumpur|District
+Batu|Kuala Lumpur|District
+Putrajaya Precinct|Putrajaya|District
+Cyberjaya|Selangor|City
+Ipoh|Perak|City
+Taiping|Perak|Town
+Sitiawan|Perak|Town
+Teluk Intan|Perak|Town
+Kuala Kangsar|Perak|District
+Kampar|Perak|District
+Batang Padang|Perak|District
+Manjung|Perak|District
+Kinta|Perak|District
+Larut Matang|Perak|District
+Hulu Perak|Perak|District
+Perak Tengah|Perak|District
+Selama|Perak|District
+Alor Setar|Kedah|City
+Sungai Petani|Kedah|City
+Kulim|Kedah|District
+Baling|Kedah|District
+Kubang Pasu|Kedah|District
+Kota Setar|Kedah|District
+Kuala Muda|Kedah|District
+Langkawi|Kedah|District
+Padang Terap|Kedah|District
+Pendang|Kedah|District
+Pokok Sena|Kedah|District
+Sik|Kedah|District
+Yan|Kedah|District
+George Town|Penang|City
+Butterworth|Penang|Town
+Bukit Mertajam|Penang|Town
+Bayan Lepas|Penang|Town
+Timur Laut|Penang|District
+Barat Daya|Penang|District
+Seberang Perai Utara|Penang|District
+Seberang Perai Tengah|Penang|District
+Seberang Perai Selatan|Penang|District
+Kangar|Perlis|Town
+Arau|Perlis|Town
+Padang Besar|Perlis|District
+Mata Ayer|Perlis|District
+Simpang Ampat|Perlis|District
+Kota Bharu|Kelantan|City
+Pasir Mas|Kelantan|District
+Tanah Merah|Kelantan|District
+Bachok|Kelantan|District
+Pasir Puteh|Kelantan|District
+Kuala Krai|Kelantan|District
+Machang|Kelantan|District
+Gua Musang|Kelantan|District
+Jeli|Kelantan|District
+Tumpat|Kelantan|District
+Kuala Terengganu|Terengganu|City
+Kemaman|Terengganu|District
+Dungun|Terengganu|District
+Marang|Terengganu|District
+Setiu|Terengganu|District
+Besut|Terengganu|District
+Hulu Terengganu|Terengganu|District
+Kuantan|Pahang|City
+Temerloh|Pahang|Town
+Bentong|Pahang|District
+Cameron Highlands|Pahang|District
+Raub|Pahang|District
+Jerantut|Pahang|District
+Rompin|Pahang|District
+Bera|Pahang|District
+Lipis|Pahang|District
+Maran|Pahang|District
+Pekan|Pahang|District
+Seremban|Negeri Sembilan|City
+Nilai|Negeri Sembilan|Town
+Port Dickson|Negeri Sembilan|District
+Jempol|Negeri Sembilan|District
+Tampin|Negeri Sembilan|District
+Rembau|Negeri Sembilan|District
+Kuala Pilah|Negeri Sembilan|District
+Jelebu|Negeri Sembilan|District
+Melaka City|Melaka|City
+Ayer Keroh|Melaka|Town
+Alor Gajah|Melaka|District
+Jasin|Melaka|District
+Masjid Tanah|Melaka|District
+Muar Central|Melaka|District
+Alor Setar Central|Kedah|District
+Johor Bahru Central|Johor|District
+Kota Kinabalu|Sabah|City
+Sandakan|Sabah|City
+Tawau|Sabah|City
+Lahad Datu|Sabah|District
+Keningau|Sabah|District
+Ranau|Sabah|District
+Papar|Sabah|District
+Kudat|Sabah|District
+Semporna|Sabah|District
+Beaufort|Sabah|District
+Kuala Penyu|Sabah|District
+Kota Belud|Sabah|District
+Kota Marudu|Sabah|District
+Kunak|Sabah|District
+Nabawan|Sabah|District
+Putatan|Sabah|District
+Sipitang|Sabah|District
+Tamparuli|Sabah|District
+Tenom|Sabah|District
+Tuaran|Sabah|District
+Kuching|Sarawak|City
+Miri|Sarawak|City
+Sibu|Sarawak|City
+Bintulu|Sarawak|City
+Sri Aman|Sarawak|District
+Sarikei|Sarawak|District
+Kapit|Sarawak|District
+Limbang|Sarawak|District
+Lawas|Sarawak|District
+Mukah|Sarawak|District
+Betong|Sarawak|District
+Samarahan|Sarawak|District
+Serian|Sarawak|District
+Lundu|Sarawak|District
+Bau|Sarawak|District
+Selangau|Sarawak|District
+Tatau|Sarawak|District
+Belaga|Sarawak|District
+Song|Sarawak|District
+Kanowit|Sarawak|District

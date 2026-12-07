@@ -25,6 +25,7 @@ public class Volunteer extends User {
     private String emergencyContact;
     private String emergencyContactName;
     private String emergencyContactRelation;
+    private String detectedLocation;
     private String bio;
     private String skills;
     private String notificationPrefs;
@@ -71,6 +72,7 @@ public class Volunteer extends User {
         this.emergencyContact = emergencyContact == null ? "" : emergencyContact;
         this.emergencyContactName = "";
         this.emergencyContactRelation = "";
+        this.detectedLocation = "";
         this.bio = bio == null ? "" : bio;
         this.skills = skills == null ? "" : skills;
         this.notificationPrefs = (notificationPrefs == null || notificationPrefs.isEmpty())
@@ -164,6 +166,7 @@ public class Volunteer extends User {
                 JsonHelper.sanitizePipe(emergencyContact),
                 JsonHelper.sanitizePipe(emergencyContactName),
                 JsonHelper.sanitizePipe(emergencyContactRelation),
+                JsonHelper.sanitizePipe(detectedLocation),
                 JsonHelper.sanitizePipe(bio),
                 JsonHelper.sanitizePipe(skills),
                 JsonHelper.sanitizePipe(notificationPrefs)
@@ -200,6 +203,7 @@ public class Volunteer extends User {
                 + "\"emergencyContact\":" + JsonHelper.jsonStr(emergencyContact) + ","
                 + "\"emergencyContactName\":" + JsonHelper.jsonStr(emergencyContactName) + ","
                 + "\"emergencyContactRelation\":" + JsonHelper.jsonStr(emergencyContactRelation) + ","
+                + "\"detectedLocation\":" + JsonHelper.jsonStr(detectedLocation) + ","
                 + "\"bio\":" + JsonHelper.jsonStr(bio) + ","
                 + "\"skills\":" + JsonHelper.jsonStr(skills) + ","
                 + "\"notificationPrefs\":" + JsonHelper.jsonStr(notificationPrefs) + ","
@@ -249,6 +253,8 @@ public class Volunteer extends User {
     public void setEmergencyContactName(String emergencyContactName) { this.emergencyContactName = emergencyContactName == null ? "" : emergencyContactName; }
     public String getEmergencyContactRelation() { return emergencyContactRelation; }
     public void setEmergencyContactRelation(String emergencyContactRelation) { this.emergencyContactRelation = emergencyContactRelation == null ? "" : emergencyContactRelation; }
+    public String getDetectedLocation() { return detectedLocation; }
+    public void setDetectedLocation(String detectedLocation) { this.detectedLocation = detectedLocation == null ? "" : detectedLocation; }
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio == null ? "" : bio; }
     public String getSkills() { return skills; }

@@ -91,15 +91,32 @@ public class RafiqAgentTools {
         int score = 70;
         String interests = vol.getInterests() == null ? "" : vol.getInterests().toLowerCase();
         if (!interests.isEmpty() && p.getCategory().toLowerCase().contains(interests.split(",")[0].trim())) score += 12;
-        // preferredHub may hold multiple comma-separated hubs from onboarding (plain-array scan)
+        // preferredHub may hold multiple comma-separated hubs from onboarding (plain-array scan);
+        // state-level selections match via the locations.txt dataset
         if (vol.getPreferredHub() != null && !vol.getPreferredHub().isEmpty()) {
             String[] hubs = vol.getPreferredHub().split(",");
             for (int i = 0; i < hubs.length; i++) {
-                if (p.getHub().equalsIgnoreCase(hubs[i].trim())) { score += 10; break; }
+                String hub = hubs[i].trim();
+                if (p.getHub().equalsIgnoreCase(hub) || isHubInState(p.getHub(), hub)) { score += 10; break; }
             }
         }
         if (p.isProvidesMeals()) score += 4;
         return Math.min(99, score);
+    }
+
+    /** State-level hub matching against data/locations.txt via FileManager's loaded dataset. */
+    private boolean isHubInState(String programmeHub, String stateSelection) {
+        if (programmeHub == null || stateSelection == null) return false;
+        String hub = programmeHub.trim();
+        String sel = stateSelection.trim();
+        if (hub.isEmpty() || sel.isEmpty() || hub.equalsIgnoreCase(sel)) return false;
+        for (int i = 0; i < fm.locationCount; i++) {
+            if (fm.locationNames[i].equalsIgnoreCase(hub)
+                    && fm.locationStates[i].equalsIgnoreCase(sel)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Detects greetings / small talk that shouldn't trigger a matchmaking pitch. */
