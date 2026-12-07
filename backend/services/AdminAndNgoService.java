@@ -559,6 +559,37 @@ public class AdminAndNgoService {
         return target;
     }
 
+    /** Takes a previously published programme down from the public MULA discovery portal. */
+    public synchronized Programme takeDownProgramme(String programmeId, String reason, String adminName) throws DataPersistenceException {
+        Programme target = fm.findProgrammeById(programmeId);
+        if (target == null) return null;
+        if (!"TAKEN_DOWN".equalsIgnoreCase(target.getStatus())) {
+            target.setVerified(false);
+            target.setStatus("TAKEN_DOWN");
+            fm.saveProgrammes();
+            String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+            String note = reason == null || reason.trim().isEmpty() ? "No reason provided" : reason.trim();
+            fm.addAuditLog(actor, "PROGRAMME_TAKEN_DOWN", target.getProgrammeId(),
+                    "Removed from public discovery portal: " + target.getTitle() + " — " + note);
+        }
+        return target;
+    }
+
+    /** Restores a taken-down programme back to the public portal. */
+    public synchronized Programme republishProgramme(String programmeId, String adminName) throws DataPersistenceException {
+        Programme target = fm.findProgrammeById(programmeId);
+        if (target == null) return null;
+        if (!"OPEN".equalsIgnoreCase(target.getStatus())) {
+            target.setVerified(true);
+            target.setStatus("OPEN");
+            fm.saveProgrammes();
+            String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+            fm.addAuditLog(actor, "PROGRAMME_REPUBLISHED", target.getProgrammeId(),
+                    "Restored to public discovery portal: " + target.getTitle());
+        }
+        return target;
+    }
+
     private String extractBeforeMarker(String text, String marker) {
         if (text == null) return "";
         int idx = text.indexOf(marker);

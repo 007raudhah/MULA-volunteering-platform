@@ -45,11 +45,8 @@ public class DiscoveryAndRafiqService {
 
         for (int i = 0; i < fm.programmeCount; i++) {
             Programme p = fm.programmes[i];
-            if ("PENDING_REVIEW".equalsIgnoreCase(p.getStatus()) && !verifiedOnly) {
-                // Public catalog shows verified/open or full programmes; unverified drafts stay hidden from public explore
-                if (!p.isVerified()) continue;
-            }
-            if (verifiedOnly && !p.isVerified()) continue;
+            // Public catalog shows verified programmes only; drafts and admin-taken-down listings stay hidden
+            if (!p.isVerified()) continue;
             if (!"ALL".equalsIgnoreCase(cat) && !cat.isEmpty() && !p.getCategory().equalsIgnoreCase(cat)) continue;
             if (!"ALL".equalsIgnoreCase(hubFilter) && !hubFilter.isEmpty() && !p.getHub().equalsIgnoreCase(hubFilter)) continue;
 

@@ -409,6 +409,23 @@ public class MainServer {
                     else sendJson(exchange, 200, published.toJson(100));
                     return;
                 }
+                if ("/api/admin/listings/takedown".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String programmeId = JsonHelper.extractField(body, "programmeId");
+                    String reason = JsonHelper.extractField(body, "reason");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    Programme taken = adminNgoService.takeDownProgramme(programmeId, reason, adminName);
+                    if (taken == null) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, taken.toJson(100));
+                    return;
+                }
+                if ("/api/admin/listings/republish".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String programmeId = JsonHelper.extractField(body, "programmeId");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    Programme restored = adminNgoService.republishProgramme(programmeId, adminName);
+                    if (restored == null) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, restored.toJson(100));
+                    return;
+                }
                 if ("/api/admin/proposals/decide".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String proposalId = JsonHelper.extractField(body, "proposalId");
                     String decision = JsonHelper.extractField(body, "decision");

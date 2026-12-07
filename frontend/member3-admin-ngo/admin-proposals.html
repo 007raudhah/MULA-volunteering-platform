@@ -163,6 +163,28 @@
     </div>
   </div>
 
+  <!-- Take Down Confirmation Modal -->
+  <div id="takedown-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">warning</span></span>
+          <h2 id="td-title" class="font-display font-bold text-lg text-[#25283B]">Take Down Programme</h2>
+        </div>
+        <button id="close-td" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <p id="td-desc" class="text-xs text-[#777B8C] leading-relaxed"></p>
+      <div id="td-reason-wrap">
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Reason for take-down (recorded in audit log)</label>
+        <textarea id="td-reason" rows="3" placeholder="e.g. Safety permit expired; organiser requested removal" class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-td-btn" type="button" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Take Down</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('takedown-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Intake Settings Modal -->
   <div id="intake-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
     <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
@@ -699,7 +721,12 @@
           <td class="py-4 px-5 whitespace-nowrap font-semibold text-[#1F2437]">
             ${pr.registeredCount} / ${pr.quota} volunteers
           </td>
-        </tr>`).join('') || '<tr><td colspan="6" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
+          <td class="py-4 px-5 whitespace-nowrap">
+            ${pr.status === 'TAKEN_DOWN'
+              ? `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold hover:bg-[#BCEBD8] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="republish"><span class="material-symbols-outlined text-xs align-middle mr-1">publish</span>Republish</button>`
+              : `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold hover:bg-[#FBD5D9] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="takedown"><span class="material-symbols-outlined text-xs align-middle mr-1">delete_sweep</span>Take Down</button>`}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
 
       document.getElementById('pagination-summary').textContent = `Showing ${pageRows.length} of ${filtered.length} published programmes`;
       renderPagination(totalPages);
@@ -717,15 +744,17 @@
         <th class="py-3.5 px-4">Date &amp; Time</th>
         <th class="py-3.5 px-4">Hub &amp; Venue</th>
         <th class="py-3.5 px-4">Status</th>
-        <th class="py-3.5 px-5">Capacity</th>`;
+        <th class="py-3.5 px-5">Capacity</th>
+        <th class="py-3.5 px-5">Actions</th>`;
       document.getElementById('status-select').innerHTML = `
         <option value="ALL">All Statuses</option>
         <option value="OPEN">Open</option>
-        <option value="FULL">Full</option>`;
+        <option value="FULL">Full</option>
+        <option value="TAKEN_DOWN">Taken Down</option>`;
       document.getElementById('table-tabs').innerHTML = '';
 
       const progs = await window.MulaAPI.request('/programmes');
-      allProgrammes = Array.isArray(progs) ? progs.filter(p => p.isVerified) : [];
+      allProgrammes = Array.isArray(progs) ? progs.filter(p => p.isVerified || p.status === 'TAKEN_DOWN') : [];
       populateCategoryOptions(allProgrammes);
       const openCnt = allProgrammes.filter(p => p.status === 'OPEN').length;
       const fullCnt = allProgrammes.filter(p => p.status === 'FULL').length;
@@ -739,6 +768,64 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">PORTAL STATUS</div><div class="font-display text-xl font-extrabold text-[#236B4E] mt-3">Live</div></div>`;
       renderPublishedTable();
     }
+
+    // ===== Take Down / Republish published programmes =====
+    let pendingTd = null;
+    document.getElementById('table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('.takedown-toggle');
+      if (!btn) return;
+      // Capture-phase handler: stop the row's inline onclick navigation before it fires
+      e.stopPropagation();
+      e.preventDefault();
+      const { progId, progTitle, mode } = btn.dataset;
+      pendingTd = { progId, mode };
+      const titleEl = document.getElementById('td-title');
+      const descEl = document.getElementById('td-desc');
+      const reasonWrap = document.getElementById('td-reason-wrap');
+      const confirmBtn = document.getElementById('confirm-td-btn');
+      document.getElementById('td-reason').value = '';
+      if (mode === 'republish') {
+        titleEl.textContent = 'Republish Programme';
+        descEl.innerHTML = `Restore <strong>${window.MulaAPI.escapeHtml(progTitle)}</strong> (${window.MulaAPI.escapeHtml(progId)}) to the public MULA Discovery Portal? Volunteers will be able to find and register for it again.`;
+        reasonWrap.classList.add('hidden');
+        confirmBtn.textContent = 'Confirm Republish';
+        confirmBtn.className = 'flex-1 py-3 rounded-full bg-[#236B4E] text-white text-sm font-bold cursor-pointer hover:opacity-95';
+      } else {
+        titleEl.textContent = 'Take Down Programme';
+        descEl.innerHTML = `<strong>${window.MulaAPI.escapeHtml(progTitle)}</strong> (${window.MulaAPI.escapeHtml(progId)}) will be removed from the public MULA Discovery Portal immediately. Existing volunteer registrations are kept for record but no new signups can occur.`;
+        reasonWrap.classList.remove('hidden');
+        confirmBtn.textContent = 'Confirm Take Down';
+        confirmBtn.className = 'flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700';
+      }
+      window.MulaAPI.openModal('takedown-modal');
+    }, true);
+    document.getElementById('close-td').addEventListener('click', () => window.MulaAPI.closeModal('takedown-modal'));
+    document.getElementById('confirm-td-btn').addEventListener('click', async () => {
+      if (!pendingTd) return;
+      const btn = document.getElementById('confirm-td-btn');
+      btn.disabled = true;
+      try {
+        if (pendingTd.mode === 'republish') {
+          await window.MulaAPI.request('/admin/listings/republish', {
+            method: 'POST',
+            body: { programmeId: pendingTd.progId, adminName: 'Sarah Chen (Super Admin)' }
+          });
+          window.MulaAPI.showToast('Programme republished to the Discovery Portal', 'success');
+        } else {
+          await window.MulaAPI.request('/admin/listings/takedown', {
+            method: 'POST',
+            body: { programmeId: pendingTd.progId, reason: document.getElementById('td-reason').value, adminName: 'Sarah Chen (Super Admin)' }
+          });
+          window.MulaAPI.showToast('Programme taken down from the Discovery Portal', 'success');
+        }
+        window.MulaAPI.closeModal('takedown-modal');
+        await loadPublishedView();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
