@@ -153,7 +153,6 @@
               </div>
               <div class="flex flex-col sm:flex-row gap-2 shrink-0">
                 <a href="./settings.html" class="px-4 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] shadow-sm inline-flex items-center gap-1.5 hover:bg-[#F4F2FF] transition"><span class="material-symbols-outlined text-sm">edit</span>Edit Profile</a>
-                <button id="btn-save-prefs" class="px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 hover:opacity-90 transition"><span class="material-symbols-outlined text-sm">save</span>Save Preferences</button>
               </div>
             </div>
 
@@ -184,7 +183,6 @@
                     <div class="font-display font-extrabold text-[#25283B] inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-[#3B6758]">eco</span>My Causes &amp; Passions</div>
                     <div class="text-[11px] text-[#777B8C]">Primary missions prioritized during automated drive dispatch</div>
                   </div>
-                  <button id="btn-customize-causes" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] inline-flex items-center gap-1 hover:bg-[#AFC8FF]/30 transition shrink-0"><span class="material-symbols-outlined text-xs">edit</span>Customize</button>
                 </div>
                 <div id="causes-chips" class="flex flex-wrap gap-2">
                   ${causes.map(c => `
@@ -429,13 +427,9 @@
             window.MulaAPI.showToast(err.message || 'Could not save profile', 'error');
           }
         };
-        document.getElementById('btn-save-prefs')?.addEventListener('click', saveAll);
         document.getElementById('btn-save-changes')?.addEventListener('click', saveAll);
 
         // Causes editor
-        document.getElementById('btn-customize-causes')?.addEventListener('click', () => {
-          toggle('causes-editor');
-        });
         document.getElementById('btn-add-cause')?.addEventListener('click', () => {
           const editor = document.getElementById('causes-editor');
           editor.classList.remove('hidden');

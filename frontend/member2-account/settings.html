@@ -177,18 +177,53 @@
             </div>
           </div>
 
-          <!-- Emergency & logistics strip -->
-          <div class="p-4 rounded-2xl bg-white border border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <span class="w-9 h-9 rounded-full bg-[#F3C5DB]/40 text-[#7a2e4e] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">contact_emergency</span></span>
-              <div>
-                <div class="text-xs font-extrabold text-[#25283B]">Emergency &amp; On-Site Logistics</div>
-                <div class="text-[11px] text-[#777B8C]">Apparel <strong>${esc(u.tshirtSize)}</strong> • Dietary <strong>${esc(u.dietaryPref)}</strong> • Allergies <strong>${esc(u.allergies || 'None')}</strong>${u.dietaryNotes ? ' • ' + esc(u.dietaryNotes) : ''}</div>
+          <!-- Emergency & logistics strip (editable field kit) -->
+          <div class="p-4 rounded-2xl bg-white border border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#F3C5DB]/40 text-[#7a2e4e] flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">contact_emergency</span></span>
+                <div>
+                  <div class="text-xs font-extrabold text-[#25283B]">Emergency &amp; On-Site Logistics</div>
+                  <div class="text-[11px] text-[#777B8C]">Field Logistics Pack used for rapid 1-click drive signups.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-bold">Verified On File</span>
+                <button id="btn-edit-logistics" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] hover:bg-[#AFC8FF]/30 transition inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs">edit</span><span id="logistics-edit-label">Edit Pack</span></button>
               </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-[#E4F3EA] text-[#234e41] text-[10px] font-bold">Verified On File</span>
-              <a href="./profile.html" class="px-3 py-1.5 rounded-full bg-[#F4F2FF] text-[10px] font-bold text-[#25283B] hover:bg-[#AFC8FF]/30 transition">Manage on Profile</a>
+            <div id="logistics-summary" class="text-[11px] text-[#777B8C] pl-12">Apparel <strong class="text-[#25283B]">${esc(u.tshirtSize)}</strong> • Dietary <strong class="text-[#25283B]">${esc(u.dietaryPref)}</strong> • Allergies <strong class="text-[#25283B]">${esc(u.allergies || 'None')}</strong>${u.dietaryNotes ? ' • ' + esc(u.dietaryNotes) : ''}</div>
+            <div id="logistics-editor" class="hidden grid sm:grid-cols-2 gap-3 pl-1">
+              <label class="block">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Dry-Fit T-Shirt Size</span>
+                <select id="st-shirt" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]">
+                  ${['XS','S','M','L','XL','XXL'].map(s => `<option ${s === (u.tshirtSize || 'M') ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Location / Preferred Hub</span>
+                <select id="st-hub-logistics" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]">
+                  ${['Subang Jaya', 'Petaling Jaya', 'Kuala Lumpur', 'Shah Alam'].map(h => `<option ${h === (u.preferredHub || 'Subang Jaya') ? 'selected' : ''}>${h}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Dietary Preference</span>
+                <select id="st-diet" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]">
+                  ${['Halal','Vegetarian','Vegan','Gluten-Free','Standard'].map(d => `<option ${d === (u.dietaryPref || 'Halal') ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Food Allergies</span>
+                <input id="st-allergies" type="text" value="${esc(u.allergies || 'None')}" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+              </label>
+              <label class="block sm:col-span-2">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Dietary / Medical Notes</span>
+                <input id="st-notes" type="text" value="${esc(u.dietaryNotes || '')}" class="w-full px-3 py-2 rounded-xl bg-[#F8F9FE] border border-slate-200 text-xs font-bold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+              </label>
+              <div class="sm:col-span-2 flex gap-2">
+                <button id="btn-save-logistics" class="px-4 py-2 rounded-full bg-[#25283B] text-white text-[10px] font-bold hover:opacity-90 transition">Save Logistics Pack</button>
+                <button id="btn-cancel-logistics" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-[#25283B] hover:bg-[#F4F2FF] transition">Cancel</button>
+              </div>
             </div>
           </div>
         </section>
@@ -515,6 +550,41 @@
       document.getElementById('btn-export-pdf').addEventListener('click', () => {
         window.MulaAPI.showToast('Opening print dialog — choose "Save as PDF"', 'success');
         setTimeout(() => window.print(), 400);
+      });
+
+      // Logistics pack inline edit (shirt size, hub, dietary, allergies, notes)
+      document.getElementById('btn-edit-logistics').addEventListener('click', () => {
+        const ed = document.getElementById('logistics-editor');
+        const opening = ed.classList.contains('hidden');
+        ed.classList.toggle('hidden');
+        document.getElementById('logistics-summary').classList.toggle('hidden', opening);
+        document.getElementById('logistics-edit-label').textContent = opening ? 'Close Pack' : 'Edit Pack';
+      });
+      document.getElementById('btn-cancel-logistics').addEventListener('click', () => {
+        document.getElementById('logistics-editor').classList.add('hidden');
+        document.getElementById('logistics-summary').classList.remove('hidden');
+        document.getElementById('logistics-edit-label').textContent = 'Edit Pack';
+      });
+      document.getElementById('btn-save-logistics').addEventListener('click', async () => {
+        try {
+          const updated = await window.MulaAPI.request('/users/settings', {
+            method: 'POST',
+            body: { userId: currentUser.userId, fullName: currentUser.fullName, phone: currentUser.phone,
+                    preferredHub: document.getElementById('st-hub-logistics').value,
+                    tshirtSize: document.getElementById('st-shirt').value,
+                    dietaryPref: document.getElementById('st-diet').value,
+                    allergies: document.getElementById('st-allergies').value,
+                    dietaryNotes: document.getElementById('st-notes').value }
+          });
+          currentUser = updated;
+          window.MulaAPI.setCurrentUser(updated);
+          document.getElementById('logistics-editor').classList.add('hidden');
+          const summary = document.getElementById('logistics-summary');
+          summary.classList.remove('hidden');
+          summary.innerHTML = `Apparel <strong class="text-[#25283B]">${esc(updated.tshirtSize)}</strong> • Dietary <strong class="text-[#25283B]">${esc(updated.dietaryPref)}</strong> • Allergies <strong class="text-[#25283B]">${esc(updated.allergies || 'None')}</strong>${updated.dietaryNotes ? ' • ' + esc(updated.dietaryNotes) : ''}`;
+          document.getElementById('logistics-edit-label').textContent = 'Edit Pack';
+          window.MulaAPI.showToast('Logistics pack updated!', 'success');
+        } catch (err) { window.MulaAPI.showToast(err.message, 'error'); }
       });
 
       // Sessions
