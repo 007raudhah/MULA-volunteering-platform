@@ -195,7 +195,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between">
-              <button type="button" onclick="window.MulaAPI.showToast('Demo TOTP code: ' + (${totp ? `'${esc(admin.totpCode)}'` : "'123456'}"), 'info')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold cursor-pointer">Reconfigure Authenticator</button>
+              <button type="button" onclick="showTotp()" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-bold cursor-pointer">Reconfigure Authenticator</button>
               <span class="text-xs font-bold text-[#3B5B9D] inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">vpn_key</span>3 backup codes remaining</span>
             </div>
           </div>
@@ -432,6 +432,10 @@
       window.MulaAPI.request('/auth/reset-password', { method: 'POST', body: { email: admin.email, newPassword: pw } })
         .then(() => window.MulaAPI.showToast('Password rotated successfully.', 'success'))
         .catch(e => window.MulaAPI.showToast(e.message, 'error'));
+    }
+
+    function showTotp() {
+      window.MulaAPI.showToast('Demo TOTP code: ' + (admin.totpCode || '123456'), 'info');
     }
 
     function toggleNotif(key) {
