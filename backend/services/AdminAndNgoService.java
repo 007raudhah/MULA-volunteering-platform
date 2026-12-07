@@ -840,6 +840,151 @@ public class AdminAndNgoService {
      * Pure Java FOP aggregation for the Admin Volunteer Management & Programme Preparation view.
      * Uses fixed arrays and plain loops (no SQL or Java Collections).
      */
+
+    // ===== INDIVIDUAL VOLUNTEER DIRECTORY (full per-person management) =====
+
+    /**
+     * GET /api/admin/volunteers — every volunteer with aggregated registration,
+     * attendance, strike, and hours statistics. Plain-array aggregation only.
+     */
+    public String getVolunteerDirectoryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int out = 0;
+        for (int i = 0; i < fm.userCount; i++) {
+            User u = fm.users[i];
+            if (!(u instanceof Volunteer)) continue;
+            Volunteer v = (Volunteer) u;
+
+            int activeRegs = 0, checkedIn = 0, noShows = 0, cancelled = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+                String st = reg.getStatus();
+                if ("CANCELLED".equalsIgnoreCase(st)) cancelled++;
+                else if ("CHECKED_IN".equalsIgnoreCase(st)) { activeRegs++; checkedIn++; }
+                else if ("NOT_CHECKED_IN".equalsIgnoreCase(st)) { noShows++; }
+                else if ("CONFIRMED".equalsIgnoreCase(st) || "WAITLISTED".equalsIgnoreCase(st)) activeRegs++;
+            }
+
+            StringBuilder titles = new StringBuilder("[");
+            int tCount = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+                if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                if (tCount > 0) titles.append(",");
+                titles.append("{")
+                      .append("\"programmeId\":").append(JsonHelper.jsonStr(reg.getProgrammeId())).append(",")
+                      .append("\"title\":").append(JsonHelper.jsonStr(reg.getProgrammeTitle())).append(",")
+                      .append("\"status\":").append(JsonHelper.jsonStr(reg.getStatus())).append(",")
+                      .append("\"regId\":").append(JsonHelper.jsonStr(reg.getRegId())).append(",")
+                      .append("\"registeredAt\":").append(JsonHelper.jsonStr(reg.getRegisteredAt()))
+                      .append("}");
+                tCount++;
+            }
+            titles.append("]");
+
+            if (out > 0) sb.append(",");
+            sb.append("{")
+              .append("\"userId\":").append(JsonHelper.jsonStr(v.getUserId())).append(",")
+              .append("\"fullName\":").append(JsonHelper.jsonStr(v.getFullName())).append(",")
+              .append("\"email\":").append(JsonHelper.jsonStr(v.getEmail())).append(",")
+              .append("\"phone\":").append(JsonHelper.jsonStr(v.getPhone())).append(",")
+              .append("\"accountStatus\":").append(JsonHelper.jsonStr(v.getAccountStatus())).append(",")
+              .append("\"strikeCount\":").append(v.getStrikeCount()).append(",")
+              .append("\"totalHours\":").append(v.getTotalHours()).append(",")
+              .append("\"reliabilityPercent\":").append(v.getReliabilityPercent()).append(",")
+              .append("\"synergyScore\":").append(v.getSynergyScore()).append(",")
+              .append("\"activeRegistrations\":").append(activeRegs).append(",")
+              .append("\"attendedCount\":").append(checkedIn).append(",")
+              .append("\"noShowCount\":").append(noShows).append(",")
+              .append("\"cancelledCount\":").append(cancelled).append(",")
+              .append("\"programmes\":").append(titles.toString())
+              .append("}");
+            out++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    /**
+     * POST /api/admin/volunteers/excuse-strike — admin forgiveness for a late
+     * cancellation or no-show strike. Decrements the counter (floor 0) and
+     * restores ACTIVE status when the volunteer drops below the 3-strike flag.
+     */
+    public synchronized Volunteer excuseStrike(String userId, String adminName)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return null;
+        Volunteer v = (Volunteer) u;
+        if (v.getStrikeCount() > 0) v.setStrikeCount(v.getStrikeCount() - 1);
+        if (v.getStrikeCount() < 3 && "FLAGGED".equalsIgnoreCase(v.getAccountStatus())) {
+            v.setAccountStatus("ACTIVE");
+        }
+        fm.saveUsers();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                "STRIKE_EXCUSED", v.getUserId(),
+                "Strike excused for " + v.getFullName() + " (now " + v.getStrikeCount() + " strikes)");
+        return v;
+    }
+
+    /**
+     * POST /api/admin/volunteers/status — direct account status control
+     * (SUSPEND / FLAG / ACTIVATE) with an audit trail.
+     */
+    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return null;
+        Volunteer v = (Volunteer) u;
+        String norm = newStatus == null ? "" : newStatus.trim().toUpperCase();
+        if (!"ACTIVE".equals(norm) && !"FLAGGED".equals(norm) && !"SUSPENDED".equals(norm)) return null;
+        v.setAccountStatus(norm);
+        fm.saveUsers();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                "VOLUNTEER_STATUS_" + norm, v.getUserId(),
+                "Account set to " + norm + " for " + v.getFullName());
+        return v;
+    }
+
+    /**
+     * GET /api/admin/volunteers/detail?userId= — full per-volunteer dossier:
+     * profile + every registration + every attendance record, one JSON object.
+     */
+    public String getVolunteerDetailJson(String userId) {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return "";
+        Volunteer v = (Volunteer) u;
+
+        StringBuilder regs = new StringBuilder("[");
+        int rOut = 0;
+        for (int i = 0; i < fm.registrationCount; i++) {
+            Registration reg = fm.registrations[i];
+            if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+            if (rOut > 0) regs.append(",");
+            regs.append(reg.toJson());
+            rOut++;
+        }
+        regs.append("]");
+
+        StringBuilder atts = new StringBuilder("[");
+        int aOut = 0;
+        for (int i = 0; i < fm.attendanceCount; i++) {
+            AttendanceRecord rec = fm.attendanceRecords[i];
+            if (!rec.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+            if (aOut > 0) atts.append(",");
+            atts.append(rec.toJson());
+            aOut++;
+        }
+        atts.append("]");
+
+        return "{"
+                + "\"volunteer\":" + v.toJson() + ","
+                + "\"registrations\":" + regs.toString() + ","
+                + "\"attendance\":" + atts.toString()
+                + "}";
+    }
+
     public String getVolunteerManagementJson() {
         int activeCount = 0;
         int fullySubscribedCount = 0;

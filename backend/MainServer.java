@@ -443,6 +443,32 @@ public class MainServer {
                     else sendJson(exchange, 200, json);
                     return;
                 }
+                if ("/api/admin/volunteers".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getVolunteerDirectoryJson());
+                    return;
+                }
+                if ("/api/admin/volunteers/detail".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String userId = getQueryParam(query, "userId");
+                    String json = adminNgoService.getVolunteerDetailJson(userId);
+                    if (json.isEmpty()) sendError(exchange, 404, "Volunteer not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/admin/volunteers/excuse-strike".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    Volunteer v = adminNgoService.excuseStrike(userId, JsonHelper.extractField(body, "adminName"));
+                    if (v == null) sendError(exchange, 404, "Volunteer not found.");
+                    else sendJson(exchange, 200, v.toJson());
+                    return;
+                }
+                if ("/api/admin/volunteers/status".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String newStatus = JsonHelper.extractField(body, "status");
+                    Volunteer v = adminNgoService.setVolunteerStatus(userId, newStatus, JsonHelper.extractField(body, "adminName"));
+                    if (v == null) sendError(exchange, 404, "Volunteer not found or invalid status.");
+                    else sendJson(exchange, 200, v.toJson());
+                    return;
+                }
                 if ("/api/admin/volunteer-management".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, adminNgoService.getVolunteerManagementJson());
                     return;

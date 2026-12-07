@@ -713,7 +713,7 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                   <a href="${base}/member3-admin-ngo/admin-volunteer-management.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'governance' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
                     <span class="flex items-center gap-2.5">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
-                      <span>Volunteers & Appeals</span>
+                      <span>Volunteer Directory</span>
                     </span>
                   </a>
                   <a href="${base}/member3-admin-ngo/admin-logistics.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'logistics' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
