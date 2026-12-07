@@ -1040,6 +1040,7 @@ public class AdminAndNgoService {
               .append("\"status\":").append(JsonHelper.jsonStr(p.getStatus())).append(",")
               .append("\"ngoName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getName() : p.getNgoName())).append(",")
               .append("\"ngoId\":").append(JsonHelper.jsonStr(p.getNgoId())).append(",")
+              .append("\"ngoStatus\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getStatus() : "UNKNOWN")).append(",")
               .append("\"liaisonName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonName() : "")).append(",")
               .append("\"liaisonEmail\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonEmail() : "")).append(",")
               .append("\"prepStatus\":").append(JsonHelper.jsonStr(prepStatus)).append(",")

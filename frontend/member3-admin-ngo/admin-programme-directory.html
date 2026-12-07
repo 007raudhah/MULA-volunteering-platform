@@ -131,7 +131,11 @@
           <td class="py-4 px-4">
             <div class="font-semibold text-[12.5px]">${esc(p.ngoName)}</div>
             <div class="text-[11px] text-[#777B8C]">${esc(p.liaisonName || '')}</div>
-          </td>
+            ${(p.ngoStatus === 'REJECTED' || p.ngoStatus === 'ARCHIVED')
+              ? `<button data-ngo="${esc(p.ngoId)}" data-mode="${p.ngoStatus === 'ARCHIVED' ? 'restore' : 'archive'}" class="ngo-archive px-3 py-1 rounded-full text-[10.5px] font-bold inline-flex items-center gap-1 mt-1 transition cursor-pointer ${p.ngoStatus === 'ARCHIVED' ? 'bg-[#EEF2FA] text-[#3B5978] hover:bg-[#DCE8FF]' : 'bg-slate-100 text-[#4A4E62] hover:bg-slate-200'}">
+                  <span class="material-symbols-outlined text-[13px]">${p.ngoStatus === 'ARCHIVED' ? 'unarchive' : 'archive'}</span>${p.ngoStatus === 'ARCHIVED' ? 'Restore NGO' : 'Archive NGO'}
+                </button>`
+              : ''}
           <td class="py-4 px-4 whitespace-nowrap">
             <div class="font-medium">${esc(p.date)}</div>
             <div class="text-[11px] text-[#777B8C]">${esc(p.timeRange || '')}</div>
@@ -163,8 +167,28 @@
       const prepEl = e.target.closest('.prep-open');
       if (prepEl) {
         window.MulaAPI.navigateTo('./admin-logistics.html?programmeId=' + encodeURIComponent(prepEl.getAttribute('data-prog')));
+        return;
+      }
+      const ngoEl = e.target.closest('.ngo-archive');
+      if (ngoEl) {
+        toggleNgoArchive(ngoEl.getAttribute('data-ngo'), ngoEl.getAttribute('data-mode'));
       }
     });
+
+    async function toggleNgoArchive(ngoId, mode) {
+      const newStatus = mode === 'restore' ? 'REJECTED' : 'ARCHIVED';
+      if (!confirm((mode === 'restore' ? 'Restore' : 'Archive') + ' this organisation? Its account status changes but the record is kept.')) return;
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: { ngoId, status: newStatus, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`Organisation ${mode === 'restore' ? 'restored' : 'archived'}.`, 'success');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
 
     (async function init() {
       window.MulaNav.renderAdminShell('progdir', 'Programme Directory');
