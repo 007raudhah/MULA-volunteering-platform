@@ -861,6 +861,34 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
           });
         } catch (e) { /* org alerts unavailable */ }
 
+        // Programme preparation sync: pending prep emails + recently dispatched confirmations
+        try {
+          const dir = await window.MulaAPI.request('/admin/programme-directory');
+          (Array.isArray(dir) ? dir : []).forEach(p => {
+            if (p.prepStatus === 'NOT_SENT') {
+              const days = daysBetween(p.date);
+              alerts.push({
+                type: 'PREP EMAIL PENDING', typeTone: 'bg-amber-100 text-amber-800', icon: 'outgoing_mail',
+                iconTone: 'bg-[#FEF3C7] text-[#92400E]',
+                title: `${p.title} (#${p.programmeId})`, subtitle: `${p.ngoName} • ${p.registeredCount}/${p.quota} volunteers • event ${p.date}`,
+                when: fmtWhen(p.date), days,
+                href: `${base}/member3-admin-ngo/admin-logistics.html?programmeId=${encodeURIComponent(p.programmeId)}`
+              });
+            } else if (p.lastEmailSentAt) {
+              const sentAgo = Math.floor((now - new Date(p.lastEmailSentAt.replace(' ', 'T')).getTime()) / 86400000);
+              if (sentAgo <= 1) {
+                alerts.push({
+                  type: 'PREP EMAIL SENT', typeTone: 'bg-[#E5F7EF] text-[#236B4E]', icon: 'mark_email_read',
+                  iconTone: 'bg-[#D1F0E0] text-[#236B4E]',
+                  title: `${p.title} (#${p.programmeId})`, subtitle: `Dispatched to ${p.liaisonEmail || 'NGO liaison'} • ${p.registeredCount}/${p.quota} volunteers`,
+                  when: fmtWhen(p.lastEmailSentAt), days: 0,
+                  href: `${base}/member3-admin-ngo/admin-logistics.html?programmeId=${encodeURIComponent(p.programmeId)}`
+                });
+              }
+            }
+          });
+        } catch (e) { /* prep alerts unavailable */ }
+
         try {
           const flagged = await window.MulaAPI.request('/governance/flagged');
           (Array.isArray(flagged) ? flagged : []).forEach(f => {
