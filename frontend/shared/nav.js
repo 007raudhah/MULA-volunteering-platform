@@ -835,10 +835,9 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
             dirEl.classList.toggle('text-[#777B8C]', pendingPrep === 0);
           }
         }).catch(() => {});
-        if (badgeEl && ov.pendingProposals > 0) {
-          badgeEl.textContent = ov.pendingProposals;
-          badgeEl.classList.remove('hidden');
-        }
+        // Note: the notification badge is owned by the alerts builder below (single writer),
+        // so it is NOT set here — avoids a race where /admin/overview overwrites the true count.
+        if (!badgeEl) { /* badge element absent on this shell */ }
       }).catch(() => {});
 
       window.MulaAPI.request('/admin/proposals').then(async (props) => {
@@ -972,7 +971,7 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
         };
 
         listEl.innerHTML = alerts.length
-          ? alerts.slice(0, 8).map(cardHtml).join('')
+          ? alerts.map(cardHtml).join('')
           : '<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-xs text-[#777B8C]">🎉 All clear — no pending tasks need your attention.</div>';
 
         // Empty-state preview toggle
