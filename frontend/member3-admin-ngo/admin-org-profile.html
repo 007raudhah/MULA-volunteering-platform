@@ -50,12 +50,15 @@
       </div>
 
       <!-- Right 4 Columns: Section C Verification Details -->
-      <aside class="lg:col-span-4 lg:sticky lg:top-20">
+      <aside id="mula-org-aside" class="lg:col-span-4 space-y-6">
         <section id="section-c" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_32px_rgba(31,36,55,0.06)] p-5 sm:p-6 space-y-5">
           <div class="animate-pulse text-xs text-[#777B8C]">Loading Section C...</div>
         </section>
       </aside>
     </div>
+
+    <!-- Full-width Section D (appended dynamically for verified orgs) -->
+    <div id="mula-org-section-d-host"></div>
   </main>
 
   <footer class="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777B8C]">
@@ -524,7 +527,7 @@
 
       const section = document.createElement('section');
       section.id = 'section-d';
-      section.className = 'bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-4 lg:col-span-12';
+      section.className = 'bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-4 max-w-[1360px] mx-auto';
       section.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -544,11 +547,12 @@
             <tbody class="divide-y divide-slate-100">${rows}</tbody>
           </table>
         </div>`;
-      const grid = document.getElementById('mula-org-grid');
-      if (grid) grid.appendChild(section);
+      const host = document.getElementById('mula-org-section-d-host');
+      if (host) {
+        host.className = 'mt-6';
+        host.appendChild(section);
+      }
     }
-
-    // ---------------- Section E: Account Standing ----------------
     function renderSectionE(d) {
       const standingPill = `<span class="px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">${d.status === 'PENDING' ? 'Pending Review' : 'Good Standing'}</span>`;
       const section = document.createElement('section');
@@ -578,10 +582,8 @@
         </button>
         <p class="text-[11px] text-[#777B8C] text-center">Requires Super Admin compliance confirmation.</p>`}
       `;
-      const grid = document.getElementById('mula-org-grid');
-      const aside = grid ? grid.querySelector('aside') : null;
+      const aside = document.getElementById('mula-org-aside');
       if (aside) aside.appendChild(section);
-      else if (grid) grid.appendChild(section);
     }
 
 
