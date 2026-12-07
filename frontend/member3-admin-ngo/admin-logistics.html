@@ -96,6 +96,7 @@
       const p = data.programme;
       const ngo = data.ngo;
       const confirmed = data.confirmedCount || 0;
+      const rosterRecordTotal = data.rosterRecordCount || 0;
       const capPct = pct(confirmed, p.quota || 1);
       const isFull = confirmed >= p.quota;
       const v = data.dispatchVersion || 1;
@@ -178,6 +179,7 @@
       const t = data.tshirts || {};
       const m = data.meals || {};
       const confirmed = data.confirmedCount || 0;
+      const rosterRecordTotal = data.rosterRecordCount || 0;
       const capPct = pct(confirmed, p.quota || 1);
       const roster = Array.isArray(data.volunteerRoster) ? data.volunteerRoster : [];
       const allergies = Array.isArray(data.allergyRoster) ? data.allergyRoster : [];
@@ -237,7 +239,7 @@
                   <div class="text-[11px] text-[#777B8C]">Volunteer dry-fit field inventory</div>
                 </div>
               </div>
-              <div class="font-display font-extrabold text-base text-[#1F2437]">${confirmed} <span class="text-xs font-medium text-[#777B8C]">Total</span></div>
+              <div class="font-display font-extrabold text-base text-[#1F2437]">${shirtTotal} <span class="text-xs font-medium text-[#777B8C]">Total</span></div>
             </div>
             <div class="grid grid-cols-6 gap-2 text-center">
               ${shirtOrder.map(sz => {
@@ -263,7 +265,7 @@
                   <div class="text-[11px] text-[#777B8C]">1 meal pack + hydration set per attendee</div>
                 </div>
               </div>
-              <div class="font-display font-extrabold text-base text-[#1F2437]">${confirmed} <span class="text-xs font-medium text-[#777B8C]">Packs</span></div>
+              <div class="font-display font-extrabold text-base text-[#1F2437]">${mealTotal} <span class="text-xs font-medium text-[#777B8C]">Packs</span></div>
             </div>
             <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
               <div class="p-3.5 rounded-2xl bg-[#F7F6FC] space-y-1.5">
@@ -447,7 +449,7 @@
               <div class="p-4 rounded-2xl bg-[#F4F5FB] border border-[#E3E6F4] space-y-1.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <strong class="text-[#1F2437]">Total Confirmed Roster:</strong>
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[11px] font-bold">${confirmed} Volunteers (${capPct}% Cap)</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[11px] font-bold">${rosterRecordTotal} Volunteers in Registry (${confirmed} incl. legacy count)</span>
                 </div>
                 <div class="text-[#4A4E62]">• Dry-Fit Apparel: ${shirtOrder.map(sz => `${sz} (${t[sz] || 0})`).join(', ')}</div>
                 <div class="text-[#4A4E62]">• Catering Specs: Halal (${m.Halal || 0}), Vegetarian (${m.Vegetarian || 0}), Vegan (${m.Vegan || 0}), Gluten-Free (${m.GlutenFree || 0}), Standard (${m.Standard || 0})</div>
