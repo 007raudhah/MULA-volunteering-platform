@@ -51,8 +51,8 @@
           }
         });
         window.MulaAPI.setActiveAdmin(admin);
-        window.MulaAPI.showToast('2FA Verified! Opening Admin Command Suite...', 'success');
-        setTimeout(() => { window.MulaAPI.navigateTo('./admin-dashboard.html'); }, 450);
+        window.MulaAPI.showToast('2FA Verified! Opening Programme Proposals...', 'success');
+        setTimeout(() => { window.MulaAPI.navigateTo('./admin-proposals.html'); }, 450);
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }

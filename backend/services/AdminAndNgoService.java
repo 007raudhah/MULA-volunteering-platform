@@ -268,6 +268,46 @@ public class AdminAndNgoService {
                 + "}";
     }
 
+    public String askProposalCopilot(String proposalId, String question) {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return "";
+        NGO ngo = fm.findNgoById(p.getNgoId());
+        String q = question == null ? "" : question.trim();
+
+        String systemPrompt = "You are RAFIQ, the MULA AI Review Assistant auditing an NGO volunteering proposal for a human Super Admin. Answer concisely (2-4 sentences) using only the proposal details provided. Advisory only.";
+        String userPrompt = "Proposal " + p.getProposalId() + ": " + p.getTitle()
+                + " | NGO: " + p.getNgoName() + " (" + (ngo != null ? ngo.getRosNumber() : "N/A") + ", status=" + (ngo != null ? ngo.getStatus() : "UNKNOWN") + ")"
+                + " | Category: " + p.getCategory() + " | Venue: " + p.getVenue() + " | Date: " + p.getEventDate() + " | Quota: " + p.getQuota()
+                + " | AI Score: " + p.getAiRiskScore() + "/100 (" + p.getAiRiskLevel() + ")"
+                + " | Flags: " + p.getAiFlags()
+                + " | Safety Permits: " + p.getSafetyPermits()
+                + " | Logistics: " + p.getLogisticsSummary()
+                + " | Duties: " + p.getVolunteerDuties()
+                + "\nAdmin Question: " + q;
+
+        String answer = gemini.generateReply(systemPrompt, userPrompt);
+        if (answer.isEmpty()) {
+            String lower = q.toLowerCase();
+            if (lower.contains("permit") || lower.contains("safety") || lower.contains("risk") || lower.contains("flag")) {
+                answer = "Safety & Permit Audit for " + p.getProposalId() + " (Score " + p.getAiRiskScore() + "/100, " + p.getAiRiskLevel() + "): "
+                        + "Submitted permits state '" + p.getSafetyPermits() + "'. "
+                        + "Diagnostic findings: " + p.getAiFlags().replace(";;", "; ") + ".";
+            } else if (lower.contains("logistic") || lower.contains("meal") || lower.contains("halal") || lower.contains("shirt") || lower.contains("ferry") || lower.contains("transport")) {
+                answer = "Logistics Summary for " + p.getProposalId() + ": " + p.getLogisticsSummary()
+                        + ". Event venue is " + p.getVenue() + " (" + p.getHub() + ") for " + p.getQuota() + " volunteers on " + p.getEventDate() + ".";
+            } else if (lower.contains("ngo") || lower.contains("partner") || lower.contains("ros") || lower.contains("trust")) {
+                answer = ngo != null
+                        ? (ngo.getName() + " (" + ngo.getRosNumber() + ") has status " + ngo.getStatus() + " with a Trust Score of " + ngo.getTrustScore() + "/100. Liaison: " + ngo.getLiaisonName() + " (" + ngo.getLiaisonEmail() + ").")
+                        : ("NGO record for " + p.getNgoName() + " (" + p.getNgoId() + ") is under review.");
+            } else {
+                answer = "Proposal " + p.getProposalId() + " ('" + p.getTitle() + "') by " + p.getNgoName()
+                        + " is currently " + p.getStatus() + " with an AI Quality Index of " + p.getAiRiskScore() + "/100. "
+                        + "Key notes: " + p.getAiFlags().replace(";;", "; ") + ".";
+            }
+        }
+        return "{\"proposalId\":" + JsonHelper.jsonStr(p.getProposalId()) + ",\"answer\":" + JsonHelper.jsonStr(answer) + "}";
+    }
+
     public synchronized Proposal decideProposal(String proposalId, String decision, String emailBody, String adminName)
             throws DataPersistenceException {
         Proposal p = fm.findProposalById(proposalId);
@@ -276,65 +316,264 @@ public class AdminAndNgoService {
         p.setStatus(normDecision);
         p.setDecisionNotes(emailBody == null || emailBody.trim().isEmpty() ? ("Decision: " + normDecision) : emailBody.trim());
 
-        if ("APPROVED".equals(normDecision)) {
-            boolean alreadyPublished = false;
-            for (int i = 0; i < fm.programmeCount; i++) {
-                if (fm.programmes[i].getTitle().equalsIgnoreCase(p.getTitle())) {
-                    fm.programmes[i].setVerified(true);
-                    fm.programmes[i].setStatus("OPEN");
-                    alreadyPublished = true;
-                    break;
-                }
-            }
-            if (!alreadyPublished && fm.programmeCount < FileManager.MAX_PROGRAMMES) {
-                String progId = "PRG-" + (2001 + fm.programmeCount);
-                Programme newProg = new Programme(
-                        progId, p.getNgoId(), p.getNgoName(), p.getTitle(), p.getCategory(),
-                        p.getHub(), p.getVenue(), p.getEventDate(), "08:00 AM - 01:00 PM",
-                        p.getQuota(), 0, true, "OPEN",
-                        "MULA Shuttle Pickup at " + p.getHub() + " Hub",
-                        "18+", p.getSafetyPermits().isEmpty() ? "Standard Safety Briefing" : p.getSafetyPermits(),
-                        true, "Water tumbler, Covered shoes, Student ID",
-                        p.getVolunteerDuties(), p.getHub() + " Gate A"
-                );
-                fm.programmes[fm.programmeCount++] = newProg;
-                fm.saveProgrammes();
-            }
-        }
         fm.saveProposals();
-        // Automated approval email notification to the NGO's verified registered email
+        // Stage 1 Audit Record: Proposal approval / decision notification (live portal listing happens after RAFIQ copywriting & Admin review)
         if ("APPROVED".equals(normDecision)) {
             NGO ngo = fm.findNgoById(p.getNgoId());
             String recipient = ngo != null ? ngo.getLiaisonEmail() : "unknown@mula.org.my";
             String emailBodyTxt = "Dear " + (ngo != null ? ngo.getName() : p.getNgoName()) + ",\n\n"
-                    + "Great news! Your programme proposal has been APPROVED by the MULA Admin desk.\n\n"
+                    + "Great news! Your programme proposal has been APPROVED by the MULA Admin desk and is now entering Listing Preparation with RAFIQ.\n\n"
                     + "Programme Title: " + p.getTitle() + "\n"
                     + "Proposal Reference ID: " + p.getProposalId() + "\n"
                     + "Event Date: " + p.getEventDate() + " • Venue: " + p.getVenue() + "\n"
                     + "Volunteer Capacity: " + p.getQuota() + " pax\n\n"
-                    + "Next steps:\n"
-                    + "1. Your programme is now LIVE on the MULA Explore Hub and open for volunteer registration.\n"
-                    + "2. Prepare your Volunteer Preparation Email via the Admin Logistics Desk ahead of event day.\n"
-                    + "3. Use your MULA NGO ID (" + p.getNgoId() + ") to track attendance and issue verified co-curricular credits.\n\n"
                     + "Warm regards,\nMULA Admin Desk";
-            fm.addAuditLog("MULA Auto-Notifier", "APPROVAL_EMAIL_SENT", p.getProposalId(),
+            fm.addAuditLog("RAFIQ Auto-Notifier", "APPROVAL_EMAIL_SENT", p.getProposalId(),
                     "Approval notification emailed to " + recipient + " for " + p.getTitle() + " (" + p.getProposalId() + ")");
-            fm.addAuditLog("MULA Auto-Notifier", "NGO_PROFILE_AUTOGENERATED", p.getNgoId(),
-                    "Public NGO profile auto-generated from verified registration data for " + p.getNgoName());
-            fm.addAuditLog("MULA Auto-Notifier", "APPROVAL_EMAIL_BODY", p.getProposalId(),
+            fm.addAuditLog("RAFIQ Auto-Notifier", "APPROVAL_EMAIL_BODY", p.getProposalId(),
                     emailBodyTxt.replace("\n", " | "));
         } else {
-            fm.addAuditLog("MULA Auto-Notifier", "STATUS_UPDATE_EMAILED", p.getProposalId(),
+            fm.addAuditLog("RAFIQ Auto-Notifier", "STATUS_UPDATE_EMAILED", p.getProposalId(),
                     "Status update (" + normDecision + ") emailed to " + p.getNgoName() + " — " + (p.getDecisionNotes() == null ? "" : p.getDecisionNotes()));
         }
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
                 "PROPOSAL_" + normDecision, p.getProposalId(),
-                "Dispatched decision email to " + p.getNgoName());
+                "Stage 1 decision recorded & email dispatched to " + p.getNgoName());
         return p;
     }
 
     /**
-     * Aggregates T-shirt counts, dietary meal totals, and severe allergy rosters for a programme.
+     * Stage 2: RAFIQ acts as grounded content creator to draft volunteer-facing listing copywriting
+     * strictly from the approved NGO proposal (zero hallucination).
+     */
+    public String generateRafiqListingDraft(String proposalId) {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return "";
+        NGO ngo = fm.findNgoById(p.getNgoId());
+
+        String publicTitle = p.getTitle();
+        String shortDesc = "";
+        String fullDesc = "";
+
+        String sysPrompt = "You are RAFIQ, MULA's volunteer copywriting assistant. Grounded strictly in the provided approved NGO proposal, write engaging, accurate volunteer-facing copy with ZERO fabricated facts. Return plain text lines prefixed exactly as TITLE:, SHORT: (<=160 chars), FULL:.";
+        String usrPrompt = "Approved Proposal " + p.getProposalId()
+                + " | Title: " + p.getTitle()
+                + " | NGO: " + p.getNgoName()
+                + " | Category: " + p.getCategory()
+                + " | Date: " + p.getEventDate()
+                + " | Hub: " + p.getHub()
+                + " | Venue: " + p.getVenue()
+                + " | Quota: " + p.getQuota() + " volunteers"
+                + " | Duties: " + p.getVolunteerDuties()
+                + " | Permits: " + p.getSafetyPermits()
+                + " | Logistics: " + p.getLogisticsSummary();
+
+        String aiText = gemini.generateReply(sysPrompt, usrPrompt);
+        if (!aiText.isEmpty()) {
+            String[] lines = aiText.split("\n");
+            for (int i = 0; i < lines.length; i++) {
+                String line = lines[i].trim();
+                if (line.startsWith("TITLE:")) publicTitle = line.substring(6).trim();
+                else if (line.startsWith("SHORT:")) shortDesc = line.substring(6).trim();
+                else if (line.startsWith("FULL:")) fullDesc = line.substring(5).trim();
+            }
+        }
+
+        if (publicTitle.isEmpty()) {
+            publicTitle = p.getTitle() + " — Volunteer with " + p.getNgoName();
+        }
+        if (shortDesc.isEmpty()) {
+            shortDesc = "Join " + p.getNgoName() + " at " + p.getHub() + " on " + p.getEventDate()
+                    + " for " + p.getTitle() + " (" + p.getQuota() + " volunteer slots).";
+            if (shortDesc.length() > 160) {
+                shortDesc = shortDesc.substring(0, 157) + "...";
+            }
+        }
+        if (fullDesc.isEmpty()) {
+            String cleanDuties = extractBeforeMarker(p.getVolunteerDuties(), "Roles:");
+            if (cleanDuties.isEmpty()) cleanDuties = p.getVolunteerDuties();
+            fullDesc = "Make a direct impact with " + p.getNgoName() + " at " + p.getVenue() + " (" + p.getHub() + ") on "
+                    + p.getEventDate() + "! Working alongside verified partner coordinators, " + p.getQuota()
+                    + " youth volunteers will take part in " + p.getTitle() + ". Core activities: " + cleanDuties;
+        }
+
+        String dutiesClean = extractBeforeMarker(p.getVolunteerDuties(), "Itinerary:");
+        String rolesText = extractAfterMarker(p.getVolunteerDuties(), "Roles:", "Itinerary:");
+        String[] objArr = splitCleanItems(rolesText.isEmpty() ? dutiesClean : rolesText, 4);
+        if (objArr.length == 0) {
+            objArr = new String[]{
+                    "Participate in " + p.getTitle() + " briefing",
+                    "Support field execution at " + p.getVenue(),
+                    "Collaborate with " + p.getNgoName() + " team leads",
+                    "Complete verified event check-in & reflection"
+            };
+        }
+
+        String logLow = (p.getLogisticsSummary() == null ? "" : p.getLogisticsSummary()).toLowerCase();
+        boolean mealsIncluded = !logLow.contains("not-provided") && (logLow.contains("meal") || logLow.contains("halal") || logLow.contains("provided") || logLow.contains("bento") || logLow.contains("refresh"));
+        String mealsLabel = mealsIncluded ? "Meals & hydration provided (" + (logLow.contains("halal") ? "Halal-friendly" : "on-site") + ")" : "Bring personal water & snacks";
+        String gearLabel = logLow.contains("dry-fit") || logLow.contains("shirt") ? "Volunteer Dry-Fit T-shirt & gear provided" : "Covered shoes & comfortable field attire";
+        String transitLabel = "Hub coordination at " + p.getHub() + " (" + p.getVenue() + ")";
+        String safetyLabel = (p.getSafetyPermits() == null || p.getSafetyPermits().isEmpty())
+                ? "On-site safety briefing provided"
+                : p.getSafetyPermits();
+
+        String elig = extractAfterMarker(p.getVolunteerDuties(), "Eligibility:", "");
+        String prereqCheck = elig.isEmpty()
+                ? ("Minimum age 18+ • Safety clearance: " + safetyLabel)
+                : (elig + " • Permit: " + safetyLabel);
+
+        StringBuilder objJson = new StringBuilder("[");
+        for (int i = 0; i < objArr.length; i++) {
+            if (i > 0) objJson.append(",");
+            objJson.append(JsonHelper.jsonStr(objArr[i]));
+        }
+        objJson.append("]");
+
+        StringBuilder expJson = new StringBuilder("[");
+        expJson.append(JsonHelper.jsonStr("Venue: " + p.getVenue())).append(",");
+        expJson.append(JsonHelper.jsonStr(mealsLabel)).append(",");
+        expJson.append(JsonHelper.jsonStr(gearLabel)).append(",");
+        expJson.append(JsonHelper.jsonStr(transitLabel));
+        expJson.append("]");
+
+        return "{"
+                + "\"proposalId\":" + JsonHelper.jsonStr(p.getProposalId()) + ","
+                + "\"publicTitle\":" + JsonHelper.jsonStr(publicTitle) + ","
+                + "\"shortDescription\":" + JsonHelper.jsonStr(shortDesc) + ","
+                + "\"fullDescription\":" + JsonHelper.jsonStr(fullDesc) + ","
+                + "\"objectives\":" + objJson.toString() + ","
+                + "\"expectations\":" + expJson.toString() + ","
+                + "\"prerequisiteCheck\":" + JsonHelper.jsonStr(prereqCheck) + ","
+                + "\"providesMeals\":" + mealsIncluded + ","
+                + "\"shuttleInfo\":" + JsonHelper.jsonStr("MULA Shuttle / Meeting Point: " + p.getHub() + " (" + p.getVenue() + ")") + ","
+                + "\"ageReq\":" + JsonHelper.jsonStr(elig.contains("20") ? "20+" : (elig.contains("21") ? "21+" : "18+")) + ","
+                + "\"certReq\":" + JsonHelper.jsonStr(safetyLabel) + ","
+                + "\"packingList\":" + JsonHelper.jsonStr("Water tumbler, Covered shoes, Student ID") + ","
+                + "\"ngoTrackNote\":" + JsonHelper.jsonStr(ngo != null ? ("ROS: " + ngo.getRosNumber() + " • Trust Score " + ngo.getTrustScore() + "/100") : "")
+                + "}";
+    }
+
+    /**
+     * Stage 2 Audit Record: Admin approves RAFIQ's AI-generated listing draft before live publication.
+     */
+    public synchronized String approveAiListingDraft(String proposalId, String adminName) throws DataPersistenceException {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return "";
+        String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+        fm.addAuditLog(actor, "AI_LISTING_APPROVED", p.getProposalId(),
+                "Stage 2 audit: Admin approved RAFIQ copywriting draft for " + p.getTitle());
+        return "{\"proposalId\":" + JsonHelper.jsonStr(p.getProposalId()) + ",\"stage\":\"ADMIN_APPROVED\",\"message\":\"AI listing draft approved for publication.\"}";
+    }
+
+    /**
+     * Stage 3 Audit Record: Publishes the admin-reviewed listing to programmes.txt for volunteer Explore.
+     */
+    public synchronized Programme publishProgrammeListing(String proposalId, String publicTitle, String shortDescription,
+                                                           String fullDescription, String shuttleInfo, String ageReq,
+                                                           String certReq, boolean providesMeals, String packingList,
+                                                           String adminName) throws DataPersistenceException {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return null;
+
+        String finalTitle = (publicTitle == null || publicTitle.trim().isEmpty()) ? p.getTitle() : publicTitle.trim();
+        String finalDesc = (fullDescription != null && !fullDescription.trim().isEmpty())
+                ? fullDescription.trim()
+                : ((shortDescription != null && !shortDescription.trim().isEmpty()) ? shortDescription.trim() : p.getVolunteerDuties());
+        String finalShuttle = (shuttleInfo == null || shuttleInfo.trim().isEmpty())
+                ? ("MULA Shuttle Pickup at " + p.getHub() + " Hub")
+                : shuttleInfo.trim();
+        String finalAge = (ageReq == null || ageReq.trim().isEmpty()) ? "18+" : ageReq.trim();
+        String finalCert = (certReq == null || certReq.trim().isEmpty())
+                ? (p.getSafetyPermits().isEmpty() ? "Standard Safety Briefing" : p.getSafetyPermits())
+                : certReq.trim();
+        String finalPacking = (packingList == null || packingList.trim().isEmpty())
+                ? "Water tumbler, Covered shoes, Student ID"
+                : packingList.trim();
+
+        Programme target = null;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme existing = fm.programmes[i];
+            if (existing.getTitle().equalsIgnoreCase(p.getTitle())
+                    || existing.getTitle().equalsIgnoreCase(finalTitle)) {
+                target = existing;
+                break;
+            }
+        }
+
+        if (target != null) {
+            target.setTitle(finalTitle);
+            target.setDescription(finalDesc);
+            target.setShuttleInfo(finalShuttle);
+            target.setAgeReq(finalAge);
+            target.setCertReq(finalCert);
+            target.setProvidesMeals(providesMeals);
+            target.setPackingList(finalPacking);
+            target.setVerified(true);
+            target.setStatus("OPEN");
+        } else {
+            if (fm.programmeCount >= FileManager.MAX_PROGRAMMES) {
+                throw new DataPersistenceException("Programme directory capacity reached.");
+            }
+            String progId = "PRG-" + (2001 + fm.programmeCount);
+            target = new Programme(
+                    progId, p.getNgoId(), p.getNgoName(), finalTitle, p.getCategory(),
+                    p.getHub(), p.getVenue(), p.getEventDate(), "08:00 AM - 01:00 PM",
+                    p.getQuota(), 0, true, "OPEN",
+                    finalShuttle, finalAge, finalCert, providesMeals,
+                    finalPacking, finalDesc, p.getHub() + " Gate A"
+            );
+            fm.programmes[fm.programmeCount++] = target;
+        }
+
+        if (!"APPROVED".equalsIgnoreCase(p.getStatus())) {
+            p.setStatus("APPROVED");
+            fm.saveProposals();
+        }
+        fm.saveProgrammes();
+
+        String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+        fm.addAuditLog(actor, "PROGRAMME_PUBLISHED", target.getProgrammeId(),
+                "Stage 3 live publication from " + p.getProposalId() + ": " + target.getTitle());
+        fm.addAuditLog("RAFIQ Auto-Notifier", "NGO_PROFILE_AUTOGENERATED", p.getNgoId(),
+                "Public NGO listing live for " + p.getNgoName() + " (" + target.getProgrammeId() + ")");
+        return target;
+    }
+
+    private String extractBeforeMarker(String text, String marker) {
+        if (text == null) return "";
+        int idx = text.indexOf(marker);
+        return idx >= 0 ? text.substring(0, idx).trim() : text.trim();
+    }
+
+    private String extractAfterMarker(String text, String startMarker, String endMarker) {
+        if (text == null) return "";
+        int start = text.indexOf(startMarker);
+        if (start < 0) return "";
+        int from = start + startMarker.length();
+        int end = (endMarker == null || endMarker.isEmpty()) ? -1 : text.indexOf(endMarker, from);
+        return (end >= 0 ? text.substring(from, end) : text.substring(from)).trim();
+    }
+
+    private String[] splitCleanItems(String text, int maxItems) {
+        if (text == null || text.trim().isEmpty()) return new String[0];
+        String[] raw = text.split("\\s*(?:\\d+\\.|\\n|;)\\s*");
+        String[] temp = new String[maxItems];
+        int count = 0;
+        for (int i = 0; i < raw.length && count < maxItems; i++) {
+            String item = raw[i].trim();
+            if (item.length() > 3) {
+                temp[count++] = item;
+            }
+        }
+        String[] out = new String[count];
+        for (int i = 0; i < count; i++) out[i] = temp[i];
+        return out;
+    }
+
+    /**
+     * Aggregates T-shirt counts, dietary meal totals, severe allergy rosters, volunteer roster,
+     * preparation status, and RAFIQ-drafted dispatch email for a programme (Pure Java FOP).
      */
     public String getProgrammeLogisticsJson(String programmeId) {
         Programme p = fm.findProgrammeById(programmeId);
@@ -347,6 +586,9 @@ public class AdminAndNgoService {
 
         StringBuilder allergyRoster = new StringBuilder("[");
         int allergyCount = 0;
+        StringBuilder volunteerRoster = new StringBuilder("[");
+        int rosterCount = 0;
+        StringBuilder allergyLines = new StringBuilder();
 
         for (int i = 0; i < fm.registrationCount; i++) {
             Registration r = fm.registrations[i];
@@ -369,6 +611,19 @@ public class AdminAndNgoService {
             else if (diet.contains("halal")) halal++;
             else standard++;
 
+            if (rosterCount > 0) volunteerRoster.append(",");
+            volunteerRoster.append("{")
+                    .append("\"regId\":").append(JsonHelper.jsonStr(r.getRegId())).append(",")
+                    .append("\"userId\":").append(JsonHelper.jsonStr(r.getUserId())).append(",")
+                    .append("\"userName\":").append(JsonHelper.jsonStr(r.getUserName())).append(",")
+                    .append("\"tshirtSize\":").append(JsonHelper.jsonStr(r.getTshirtSize())).append(",")
+                    .append("\"dietaryPref\":").append(JsonHelper.jsonStr(r.getDietaryPref())).append(",")
+                    .append("\"allergies\":").append(JsonHelper.jsonStr(r.getAllergies())).append(",")
+                    .append("\"status\":").append(JsonHelper.jsonStr(r.getStatus())).append(",")
+                    .append("\"registeredAt\":").append(JsonHelper.jsonStr(r.getRegisteredAt()))
+                    .append("}");
+            rosterCount++;
+
             if (r.getAllergies() != null && !r.getAllergies().isEmpty()
                     && !"None".equalsIgnoreCase(r.getAllergies().trim())) {
                 if (allergyCount > 0) allergyRoster.append(",");
@@ -377,16 +632,45 @@ public class AdminAndNgoService {
                         .append("\"allergy\":").append(JsonHelper.jsonStr(r.getAllergies())).append(",")
                         .append("\"dietaryPref\":").append(JsonHelper.jsonStr(r.getDietaryPref()))
                         .append("}");
+                allergyLines.append("- ").append(r.getUserName())
+                        .append(": ").append(r.getAllergies())
+                        .append(" (").append(r.getDietaryPref()).append(")\n");
                 allergyCount++;
             }
         }
         allergyRoster.append("]");
+        volunteerRoster.append("]");
+
+        int dispatchCount = 0;
+        AuditLog lastEmailLog = null;
+        for (int a = fm.auditLogCount - 1; a >= 0; a--) {
+            AuditLog log = fm.auditLogs[a];
+            if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction())
+                    && p.getProgrammeId().equalsIgnoreCase(log.getTarget())) {
+                dispatchCount++;
+                if (lastEmailLog == null) lastEmailLog = log;
+            }
+        }
+
+        int newAfterEmail = 0;
+        if (lastEmailLog != null) {
+            for (int i = 0; i < fm.registrationCount; i++) {
+                Registration r = fm.registrations[i];
+                if (!r.getProgrammeId().equalsIgnoreCase(programmeId)) continue;
+                if ("CANCELLED".equalsIgnoreCase(r.getStatus())) continue;
+                if (r.getRegisteredAt() != null && lastEmailLog.getTimestamp() != null
+                        && r.getRegisteredAt().compareTo(lastEmailLog.getTimestamp()) > 0) {
+                    newAfterEmail++;
+                }
+            }
+        }
+
+        String prepStatus = lastEmailLog == null ? "NOT_SENT" : (newAfterEmail > 0 ? "UPDATE_REQUIRED" : "SENT");
+        int draftVersion = lastEmailLog == null ? 1 : (newAfterEmail > 0 ? dispatchCount + 1 : dispatchCount);
 
         String scannerUrl = "";
         try {
             if (checkInService != null) {
-                // Reuse the already-active one-time link; only generate when none exists,
-                // so regeneration never silently invalidates an emailed URL.
                 if (p.isScannerActive() && !p.getEventKey().isEmpty() && !"EXPIRED".equalsIgnoreCase(p.getEventKey())) {
                     scannerUrl = "http://localhost:8080/checkin.html?progId="
                             + p.getProgrammeId() + "&eventKey=" + p.getEventKey();
@@ -401,34 +685,231 @@ public class AdminAndNgoService {
             scannerUrl = "";
         }
 
-        String draftEmail = "Dear " + (ngo != null ? ngo.getLiaisonName() : "Organiser") + ",\n\n"
-                + "Here is the confirmed Volunteer Logistics & Catering Summary for " + p.getTitle()
-                + " (" + p.getDate() + "):\n\n"
-                + "Confirmed Volunteers: " + confirmedCount + " / " + p.getQuota() + "\n"
-                + "Dry-Fit T-Shirt Breakdown: XS(" + xs + "), S(" + s + "), M(" + m + "), L(" + l + "), XL(" + xl + "), XXL(" + xxl + ")\n"
-                + "Catering Breakdown: Halal(" + halal + "), Vegetarian(" + vegetarian + "), Vegan(" + vegan + "), Gluten-Free(" + glutenFree + "), Standard(" + standard + ")\n"
-                + "Critical Allergy Alerts: " + allergyCount + " flagged volunteer(s) — please label meal boxes separately.\n\n"
-                + "EVENT-DAY CHECK-IN SCANNER (one-time passwordless link — open on any phone/tablet at the venue):\n"
-                + scannerUrl + "\n"
-                + "Volunteers scan the QR pass on their MULA profile; attendance is validated live against the MULA registry.\n\n"
-                + "Best regards,\nMULA Operations & Logistics Desk";
+        String liaisonName = ngo != null ? ngo.getLiaisonName() : "Organiser";
+        String ngoName = ngo != null ? ngo.getName() : p.getNgoName();
+        int displayConfirmed = Math.max(confirmedCount, p.getRegisteredCount());
+
+        String sysPrompt = "You are RAFIQ, MULA's Operations & Logistics AI Assistant. Write a clear, professional preparation email to the organising NGO using ONLY the exact numbers, allergy alerts, venue, date, and scanner link provided. Do not invent any data.";
+        String usrPrompt = "NGO: " + ngoName + " (Liaison: " + liaisonName + ") | Programme: " + p.getTitle()
+                + " | Date: " + p.getDate() + " | Venue: " + p.getVenue()
+                + " | Confirmed: " + displayConfirmed + " / " + p.getQuota()
+                + " | T-Shirts: XS(" + xs + "), S(" + s + "), M(" + m + "), L(" + l + "), XL(" + xl + "), XXL(" + xxl + ")"
+                + " | Meals: Halal(" + halal + "), Vegetarian(" + vegetarian + "), Vegan(" + vegan + "), Gluten-Free(" + glutenFree + "), Standard(" + standard + ")"
+                + " | Allergies (" + allergyCount + "): " + (allergyCount > 0 ? allergyLines.toString() : "None")
+                + " | Scanner URL: " + scannerUrl
+                + " | Draft Version: v" + draftVersion + ".0 (" + prepStatus + ")";
+
+        String draftEmail = gemini.generateReply(sysPrompt, usrPrompt);
+        if (draftEmail.isEmpty()) {
+            String updateNote = "UPDATE_REQUIRED".equals(prepStatus)
+                    ? ("Please find below the updated (v" + draftVersion + ".0) official volunteer roster and provisioning summary (+ " + newAfterEmail + " newly confirmed volunteer(s)):")
+                    : ("Please find below the official volunteer roster and provisioning summary for the upcoming " + p.getTitle() + ":");
+
+            draftEmail = "Dear " + ngoName + " Team (" + liaisonName + "),\n\n"
+                    + updateNote + "\n\n"
+                    + "Programme: " + p.getTitle() + "\n"
+                    + "Event Date: " + p.getDate() + " (" + p.getTimeRange() + ")\n"
+                    + "Venue: " + p.getVenue() + "\n"
+                    + "Total Confirmed Roster: " + displayConfirmed + " / " + p.getQuota() + " Volunteers\n\n"
+                    + "DRY-FIT T-SHIRT BREAKDOWN:\n"
+                    + "• XS(" + xs + "), S(" + s + "), M(" + m + "), L(" + l + "), XL(" + xl + "), XXL(" + xxl + ")\n\n"
+                    + "CATERING & DIETARY SPECS:\n"
+                    + "• Halal(" + halal + "), Vegetarian(" + vegetarian + "), Vegan(" + vegan + "), Gluten-Free(" + glutenFree + "), Standard(" + standard + ")\n\n"
+                    + "CRITICAL ALLERGIES & SAFETY ACCOMMODATIONS (" + allergyCount + " Flagged):\n"
+                    + (allergyCount > 0 ? allergyLines.toString() : "• No severe food or medical allergies flagged among registered volunteers.\n")
+                    + "\nSECURE NGO EVENT-DAY CHECK-IN PORTAL:\n"
+                    + scannerUrl + "\n"
+                    + "Volunteers scan the QR pass on their MULA profile; attendance is validated live against the MULA registry.\n\n"
+                    + "Warm regards,\nSarah Chen\nMULA Platform Operations (Prepared by RAFIQ)";
+        }
 
         return "{"
                 + "\"programme\":" + p.toJson(95) + ","
                 + "\"ngo\":" + (ngo != null ? ngo.toJson() : "null") + ","
-                + "\"confirmedCount\":" + confirmedCount + ","
+                + "\"confirmedCount\":" + displayConfirmed + ","
+                + "\"rosterRecordCount\":" + confirmedCount + ","
+                + "\"prepStatus\":" + JsonHelper.jsonStr(prepStatus) + ","
+                + "\"newVolunteersCount\":" + newAfterEmail + ","
+                + "\"dispatchVersion\":" + draftVersion + ","
+                + "\"lastEmailSentAt\":" + JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getTimestamp() : "") + ","
+                + "\"lastEmailActor\":" + JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getActor() : "") + ","
                 + "\"tshirts\":{\"XS\":" + xs + ",\"S\":" + s + ",\"M\":" + m + ",\"L\":" + l + ",\"XL\":" + xl + ",\"XXL\":" + xxl + "},"
                 + "\"meals\":{\"Halal\":" + halal + ",\"Vegetarian\":" + vegetarian + ",\"Vegan\":" + vegan + ",\"GlutenFree\":" + glutenFree + ",\"Standard\":" + standard + "},"
                 + "\"allergyRoster\":" + allergyRoster.toString() + ","
+                + "\"volunteerRoster\":" + volunteerRoster.toString() + ","
                 + "\"scannerUrl\":" + JsonHelper.jsonStr(scannerUrl) + ","
                 + "\"draftEmail\":" + JsonHelper.jsonStr(draftEmail)
                 + "}";
+    }
+
+    /**
+     * RAFIQ AI polish endpoint: refines the preparation email strictly using verified programme & roster data.
+     */
+    public String polishLogisticsEmailWithRafiq(String programmeId, String currentBody, String instruction) {
+        Programme p = fm.findProgrammeById(programmeId);
+        if (p == null) return "";
+        NGO ngo = fm.findNgoById(p.getNgoId());
+        String ngoName = ngo != null ? ngo.getName() : p.getNgoName();
+        String liaison = ngo != null ? ngo.getLiaisonName() : "Organiser";
+        String instr = (instruction == null || instruction.trim().isEmpty())
+                ? "Polish clarity, warmth, and operational scannability while preserving every count, allergy alert, and scanner URL verbatim."
+                : instruction.trim();
+
+        String sysPrompt = "You are RAFIQ, MULA's Operations Copywriting AI. Polish the provided NGO logistics email according to the instruction. NEVER change or fabricate volunteer counts, T-shirt sizes, meal counts, allergy warnings, dates, or URLs.";
+        String usrPrompt = "Instruction: " + instr + "\nProgramme: " + p.getTitle() + " (" + p.getDate() + ")\nCurrent Email:\n" + currentBody;
+        String polished = gemini.generateReply(sysPrompt, usrPrompt);
+
+        if (polished.isEmpty()) {
+            String base = currentBody == null ? "" : currentBody.trim();
+            if (base.isEmpty()) {
+                return "{\"polishedEmail\":" + JsonHelper.jsonStr(JsonHelper.extractField(getProgrammeLogisticsJson(programmeId), "draftEmail")) + ",\"mode\":\"FALLBACK\"}";
+            }
+            if (instr.toLowerCase().contains("urgent") || instr.toLowerCase().contains("priority")) {
+                polished = "[PRIORITY LOGISTICS BRIEFING — " + p.getDate() + "]\n\n" + base
+                        + "\n\nAction Requested: Please reply to confirm catering & allergy labelling readiness for " + ngoName + " (" + liaison + ").";
+            } else if (instr.toLowerCase().contains("concise") || instr.toLowerCase().contains("short")) {
+                polished = base.replace("Please find below the official volunteer roster and provisioning summary for the upcoming ", "Below is the verified preparation summary for ")
+                        .replace("Volunteers scan the QR pass on their MULA profile; attendance is validated live against the MULA registry.", "Scan volunteer QR passes via this link on event day.");
+            } else {
+                polished = base;
+                if (!polished.contains("Thank you for partnering")) {
+                    polished = polished.replace("Warm regards,", "Thank you for partnering with MULA to deliver a safe, high-impact experience for our youth volunteers.\n\nWarm regards,");
+                }
+            }
+        }
+        return "{\"programmeId\":" + JsonHelper.jsonStr(programmeId) + ",\"polishedEmail\":" + JsonHelper.jsonStr(polished) + "}";
     }
 
     public String dispatchLogisticsEmail(String programmeId, String recipientEmail, String body, String adminName) {
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
                 "LOGISTICS_EMAIL_SENT", programmeId, "Dispatched meal & t-shirt summary to " + recipientEmail);
         return "{\"status\":\"SENT\",\"recipient\":" + JsonHelper.jsonStr(recipientEmail) + ",\"timestamp\":" + JsonHelper.jsonStr(FileManager.nowIso()) + "}";
+    }
+
+    /**
+     * Pure Java FOP aggregation for the Admin Volunteer Management & Programme Preparation view.
+     * Uses fixed arrays and plain loops (no SQL or Java Collections).
+     */
+    public String getVolunteerManagementJson() {
+        int activeCount = 0;
+        int fullySubscribedCount = 0;
+        int summariesSentCount = 0;
+        int actionRequiredCount = 0;
+
+        StringBuilder progRows = new StringBuilder("[");
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+
+            NGO ngo = fm.findNgoById(p.getNgoId());
+            boolean ngoVerified = ngo != null && "VERIFIED".equalsIgnoreCase(ngo.getStatus());
+
+            int confirmedVols = 0;
+            String latestRegAt = "";
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getProgrammeId().equalsIgnoreCase(p.getProgrammeId())) continue;
+                if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                confirmedVols++;
+                if (reg.getRegisteredAt() != null && reg.getRegisteredAt().compareTo(latestRegAt) > 0) {
+                    latestRegAt = reg.getRegisteredAt();
+                }
+            }
+            if (confirmedVols < p.getRegisteredCount()) {
+                confirmedVols = p.getRegisteredCount();
+            }
+
+            AuditLog lastEmailLog = null;
+            for (int a = fm.auditLogCount - 1; a >= 0; a--) {
+                AuditLog log = fm.auditLogs[a];
+                if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction())
+                        && p.getProgrammeId().equalsIgnoreCase(log.getTarget())) {
+                    lastEmailLog = log;
+                    break;
+                }
+            }
+
+            int newAfterEmail = 0;
+            if (lastEmailLog != null) {
+                for (int r = 0; r < fm.registrationCount; r++) {
+                    Registration reg = fm.registrations[r];
+                    if (!reg.getProgrammeId().equalsIgnoreCase(p.getProgrammeId())) continue;
+                    if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                    if (reg.getRegisteredAt() != null && lastEmailLog.getTimestamp() != null
+                            && reg.getRegisteredAt().compareTo(lastEmailLog.getTimestamp()) > 0) {
+                        newAfterEmail++;
+                    }
+                }
+            }
+
+            String prepStatus;
+            String prepNote;
+            if (lastEmailLog == null) {
+                prepStatus = "NOT_SENT";
+                prepNote = "Ready for initial briefing";
+                actionRequiredCount++;
+            } else if (newAfterEmail > 0) {
+                prepStatus = "UPDATE_REQUIRED";
+                prepNote = "+" + newAfterEmail + " new volunteer" + (newAfterEmail == 1 ? "" : "s") + " added";
+                summariesSentCount++;
+                actionRequiredCount++;
+            } else {
+                prepStatus = "SENT";
+                prepNote = "Dispatched to NGO";
+                summariesSentCount++;
+            }
+
+            boolean isFull = confirmedVols >= p.getQuota() || "FULL".equalsIgnoreCase(p.getStatus());
+            if (isFull) fullySubscribedCount++;
+
+            if (activeCount > 0) progRows.append(",");
+            progRows.append("{")
+                    .append("\"programmeId\":").append(JsonHelper.jsonStr(p.getProgrammeId())).append(",")
+                    .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+                    .append("\"category\":").append(JsonHelper.jsonStr(p.getCategory())).append(",")
+                    .append("\"ngoId\":").append(JsonHelper.jsonStr(p.getNgoId())).append(",")
+                    .append("\"ngoName\":").append(JsonHelper.jsonStr(p.getNgoName())).append(",")
+                    .append("\"ngoVerified\":").append(ngoVerified).append(",")
+                    .append("\"eventDate\":").append(JsonHelper.jsonStr(p.getDate())).append(",")
+                    .append("\"hub\":").append(JsonHelper.jsonStr(p.getHub())).append(",")
+                    .append("\"quota\":").append(p.getQuota()).append(",")
+                    .append("\"confirmedCount\":").append(confirmedVols).append(",")
+                    .append("\"isFull\":").append(isFull).append(",")
+                    .append("\"prepStatus\":").append(JsonHelper.jsonStr(prepStatus)).append(",")
+                    .append("\"prepNote\":").append(JsonHelper.jsonStr(prepNote)).append(",")
+                    .append("\"lastEmailSentAt\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getTimestamp() : "")).append(",")
+                    .append("\"lastEmailActor\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getActor() : "")).append(",")
+                    .append("\"lastEmailDetails\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getDetails() : ""))
+                    .append("}");
+            activeCount++;
+        }
+        progRows.append("]");
+
+        StringBuilder sentJson = new StringBuilder("[");
+        int sentIdx = 0;
+        for (int a = fm.auditLogCount - 1; a >= 0 && sentIdx < 20; a--) {
+            AuditLog log = fm.auditLogs[a];
+            if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction())) {
+                if (sentIdx > 0) sentJson.append(",");
+                sentJson.append(log.toJson());
+                sentIdx++;
+            }
+        }
+        sentJson.append("]");
+
+        int dispatchedPct = activeCount > 0 ? (int) Math.round((summariesSentCount * 100.0) / activeCount) : 0;
+
+        return "{"
+                + "\"stats\":{"
+                + "\"activeProgrammes\":" + activeCount + ","
+                + "\"fullySubscribed\":" + fullySubscribedCount + ","
+                + "\"summariesSent\":" + summariesSentCount + ","
+                + "\"requiringPreparation\":" + actionRequiredCount + ","
+                + "\"dispatchedPct\":" + dispatchedPct
+                + "},"
+                + "\"programmes\":" + progRows.toString() + ","
+                + "\"sentSummaries\":" + sentJson.toString()
+                + "}";
     }
 
     /**

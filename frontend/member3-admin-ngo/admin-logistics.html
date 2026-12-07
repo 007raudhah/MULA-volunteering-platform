@@ -3,152 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Volunteer Logistics & Prep Dispatch — MULA Admin</title>
+  <title>Programme Preparation Summary — MULA Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen bg-[#FAFAFD]">
-  <div class="flex flex-col lg:flex-row min-h-screen">
-    <div id="mula-admin-nav"></div>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
 
-    <div class="flex-1 p-6 lg:p-8 space-y-6 mula-page-shell">
-      <header class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">Automated T-Shirt, Catering & Allergy Aggregation</span>
-          <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] mt-1">Volunteer Coordination & Prep Dispatch</h1>
-        </div>
-        <select id="prog-select" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold">
-          <option value="PRG-2001">PRG-2001 — Morib Coastal Mangrove Cleanup</option>
-          <option value="PRG-2002">PRG-2002 — Bangsar Urban Forest Planting</option>
-          <option value="PRG-2003">PRG-2003 — KL Saturday Night Food Rescue</option>
-          <option value="PRG-2004">PRG-2004 — Ampang SPCA Shelter Care</option>
-        </select>
-      </header>
-
-      <div id="logistics-root" class="space-y-6"></div>
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
+    <!-- Breadcrumb & Back Link -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav class="flex flex-wrap items-center gap-2 text-[#777B8C] font-medium" aria-label="Breadcrumb">
+        <span>Operations</span>
+        <span class="text-slate-300">›</span>
+        <a href="./admin-volunteer-management.html" class="hover:text-[#1F2437]">Volunteer Management</a>
+        <span class="text-slate-300">›</span>
+        <span class="text-[#1F2437] font-semibold">Programme Preparation</span>
+      </nav>
+      <a href="./admin-volunteer-management.html" class="text-xs font-semibold text-[#5B637A] hover:text-[#1F2437] inline-flex items-center gap-1.5">
+        <span>←</span>
+        <span>Back to Volunteer Management Overview</span>
+      </a>
     </div>
-  </div>
+
+    <!-- Hero Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-2 max-w-3xl">
+        <div id="hero-pills" class="flex flex-wrap items-center gap-2"></div>
+        <h1 id="mula-admin-page-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#1F2437] tracking-tight">
+          Programme Preparation Summary
+        </h1>
+        <p id="hero-meta" class="text-xs text-[#6B7085] flex flex-wrap items-center gap-x-3 gap-y-1">
+          Loading programme metadata...
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <select id="prog-select" class="px-3.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#1F2437] shadow-xs max-w-[260px] cursor-pointer"></select>
+        <button type="button" onclick="focusComposer()" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">send</span>
+          <span>Review &amp; Send Summary</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Alert Banner -->
+    <div id="status-banner"></div>
+
+    <!-- Main 2-Column Workspace -->
+    <div id="logistics-root" class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-12 p-8 bg-white rounded-3xl border border-slate-200 text-xs text-[#777B8C]">
+        Loading preparation summary and RAFIQ draft...
+      </div>
+    </div>
+  </main>
 
   <script src="../shared/api.js"></script>
-  <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
-    async function loadLogistics(programmeId) {
-      const data = await window.MulaAPI.request(`/admin/logistics?programmeId=${encodeURIComponent(programmeId)}`);
-      const t = data.tshirts;
-      const m = data.meals;
-      const recipient = data.ngo?.liaisonEmail || 'liaison@ngo.org';
+    let currentData = null;
+    let currentProgId = '';
+    let rosterExpanded = false;
+    let simulateFailure = false;
+    let emailHistory = [];
+
+    function esc(v) {
+      return window.MulaAPI ? window.MulaAPI.escapeHtml(String(v ?? '')) : String(v ?? '');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function pct(val, total) {
+      if (!total) return 0;
+      return Math.round((val * 100) / total);
+    }
+
+    function focusComposer() {
+      const box = document.getElementById('logistics-email-body');
+      if (box) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        box.focus();
+      }
+    }
+
+    function renderTopMeta(data) {
+      const p = data.programme;
+      const ngo = data.ngo;
+      const confirmed = data.confirmedCount || 0;
+      const capPct = pct(confirmed, p.quota || 1);
+      const isFull = confirmed >= p.quota;
+      const v = data.dispatchVersion || 1;
+
+      document.title = `Preparation: ${p.title} — MULA Admin`;
+      document.getElementById('mula-admin-page-title').textContent = `Programme Preparation Summary: ${p.title}`;
+
+      document.getElementById('hero-pills').innerHTML = `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">
+          <span class="material-symbols-outlined text-[13px]">eco</span>${esc(p.category)}
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${isFull ? 'bg-[#E5F7EF] text-[#236B4E]' : 'bg-[#EBF2FF] text-[#3B5B9D]'} text-[11px] font-bold">
+          <span class="material-symbols-outlined text-[13px]">check_circle</span>${isFull ? 'Fully Subscribed' : `${capPct}% Filled`} (${confirmed} / ${p.quota})
+        </span>
+      `;
+
+      document.getElementById('hero-meta').innerHTML = `
+        <span>Organised by <strong class="text-[#1F2437]">${esc(ngo ? ngo.name : p.ngoName)}</strong> (${esc(ngo ? ngo.liaisonEmail : 'liaison@ngo.org')})</span>
+        <span>•</span>
+        <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">calendar_today</span>${esc(formatDate(p.date))}</span>
+        <span>•</span>
+        <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span>${esc(p.venue || p.hub)}</span>
+      `;
+
+      const banner = document.getElementById('status-banner');
+      if (data.prepStatus === 'UPDATE_REQUIRED') {
+        banner.innerHTML = `
+          <div class="rounded-2xl bg-[#FDF2F4] border border-[#F5CBD2] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-start sm:items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-white text-[#C53030] flex items-center justify-center shrink-0 border border-[#F5CBD2]">
+                <span class="material-symbols-outlined text-[17px]">sync_problem</span>
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2 font-bold text-[#9B2C2C]">
+                  <span>Update Required (v${v}.0 Draft Ready):</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white text-[#C53030] text-[10.5px] font-bold">+${data.newVolunteersCount} new volunteer(s) confirmed</span>
+                </div>
+                <div class="text-[#7A3B42] mt-0.5">
+                  Confirmed since last dispatch on ${esc(formatDate(data.lastEmailSentAt))} by <strong>${esc(data.lastEmailActor || 'Sarah Chen')}</strong>. Recalculation is ready for dispatch.
+                </div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-[#1F2437]">v${v}.0 Draft Ready</span>
+          </div>`;
+      } else if (data.prepStatus === 'SENT') {
+        banner.innerHTML = `
+          <div class="rounded-2xl bg-[#EBF8F2] border border-[#C6EBD9] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-white text-[#236B4E] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]">mark_email_read</span>
+              </span>
+              <div>
+                <div class="font-bold text-[#236B4E]">Preparation Summary Dispatched (v${v}.0)</div>
+                <div class="text-[#2E6B52] mt-0.5">Last sent on ${esc(formatDate(data.lastEmailSentAt))} by ${esc(data.lastEmailActor || 'Sarah Chen')}. You can regenerate or send an updated briefing anytime.</div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white text-[11px] font-bold text-[#236B4E]">Synced</span>
+          </div>`;
+      } else {
+        banner.innerHTML = `
+          <div class="rounded-2xl bg-[#F4F0FF] border border-[#DFD4FC] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#25283B] text-[#CBB8F2] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]">auto_awesome</span>
+              </span>
+              <div>
+                <div class="font-bold text-[#1F2437]">Initial Preparation Draft Ready (v1.0)</div>
+                <div class="text-[#5B5F73] mt-0.5">RAFIQ compiled confirmed volunteer shirt sizes, catering counts, allergies, and the check-in portal link for ${esc(ngo ? ngo.name : p.ngoName)}.</div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-[#DED2FB] text-[11px] font-bold text-[#665689]">v1.0 Draft Ready</span>
+          </div>`;
+      }
+    }
+
+    function renderLogistics(data) {
+      currentData = data;
+      const p = data.programme;
+      const ngo = data.ngo;
+      const t = data.tshirts || {};
+      const m = data.meals || {};
+      const confirmed = data.confirmedCount || 0;
+      const capPct = pct(confirmed, p.quota || 1);
+      const roster = Array.isArray(data.volunteerRoster) ? data.volunteerRoster : [];
+      const allergies = Array.isArray(data.allergyRoster) ? data.allergyRoster : [];
+      const recipient = ngo?.liaisonEmail || 'liaison@ngo.org';
+      const v = data.dispatchVersion || 1;
+
+      renderTopMeta(data);
+
+      const shirtOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+      const shirtTotal = shirtOrder.reduce((acc, k) => acc + (t[k] || 0), 0) || confirmed || 1;
+      const maxShirtVal = Math.max(...shirtOrder.map(k => t[k] || 0));
+
+      const standardHalal = (m.Halal || 0) + (m.Standard || 0);
+      const vegVegan = (m.Vegetarian || 0) + (m.Vegan || 0);
+      const gf = m.GlutenFree || 0;
+      const mealTotal = standardHalal + vegVegan + gf || confirmed || 1;
 
       const root = document.getElementById('logistics-root');
-      root.classList.remove('mula-fade-up');
-      void root.offsetWidth;
-      root.classList.add('mula-fade-up');
       root.innerHTML = `
-        <section class="glass-card squircle overflow-hidden">
-          <div class="relative h-40 sm:h-48 bg-gradient-to-br from-[#AFC8FF] to-[#BCEBD8]">
-            ${window.MulaImages.programmeImg(data.programme, 'w-full h-full object-cover')}
-            <div class="absolute inset-0 bg-gradient-to-t from-[#25283B]/70 to-transparent"></div>
-            <div class="absolute bottom-4 left-5 text-white">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#BCEBD8]">Volunteer Preparation Dossier</div>
-              <div class="font-display text-xl sm:text-2xl font-extrabold">${window.MulaAPI.escapeHtml(data.programme.title)}</div>
-              <div class="text-xs text-white/80">${data.programme.date} • ${window.MulaAPI.escapeHtml(data.programme.venue || data.programme.hub)}</div>
+        <!-- LEFT COLUMN: Telemetry, Shirts, Meals, Allergies, Roster, Partner -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Logistics Telemetry -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-[#EBF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">analytics</span></span>
+                <h2 class="font-display font-bold text-sm text-[#1F2437]">Logistics Telemetry</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[10.5px] font-bold">${capPct}% Cap</span>
             </div>
-          </div>
-        </section>
-
-        <div class="grid md:grid-cols-3 gap-6 mula-stagger">
-          <section class="glass-card squircle p-6 space-y-3">
-            <h2 class="font-display font-bold text-lg text-[#25283B]">Dry-Fit T-Shirt Distribution</h2>
-            <div class="text-xs text-[#777B8C]">Confirmed Volunteers: <strong>${data.confirmedCount}</strong></div>
-            <div class="grid grid-cols-3 gap-2 text-center pt-1">
-              ${Object.entries(t).map(([sz, cnt]) => `
-                <div class="p-3 rounded-xl bg-white border border-slate-100">
-                  <div class="text-[11px] font-bold text-[#777B8C]">${sz}</div>
-                  <div class="font-display text-xl font-extrabold text-[#25283B]">${cnt}</div>
-                </div>`).join('')}
-            </div>
-          </section>
-
-          <section class="glass-card squircle p-6 space-y-3">
-            <h2 class="font-display font-bold text-lg text-[#25283B]">Catering Meal Totals</h2>
-            <div class="space-y-2 text-sm pt-1">
-              ${Object.entries(m).map(([k, v]) => `
-                <div class="flex justify-between p-2.5 rounded-xl bg-white border border-slate-100">
-                  <span class="font-semibold">${k}</span><strong class="text-[#455E8E]">${v} packs</strong>
-                </div>`).join('')}
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] text-center space-y-1">
+                <div class="text-[10.5px] text-[#777B8C]">Confirmed</div>
+                <div class="font-display text-lg font-extrabold text-[#1F2437]">${confirmed}<span class="text-xs font-medium text-[#777B8C]">/${p.quota}</span></div>
+                <div class="text-[10px] text-[#777B8C]">${capPct}% filled</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] text-center space-y-1">
+                <div class="text-[10.5px] text-[#777B8C]">Partner</div>
+                <div class="font-display text-xs font-extrabold text-[#1F2437] truncate" title="${esc(ngo ? ngo.name : p.ngoName)}">${esc(ngo ? ngo.name : p.ngoName)}</div>
+                <div class="text-[10px] text-[#236B4E] font-semibold">${esc(ngo ? ngo.status : 'VERIFIED')}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] text-center space-y-1">
+                <div class="text-[10.5px] text-[#777B8C]">Recipient</div>
+                <div class="font-bold text-[11px] text-[#1F2437] truncate" title="${esc(recipient)}">${esc(recipient)}</div>
+                <div class="text-[10px] text-[#777B8C]">Primary Target</div>
+              </div>
             </div>
           </section>
 
-          <section class="glass-card squircle p-6 space-y-3">
-            <h2 class="font-display font-bold text-lg text-[#25283B]">Emergency Allergy Roster</h2>
-            <div class="space-y-2 text-xs">
-              ${(data.allergyRoster || []).length === 0 ? `<p class="text-[#777B8C]">No severe allergies flagged.</p>` : data.allergyRoster.map(a => `
-                <div class="p-3 rounded-xl bg-red-50 border border-red-200">
-                  <div class="font-bold text-red-800">${window.MulaAPI.escapeHtml(a.volunteerName)}</div>
-                  <div class="text-red-700">Allergy: <strong>${window.MulaAPI.escapeHtml(a.allergy)}</strong> (${a.dietaryPref})</div>
-                </div>`).join('')}
+          <!-- T-Shirt Logistics -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-[#E5F7EF] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">checkroom</span></span>
+                <div>
+                  <h2 class="font-display font-bold text-sm text-[#1F2437]">T-Shirt Logistics</h2>
+                  <div class="text-[11px] text-[#777B8C]">Volunteer dry-fit field inventory</div>
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-base text-[#1F2437]">${confirmed} <span class="text-xs font-medium text-[#777B8C]">Total</span></div>
             </div>
+            <div class="grid grid-cols-6 gap-2 text-center">
+              ${shirtOrder.map(sz => {
+                const cnt = t[sz] || 0;
+                const isTop = cnt > 0 && cnt === maxShirtVal;
+                return `
+                  <div class="py-3 px-1 rounded-full ${isTop ? 'bg-[#E5F7EF] border border-[#8FD4B6]' : 'bg-[#F7F6FC]'} flex flex-col items-center justify-center">
+                    <div class="text-[10px] font-bold text-[#777B8C]">${sz}</div>
+                    <div class="font-display text-base font-extrabold ${isTop ? 'text-[#236B4E]' : 'text-[#1F2437]'}">${cnt}</div>
+                    <div class="text-[9.5px] text-[#777B8C]">${pct(cnt, shirtTotal)}%</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Catering & Dietary -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-[#EFE9FE] text-[#665689] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">restaurant</span></span>
+                <div>
+                  <h2 class="font-display font-bold text-sm text-[#1F2437]">Catering &amp; Dietary</h2>
+                  <div class="text-[11px] text-[#777B8C]">1 meal pack + hydration set per attendee</div>
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-base text-[#1F2437]">${confirmed} <span class="text-xs font-medium text-[#777B8C]">Packs</span></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] space-y-1.5">
+                <div class="font-bold text-[#1F2437]">Standard</div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[9.5px] font-bold">JAKIM Halal</span>
+                <div class="font-display text-lg font-extrabold text-[#1F2437]">${standardHalal} <span class="text-[10.5px] font-normal text-[#777B8C]">(${pct(standardHalal, mealTotal)}%)</span></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] space-y-1.5">
+                <div class="font-bold text-[#1F2437]">Veg / Vegan</div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[9.5px] font-bold">Plant-Based</span>
+                <div class="font-display text-lg font-extrabold text-[#1F2437]">${vegVegan} <span class="text-[10.5px] font-normal text-[#777B8C]">(${pct(vegVegan, mealTotal)}%)</span></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F7F6FC] space-y-1.5">
+                <div class="font-bold text-[#1F2437]">Gluten-Free</div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-[#EFE9FE] text-[#665689] text-[9.5px] font-bold">Celiac Safe</span>
+                <div class="font-display text-lg font-extrabold text-[#1F2437]">${gf} <span class="text-[10.5px] font-normal text-[#777B8C]">(${pct(gf, mealTotal)}%)</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Safety & Medical Accommodations -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#FDECEC] text-[#C53030] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">medical_services</span></span>
+              <div>
+                <h2 class="font-display font-bold text-sm text-[#1F2437]">Safety &amp; Medical Accommodations</h2>
+                <div class="text-[11px] text-[#777B8C]">Mandatory briefing for ${esc(ngo ? ngo.name : p.ngoName)} lead</div>
+              </div>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              ${allergies.length ? allergies.map(a => `
+                <div class="p-3.5 rounded-2xl bg-[#FDF2F2] border border-[#F5CACA] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-[#9B2C2C] flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-[15px]">warning</span>
+                      <span>${esc(a.volunteerName)}</span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-[#9B2C2C] text-white text-[9.5px] font-bold uppercase">Allergy Alert</span>
+                  </div>
+                  <div class="text-[#7A2727] font-semibold">Allergy: ${esc(a.allergy)} • Dietary: ${esc(a.dietaryPref)}</div>
+                  <div class="text-[11px] text-[#9B2C2C]/80">Segregate meal box separately and notify first-aid lead at venue check-in.</div>
+                </div>`).join('') : `
+                <div class="p-3.5 rounded-2xl bg-[#E5F7EF] border border-[#BCEBD8] text-[#236B4E] font-medium">
+                  No severe food or medical allergies flagged in current registrations.
+                </div>`}
+            </div>
+          </section>
+
+          <!-- Expandable Volunteer Roster -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 space-y-3">
+            <button type="button" onclick="toggleRoster()" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-[#EBF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">groups</span></span>
+                <div>
+                  <h2 class="font-display font-bold text-sm text-[#1F2437]">Volunteer Roster (${confirmed} / ${p.quota})</h2>
+                  <div class="text-[11px] text-[#777B8C]">Full records &amp; dietary specs (${roster.length} logged in registry)</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-[#3B5B9D] inline-flex items-center gap-1">
+                <span>${rosterExpanded ? 'Collapse' : `Expand (${roster.length})`}</span>
+                <span class="material-symbols-outlined text-[16px]">${rosterExpanded ? 'expand_less' : 'expand_more'}</span>
+              </span>
+            </button>
+            <div id="roster-list" class="${rosterExpanded ? '' : 'hidden'} space-y-2 pt-2 border-t border-slate-100 max-h-72 overflow-y-auto text-xs">
+              ${roster.length ? roster.map(r => `
+                <div class="p-3 rounded-2xl bg-[#F7F6FC] flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-[#1F2437]">${esc(r.userName)} <span class="text-[10px] font-mono text-[#777B8C]">(${esc(r.regId)})</span></div>
+                    <div class="text-[11px] text-[#6B7085]">Shirt: ${esc(r.tshirtSize)} • Diet: ${esc(r.dietaryPref)} • Allergies: ${esc(r.allergies || 'None')}</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[10px] font-bold">${esc(r.status)}</span>
+                </div>`).join('') : '<div class="text-[#777B8C] py-2">No individual registration rows linked yet.</div>'}
+            </div>
+          </section>
+
+          <!-- NGO Partner Card -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-[#25283B] text-[#BCEBD8] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[19px]">waves</span>
+              </span>
+              <div>
+                <div class="font-display font-bold text-sm text-[#1F2437]">${esc(ngo ? ngo.name : p.ngoName)}</div>
+                <div class="text-[11px] text-[#6B7085]">Lead: ${esc(ngo ? ngo.liaisonName : 'Organiser')} • ${esc(ngo ? ngo.liaisonPhone : '—')}</div>
+                <div class="text-[11px] text-[#777B8C] mt-0.5">${esc(recipient)}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[10.5px] font-bold shrink-0">${esc(ngo ? ngo.status : 'Partner')}</span>
           </section>
         </div>
 
-        <section class="glass-card squircle p-6 space-y-4 border-2 border-[#AFC8FF]/60">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-display font-bold text-lg text-[#25283B]">One-Time Event Scanner Link</h2>
-              <div class="text-xs text-[#777B8C]">Passwordless check-in URL for event day — embedded automatically in the prep email below.</div>
+        <!-- RIGHT COLUMN: RAFIQ Email Composer & Dispatch Console -->
+        <div class="lg:col-span-7 space-y-5">
+          <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_32px_rgba(31,36,55,0.05)] overflow-hidden">
+            <!-- Console Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-[#FAFAFD]">
+              <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#F87171]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#FBBF24]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#34D399]"></span>
+                </div>
+                <h2 class="font-display font-bold text-sm text-[#1F2437]">RAFIQ Email Composer &amp; Dispatch Console</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[10.5px] font-bold">
+                  <span class="material-symbols-outlined text-[13px]">auto_awesome</span>Drafted by RAFIQ
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[10.5px] font-bold">v${v}.0 Draft</span>
+              </div>
             </div>
-            <span id="scanner-status" class="px-3 py-1 rounded-full text-xs font-bold">—</span>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <input id="scanner-url" readonly type="text" class="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl bg-white border border-slate-200 font-mono text-xs text-[#455E8E]" value="" />
-            <button onclick="copyScannerUrl()" class="px-4 py-2.5 rounded-full bg-[#AFC8FF]/50 text-[#25283B] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">content_copy</span>Copy
-            </button>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="regenerateScannerLink('${programmeId}')" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">refresh</span>Regenerate Scanner Link
-            </button>
-            <button onclick="closeEventAndTally('${programmeId}')" class="px-5 py-2.5 rounded-full bg-[#F3C5DB]/60 text-[#7a2e4e] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">event_busy</span>Close Event &amp; Tally No-Shows
-            </button>
-          </div>
-        </section>
 
-        <section class="glass-card squircle p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display font-bold text-lg text-[#25283B]">AI Logistics Dispatch Email Composer</h2>
-              <div class="text-xs text-[#777B8C]">Recipient: <strong>${window.MulaAPI.escapeHtml(recipient)}</strong> (${window.MulaAPI.escapeHtml(data.ngo?.name || '')})</div>
+            <!-- Envelope Headers -->
+            <div class="px-6 py-4 space-y-2.5 border-b border-slate-100 text-xs">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-14 text-[#777B8C] font-semibold shrink-0">From:</span>
+                  <span class="font-medium text-[#1F2437] truncate">MULA Platform Operations &lt;operations@mula.org.my&gt;</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[10.5px] font-semibold text-[#5B637A] shrink-0">Java HttpServer</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <span class="w-14 text-[#777B8C] font-semibold shrink-0">To:</span>
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F7EF] border border-[#BCEBD8]">
+                    <span class="font-bold text-[#1F2437]">${esc(recipient)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#236B4E] text-white text-[9.5px] font-bold">Verified NGO</span>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleCcField()" class="text-[11px] font-semibold text-[#5B637A] hover:text-[#1F2437] cursor-pointer">+ CC / BCC</button>
+              </div>
+
+              <div id="cc-row" class="hidden flex items-center gap-3">
+                <span class="w-14 text-[#777B8C] font-semibold shrink-0">CC:</span>
+                <input id="email-cc" type="text" placeholder="Add optional CC emails (e.g. safety@ngo.org)" class="flex-1 px-3 py-1.5 rounded-xl bg-[#FAFAFD] border border-slate-200 text-xs" />
+              </div>
+
+              <div class="flex items-center gap-3 pt-1">
+                <span class="w-14 text-[#777B8C] font-semibold shrink-0">Subject:</span>
+                <input id="email-subject" type="text" value="${esc(`[MULA Logistics Summary v${v}.0] Preparation Summary — ${p.title}`)}" class="flex-1 px-3.5 py-2 rounded-xl bg-[#F4F3FA] border border-slate-200/80 font-bold text-xs text-[#1F2437] focus:bg-white focus:border-[#3B5978]" />
+              </div>
             </div>
-            <button onclick="sendLogisticsEmail('${programmeId}', '${window.MulaAPI.escapeHtml(recipient)}')" class="px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">send</span>Dispatch Summary Email
-            </button>
-          </div>
-          <textarea id="logistics-email-body" rows="12" class="w-full p-4 rounded-2xl bg-white border border-slate-200 font-mono text-xs leading-relaxed">${window.MulaAPI.escapeHtml(data.draftEmail)}</textarea>
-        </section>
+
+            <!-- Formatting & RAFIQ Polish Toolbar -->
+            <div class="px-6 py-2.5 border-b border-slate-100 bg-[#FAFAFD] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 text-[#4A4E62]">
+                <button type="button" onclick="resetDraftToRafiq()" title="Reset to RAFIQ draft" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]">undo</span>Reset
+                </button>
+                <span class="text-slate-300 mx-1">|</span>
+                <button type="button" onclick="insertSnippet('• ')" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 text-xs font-bold cursor-pointer">• Bullet</button>
+                <button type="button" onclick="insertSnippet('\n[ACTION REQUIRED]: ')" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 text-xs font-semibold cursor-pointer">+ Note</button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <select id="polish-mode" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-semibold text-[#1F2437] cursor-pointer">
+                  <option value="Polish clarity and warmth while keeping all exact counts and scanner link.">Polish Tone</option>
+                  <option value="Make concise and scannable while keeping all exact numbers and URLs.">Concise Mode</option>
+                  <option value="Emphasize urgent allergy safety checks and capacity updates.">Priority / Urgent</option>
+                </select>
+                <button id="polish-btn" type="button" onclick="polishWithRafiq()" class="px-3.5 py-1.5 rounded-full bg-[#25283B] hover:bg-[#343952] text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+                  <span class="material-symbols-outlined text-[14px] text-[#CBB8F2]">auto_awesome</span>
+                  <span>Polish with RAFIQ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Email Body Canvas -->
+            <div class="p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <!-- Dark-mode MULA Icon -->
+                  <span class="w-7 h-7 rounded-full bg-[#25283B] text-white font-display font-extrabold text-xs flex items-center justify-center">M</span>
+                  <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#4A4E62]">MULA FOUNDATION LOGISTICS DISPATCH</span>
+                </div>
+                <span class="text-[11px] text-[#9CA0B0]">Editable draft below</span>
+              </div>
+
+              <!-- Structured Data Blocks Embedded for Quick Verification -->
+              <div class="p-4 rounded-2xl bg-[#F4F5FB] border border-[#E3E6F4] space-y-1.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong class="text-[#1F2437]">Total Confirmed Roster:</strong>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[11px] font-bold">${confirmed} Volunteers (${capPct}% Cap)</span>
+                </div>
+                <div class="text-[#4A4E62]">• Dry-Fit Apparel: ${shirtOrder.map(sz => `${sz} (${t[sz] || 0})`).join(', ')}</div>
+                <div class="text-[#4A4E62]">• Catering Specs: Halal (${m.Halal || 0}), Vegetarian (${m.Vegetarian || 0}), Vegan (${m.Vegan || 0}), Gluten-Free (${m.GlutenFree || 0}), Standard (${m.Standard || 0})</div>
+              </div>
+
+              <div class="p-4 rounded-2xl ${allergies.length ? 'bg-[#FDF2F2] border border-[#F5CACA]' : 'bg-[#E5F7EF] border border-[#BCEBD8]'} space-y-1 text-xs">
+                <div class="font-bold ${allergies.length ? 'text-[#9B2C2C]' : 'text-[#236B4E]'} flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px]">${allergies.length ? 'warning' : 'verified'}</span>
+                  <span>CRITICAL ALLERGIES &amp; SAFETY ACCOMMODATIONS (${allergies.length} AGGREGATED):</span>
+                </div>
+                ${allergies.length ? allergies.map(a => `<div class="text-[#7A2727]">• <strong>${esc(a.volunteerName)}</strong>: ${esc(a.allergy)} (${esc(a.dietaryPref)})</div>`).join('') : '<div class="text-[#236B4E]">• No critical allergies flagged.</div>'}
+              </div>
+
+              <!-- Editable Email Textarea Sent to NGO -->
+              <div>
+                <textarea id="logistics-email-body" rows="12" class="w-full p-4 rounded-2xl bg-[#FAFAFD] border border-slate-200 font-mono text-xs text-[#1F2437] leading-relaxed focus:bg-white focus:border-[#3B5978]">${esc(data.draftEmail)}</textarea>
+              </div>
+
+              <!-- Secure NGO Event-Day Check-In Portal -->
+              <div class="p-4 rounded-2xl bg-[#EBF8F2] border border-[#C6EBD9] space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold text-[#236B4E] flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">vpn_key</span>
+                    <span>Secure NGO Event-Day Check-In Portal</span>
+                  </div>
+                  <span id="scanner-status" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">—</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input id="scanner-url" readonly type="text" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-white border border-[#BCEBD8] font-mono text-[11px] text-[#236B4E]" value="" />
+                  <button type="button" onclick="copyScannerUrl()" class="px-3.5 py-2 rounded-full bg-white border border-[#BCEBD8] text-[#236B4E] text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">content_copy</span>Copy
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="regenerateScannerLink('${esc(p.programmeId)}')" class="px-3.5 py-1.5 rounded-full bg-[#25283B] text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">refresh</span>Regenerate Scanner Link
+                  </button>
+                  <button type="button" onclick="closeEventAndTally('${esc(p.programmeId)}')" class="px-3.5 py-1.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">event_busy</span>Close Event &amp; Tally No-Shows
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirm & Send Footer -->
+            <div class="px-6 py-5 bg-[#F4F5FB] border-t border-slate-200/70 space-y-3.5">
+              <label class="flex items-start gap-2.5 text-xs text-[#1F2437] cursor-pointer">
+                <input id="confirm-review-chk" type="checkbox" checked class="mt-0.5 rounded border-slate-300 accent-[#3B5978]" />
+                <span>I have reviewed this <strong>RAFIQ</strong> draft, customized any notes, and confirmed recipient details (<strong>${esc(recipient)}</strong>).</span>
+              </label>
+
+              <button id="send-email-btn" type="button" onclick="sendLogisticsEmail('${esc(p.programmeId)}', '${esc(recipient)}')" class="w-full py-3.5 px-6 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition">
+                <span class="material-symbols-outlined text-[18px]">send</span>
+                <span>Confirm &amp; Send Email to NGO</span>
+              </button>
+
+              <div class="text-center text-[11px] text-[#777B8C] space-y-1">
+                <div>Directly dispatched to ${esc(recipient)}. The exact sent version is permanently recorded in Preparation Email History with timestamp &amp; admin audit signature.</div>
+                <button type="button" onclick="toggleSimFailure()" class="underline hover:text-[#1F2437] cursor-pointer">
+                  <span id="sim-fail-label">Simulate Network Failure (QA Preview): OFF</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       `;
 
       renderScannerState(data.scannerUrl);
     }
 
+    function toggleRoster() {
+      rosterExpanded = !rosterExpanded;
+      if (currentData) renderLogistics(currentData);
+    }
+
+    function toggleCcField() {
+      document.getElementById('cc-row')?.classList.toggle('hidden');
+    }
+
+    function toggleSimFailure() {
+      simulateFailure = !simulateFailure;
+      const lbl = document.getElementById('sim-fail-label');
+      if (lbl) lbl.textContent = `Simulate Network Failure (QA Preview): ${simulateFailure ? 'ON' : 'OFF'}`;
+      window.MulaAPI.showToast(`QA Network Failure Simulation ${simulateFailure ? 'enabled' : 'disabled'}.`, 'info');
+    }
+
+    function resetDraftToRafiq() {
+      if (!currentData) return;
+      document.getElementById('logistics-email-body').value = currentData.draftEmail || '';
+      window.MulaAPI.showToast('Reset to original RAFIQ draft.', 'info');
+    }
+
+    function insertSnippet(txt) {
+      const box = document.getElementById('logistics-email-body');
+      if (!box) return;
+      const start = box.selectionStart ?? box.value.length;
+      const end = box.selectionEnd ?? box.value.length;
+      box.value = box.value.slice(0, start) + txt + box.value.slice(end);
+      box.focus();
+      box.selectionStart = box.selectionEnd = start + txt.length;
+    }
+
+    async function polishWithRafiq() {
+      const btn = document.getElementById('polish-btn');
+      const bodyEl = document.getElementById('logistics-email-body');
+      const modeEl = document.getElementById('polish-mode');
+      if (!btn || !bodyEl || !currentProgId) return;
+
+      btn.disabled = true;
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span><span>RAFIQ Polishing...</span>';
+      try {
+        const res = await window.MulaAPI.request('/admin/logistics/polish', {
+          method: 'POST',
+          body: {
+            programmeId: currentProgId,
+            body: bodyEl.value,
+            instruction: modeEl ? modeEl.value : ''
+          }
+        });
+        if (res.polishedEmail) {
+          bodyEl.value = res.polishedEmail;
+          window.MulaAPI.showToast('RAFIQ polished the preparation email!', 'success');
+        }
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
     function renderScannerState(scannerUrl) {
       const statusEl = document.getElementById('scanner-status');
       const urlEl = document.getElementById('scanner-url');
+      if (!statusEl || !urlEl) return;
       if (scannerUrl) {
-        statusEl.textContent = 'SCANNER ACTIVE';
-        statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#BCEBD8] text-[#234e41]';
+        statusEl.textContent = 'Authorized Organiser Access Only';
+        statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#236B4E] text-white';
         urlEl.value = scannerUrl;
       } else {
         statusEl.textContent = 'NOT GENERATED';
-        statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#F3C5DB]/60 text-[#7a2e4e]';
+        statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FDECEC] text-[#A8384B]';
         urlEl.value = '';
       }
     }
 
     function copyScannerUrl() {
       const urlEl = document.getElementById('scanner-url');
-      if (!urlEl.value) return;
+      if (!urlEl || !urlEl.value) return;
       navigator.clipboard?.writeText(urlEl.value);
       window.MulaAPI.showToast('Scanner URL copied to clipboard!', 'info');
     }
@@ -156,18 +604,18 @@
     async function regenerateScannerLink(programmeId) {
       const data = await window.MulaAPI.request('/checkin/scanner-link/generate', {
         method: 'POST',
-        body: { progId: programmeId, adminName: 'Sarah Chen (Super Admin)' }
+        body: { progId: programmeId, adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)' }
       });
       renderScannerState(data.scannerUrl);
-      window.MulaAPI.showToast('New scanner link generated — the old link is now invalid.', 'success');
-      loadLogistics(programmeId);
+      window.MulaAPI.showToast('New scanner link generated — old link invalidated.', 'success');
+      await loadLogistics(programmeId);
     }
 
     async function closeEventAndTally(programmeId) {
       if (!confirm('Close this event? The scanner link expires immediately and all CONFIRMED volunteers who never checked in will be recorded as unexcused absences (+1 strike each).')) return;
       const data = await window.MulaAPI.request('/checkin/close-event', {
         method: 'POST',
-        body: { progId: programmeId, adminName: 'Sarah Chen (Super Admin)' }
+        body: { progId: programmeId, adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)' }
       });
       renderScannerState('');
       window.MulaAPI.showToast(
@@ -178,16 +626,58 @@
     }
 
     async function sendLogisticsEmail(programmeId, recipientEmail) {
-      await window.MulaAPI.request('/admin/logistics/send', {
-        method: 'POST',
-        body: { programmeId, recipientEmail, body: document.getElementById('logistics-email-body').value, adminName: 'Sarah Chen (Super Admin)' }
-      });
-      window.MulaAPI.showToast(`Logistics summary dispatched to ${recipientEmail}!`, 'success');
+      const chk = document.getElementById('confirm-review-chk');
+      if (chk && !chk.checked) {
+        window.MulaAPI.showToast('Please tick the review confirmation checkbox first.', 'warning');
+        return;
+      }
+      if (simulateFailure) {
+        window.MulaAPI.showToast('Simulated Network Error: Unable to reach SMTP relay. Disable QA preview to send.', 'error');
+        return;
+      }
+      const btn = document.getElementById('send-email-btn');
+      btn.disabled = true;
+      try {
+        await window.MulaAPI.request('/admin/logistics/send', {
+          method: 'POST',
+          body: {
+            programmeId,
+            recipientEmail,
+            body: document.getElementById('logistics-email-body').value,
+            adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+          }
+        });
+        window.MulaAPI.showToast(`Preparation summary dispatched to ${recipientEmail}!`, 'success');
+        await loadLogistics(programmeId);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadLogistics(programmeId) {
+      currentProgId = programmeId;
+      const data = await window.MulaAPI.request(`/admin/logistics?programmeId=${encodeURIComponent(programmeId)}`);
+      renderLogistics(data);
     }
 
     document.getElementById('prog-select').addEventListener('change', (e) => loadLogistics(e.target.value));
-    window.MulaNav.renderAdminShell('logistics', 'Volunteer Coordination & Prep Dispatch');
-    loadLogistics('PRG-2001');
+
+    (async function initLogistics() {
+      window.MulaNav.renderAdminShell('logistics', 'Programme Preparation Summary');
+      const requestedId = new URLSearchParams(window.location.search).get('programmeId') || '';
+      const sel = document.getElementById('prog-select');
+      try {
+        const progs = await window.MulaAPI.request('/programmes');
+        if (Array.isArray(progs) && progs.length) {
+          sel.innerHTML = progs.map(p => `<option value="${esc(p.programmeId)}">${esc(p.programmeId)} — ${esc(p.title)}</option>`).join('');
+        }
+      } catch {}
+      const targetId = requestedId || sel.value || 'PRG-2001';
+      sel.value = targetId;
+      await loadLogistics(targetId);
+    })();
   </script>
 </body>
 </html>

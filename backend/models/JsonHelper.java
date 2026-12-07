@@ -191,6 +191,69 @@ public class JsonHelper {
         return out.toString();
     }
 
+    /**
+     * Returns the JSON object or array that starts at {@code openIndex}, or "" if it is unbalanced.
+     * String contents are skipped so braces inside text do not end the slice.
+     */
+    public static String sliceJsonContainer(String s, int openIndex) {
+        if (s == null || openIndex < 0 || openIndex >= s.length()) return "";
+        char open = s.charAt(openIndex);
+        char close = open == '{' ? '}' : open == '[' ? ']' : 0;
+        if (close == 0) return "";
+        int depth = 0;
+        boolean inString = false;
+        for (int i = openIndex; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (inString) {
+                if (c == '\\') { i++; continue; }
+                if (c == '"') inString = false;
+            } else if (c == '"') {
+                inString = true;
+            } else if (c == open) {
+                depth++;
+            } else if (c == close) {
+                depth--;
+                if (depth == 0) return s.substring(openIndex, i + 1);
+            }
+        }
+        return "";
+    }
+
+    /**
+     * Returns the index-th top-level object inside a JSON array, or null when there is no such object.
+     * Nested objects stay inside the parent slice; they are not returned as their own entries.
+     */
+    public static String nthObject(String arrayJson, int index) {
+        if (arrayJson == null || index < 0) return null;
+        int i = 0;
+        int found = 0;
+        boolean inString = false;
+        while (i < arrayJson.length()) {
+            char c = arrayJson.charAt(i);
+            if (inString) {
+                if (c == '\\') { i += 2; continue; }
+                if (c == '"') inString = false;
+                i++;
+                continue;
+            }
+            if (c == '"') {
+                inString = true;
+                i++;
+                continue;
+            }
+            if (c == '{') {
+                String obj = sliceJsonContainer(arrayJson, i);
+                if (obj.isEmpty()) return null;
+                if (found == index) return obj;
+                found++;
+                i += obj.length();
+                continue;
+            }
+            i++;
+        }
+        return null;
+    }
+
     public static String stringArrayToJson(String csv) {
         if (csv == null || csv.trim().isEmpty()) return "[]";
         String[] parts = csv.split(",");

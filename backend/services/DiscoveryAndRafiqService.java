@@ -13,10 +13,16 @@ public class DiscoveryAndRafiqService {
 
     private final FileManager fm;
     private final GeminiClient gemini;
+    private AdminAndNgoService adminNgoService;
 
     public DiscoveryAndRafiqService(FileManager fm, GeminiClient gemini) {
         this.fm = fm;
         this.gemini = gemini;
+    }
+
+    /** Wired by MainServer so RAFIQ can read event logistics during tool dispatch. */
+    public void setAdminNgoService(AdminAndNgoService adminNgoService) {
+        this.adminNgoService = adminNgoService;
     }
 
     // Compile-time polymorphism: Method Overloading #1
@@ -426,11 +432,287 @@ public class DiscoveryAndRafiqService {
     private RafiqAgentTools agentTools;
 
     public String chatWithRafiq(String userId, String message, String history) {
+        // Resolve the volunteer strictly by userId — never trust names from the message
         User u = userId != null && !userId.isEmpty() ? fm.findUserById(userId) : fm.findUserById("VOL-1001");
         Volunteer vol = (u instanceof Volunteer) ? (Volunteer) u : null;
-        if (agentTools == null) agentTools = new RafiqAgentTools(fm, gemini);
-        return agentTools.runAgentLoop(vol, message, history);
+        String safeUserId = (vol != null && vol.getUserId() != null) ? vol.getUserId() : (userId == null ? "" : userId);
+
+        String toolsJson = buildRafiqToolsJson();
+        String contents = gemini.buildContentsJson(history == null ? "" : history, message);
+        String systemPrompt = buildRafiqSystemPrompt();
+
+        String lastToolName = "";
+        StringBuilder conversationContext = new StringBuilder();
+        String finalText = "";
+
+        // Agentic loop: max 3 tool rounds, then a no-tools round for the final answer
+        for (int round = 0; round < 3; round++) {
+            GeminiClient.ModelTurn turn = gemini.complete(systemPrompt, contents, toolsJson);
+            if (turn.errorDetail != null) {
+                System.out.println("[RAFIQ] Gemini round " + round + " failed: " + turn.errorDetail);
+                break;
+            }
+
+            if (turn.hasFunctionCall()) {
+                lastToolName = turn.functionName;
+                String resultJson;
+                try {
+                    resultJson = dispatchTool(turn.functionName, turn.functionArgsJson, vol, safeUserId);
+                } catch (Exception e) {
+                    System.out.println("[RAFIQ] Tool " + turn.functionName + " failed: " + e.getMessage());
+                    resultJson = "{\"error\":" + JsonHelper.jsonStr(
+                            "Tool " + turn.functionName + " could not complete: " + e.getMessage()) + "}";
+                }
+
+                String modelContent = turn.modelContentJson;
+                String fnResultTurn = "{\"role\":\"user\",\"parts\":[{\"text\":"
+                        + JsonHelper.jsonStr("TOOL_RESULT " + turn.functionName + ": "
+                        + sanitizeToolResult(resultJson)) + "}]}";
+                contents = mergeToolTurn(contents, modelContent, fnResultTurn);
+                conversationContext.append("TOOL_RESULT ").append(turn.functionName).append(": ")
+                        .append(sanitizeToolResult(resultJson)).append("\n");
+                continue;
+            }
+
+            if (!turn.text.isEmpty()) finalText = turn.text;
+            break;
+        }
+
+        String intent = mapIntent(lastToolName);
+        if ("GENERAL_CHAT".equals(intent)) {
+            String lower = message == null ? "" : message.toLowerCase();
+            if (lower.contains("my ") || lower.contains("upcoming") || lower.contains("status")
+                || lower.contains("next ") || lower.contains("registered")) intent = "REGISTRATION_STATUS";
+            else if (lower.contains("register") || lower.contains("join") || lower.contains("help me")) intent = "AUTO_FILL_CONFIRM";
+            else if (lower.contains("find") || lower.contains("any ") || lower.contains("cleanup")
+                || lower.contains("beach") || lower.contains("tutor") || lower.contains("shelter")) intent = "MATCH_SUGGESTION";
+        }
+        if (finalText == null || finalText.isEmpty()) {
+            finalText = localFallbackReply(vol, message, conversationContext.toString(), intent);
+        }
+        // Small talk override: never pitch a programme for greetings
+        if (isSmallTalk(message == null ? "" : message.toLowerCase())) {
+            finalText = "Hey" + (vol != null ? " " + vol.getFullName().split(" ")[0] : "") + "! I’m RAFIQ, your volunteering companion. "
+                + "Tell me what kind of cause you’re into - beach cleanups, tree planting, animal shelters, STEM tutoring - "
+                + "and I’ll match you with a verified programme, pre-fill your registration, and get your QR pass ready.";
+        }
+        Programme best = findBestMatchForContract(vol, message);
+
+        return "{"
+                + "\"reply\":" + JsonHelper.jsonStr(finalText) + ","
+                + "\"intent\":" + JsonHelper.jsonStr(intent) + ","
+                + "\"liveGemini\":" + gemini.isLiveKeyConfigured() + ","
+                + "\"matchedProgramme\":" + (best != null ? best.toJson(
+                        Math.min(99, Math.max(62, calculateSuitabilityScore(vol, best)))) : "null") + ","
+                + "\"autoFill\":" + getVolunteerProfileJson(vol)
+                + "}";
     }
+
+    /** Builds the 6 Gemini function declarations for the RAFIQ agent. */
+    public String buildRafiqToolsJson() {
+        return "[{\"functionDeclarations\":["
+            + "{\"name\":\"getMyRegistrations\",\"description\":\"List this volunteer's registrations with status (CONFIRMED/WAITLISTED/CANCELLED/CHECKED_IN/NOT_CHECKED_IN), programme titles, dates, times, QR pass tokens, departure gates.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}},"
+            + "{\"name\":\"searchProgrammes\",\"description\":\"Find verified volunteering programmes matching interests; returns title, NGO, date, time, venue, shuttle, meals, quota remaining, AI match score.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"Free-text interest keywords, optional\"},\"category\":{\"type\":\"string\",\"description\":\"Cause category, optional\"},\"hub\":{\"type\":\"string\",\"description\":\"Klang Valley hub, optional\"}}}},"
+            + "{\"name\":\"getProgrammeDetails\",\"description\":\"Full details for one programme: description, requirements, packing list, departure gate.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"programmeId\":{\"type\":\"string\",\"description\":\"Programme ID, e.g. PRG-2001\"}},\"required\":[\"programmeId\"]}},"
+            + "{\"name\":\"getEventLogistics\",\"description\":\"T-shirt sizes, meal breakdown, allergy roster, confirmed headcount for a programme.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"programmeId\":{\"type\":\"string\",\"description\":\"Programme ID\"}},\"required\":[\"programmeId\"]}},"
+            + "{\"name\":\"prepareRegistration\",\"description\":\"Pre-fill a registration card for human confirmation. NEVER books anything.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"programmeId\":{\"type\":\"string\",\"description\":\"Programme ID to register for\"}},\"required\":[\"programmeId\"]}},"
+            + "{\"name\":\"getMyProfile\",\"description\":\"Volunteer's name, hub, availability, dietary preference, allergies, strike count.\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}"
+            + "]}]";
+    }
+
+    /** RAFIQ system prompt: identity + strict grounding rules. */
+    private String buildRafiqSystemPrompt() {
+        return "You are RAFIQ, MULA's friendly autonomous volunteer companion for Malaysian students and youth."
+            + " STRICT RULES:"
+            + " (a) Only answer using tool results and provided context - never invent programme IDs, dates, quotas, or personal data."
+            + " (b) Never book or cancel anything without explicit user confirmation in the conversation."
+            + " (c) If information is missing, call a tool before answering."
+            + " (d) Keep answers under 120 words, warm tone, bold key facts.";
+    }
+
+    /** Dispatches a Gemini function call to the matching local tool. */
+    private String dispatchTool(String functionName, String argsJson, Volunteer vol, String safeUserId) {
+        String programmeId = JsonHelper.extractField(argsJson, "programmeId");
+        String query = JsonHelper.extractField(argsJson, "query");
+        String category = JsonHelper.extractField(argsJson, "category");
+        String hub = JsonHelper.extractField(argsJson, "hub");
+        try {
+            if ("getMyRegistrations".equals(functionName)) {
+                return getVolunteerRegistrationsJson(safeUserId);
+            }
+            if ("getMyProfile".equals(functionName)) {
+                return getVolunteerProfileJson(vol);
+            }
+            if ("searchProgrammes".equals(functionName)) {
+                return searchProgrammesJson(vol, query, category, hub);
+            }
+            if ("getProgrammeDetails".equals(functionName)) {
+                if (programmeId == null || programmeId.isEmpty()) {
+                    return "{\"error\":\"programmeId is required\"}";
+                }
+                return getProgrammeDetailsJson(programmeId, safeUserId);
+            }
+            if ("getEventLogistics".equals(functionName)) {
+                if (programmeId == null || programmeId.isEmpty()) {
+                    return "{\"error\":\"programmeId is required\"}";
+                }
+                if (adminNgoService == null) return "{\"error\":\"Logistics service unavailable\"}";
+                return adminNgoService.getProgrammeLogisticsJson(programmeId);
+            }
+            if ("prepareRegistration".equals(functionName)) {
+                if (programmeId == null || programmeId.isEmpty()) {
+                    return "{\"error\":\"programmeId is required\"}";
+                }
+                Programme p = fm.findProgrammeById(programmeId);
+                if (p == null) return "{\"error\":\"Programme not found\"}";
+                return "{\"programmeId\":" + JsonHelper.jsonStr(p.getProgrammeId())
+                        + ",\"title\":" + JsonHelper.jsonStr(p.getTitle())
+                        + ",\"date\":" + JsonHelper.jsonStr(p.getDate())
+                        + ",\"venue\":" + JsonHelper.jsonStr(p.getVenue())
+                        + ",\"prefill\":{"
+                        + "\"tshirtSize\":" + JsonHelper.jsonStr(vol != null ? vol.getTshirtSize() : "M") + ","
+                        + "\"dietaryPref\":" + JsonHelper.jsonStr(vol != null ? vol.getDietaryPref() : "Standard") + ","
+                        + "\"allergies\":" + JsonHelper.jsonStr(vol != null ? vol.getAllergies() : "None")
+                        + "}}";
+            }
+            return "{\"error\":\"Unknown tool: " + functionName + "\"}";
+        } catch (Exception e) {
+            System.out.println("[RAFIQ] Tool " + functionName + " threw: " + e.getMessage());
+            return "{\"error\":" + JsonHelper.jsonStr(e.getMessage() == null ? "Tool failed" : e.getMessage()) + "}";
+        }
+    }
+
+    /** Weighted search over verified programmes, top 5 by suitability score. */
+    private String searchProgrammesJson(Volunteer vol, String query, String category, String hub) {
+        Programme[] list = searchProgrammes(
+                query == null ? "" : query,
+                category == null || category.isEmpty() ? "ALL" : category,
+                hub == null || hub.isEmpty() ? "ALL" : hub,
+                false);
+        StringBuilder sb = new StringBuilder("[");
+        int shown = 0;
+        for (int i = 0; i < list.length && shown < 5; i++) {
+            if (shown > 0) sb.append(",");
+            sb.append(list[i].toJson(calculateSuitabilityScore(vol, list[i])));
+            shown++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    /** Merges a model function-call turn + our function result into the running contents. */
+    private String mergeToolTurn(String existingContents, String modelContent, String fnResultTurn) {
+        String modelPart = modelContent == null || modelContent.isEmpty()
+                ? "{\"role\":\"model\",\"parts\":[{\"text\":\"\"}]}"
+                : modelContent;
+        if (existingContents.endsWith("]")) {
+            return existingContents.substring(0, existingContents.length() - 1)
+                    + "," + modelPart + "," + fnResultTurn + "]";
+        }
+        return "[" + modelPart + "," + fnResultTurn + "]";
+    }
+
+    /** Strips PII (qrToken, phone, email, IC) from tool results before embedding in context. */
+    private String sanitizeToolResult(String toolResult) {
+        if (toolResult == null) return "";
+        String out = toolResult;
+        out = out.replaceAll("\"qrToken\":\"[^\"]*\"", "\"qrToken\":\"[REDACTED]\"");
+        out = out.replaceAll("\"phone\":\"[^\"]*\"", "\"phone\":\"[REDACTED]\"");
+        out = out.replaceAll("\"email\":\"[^\"]*\"", "\"email\":\"[REDACTED]\"");
+        out = out.replaceAll("\"icNumber\":\"[^\"]*\"", "\"icNumber\":\"[REDACTED]\"");
+        out = out.replaceAll("\"studentId\":\"[^\"]*\"", "\"studentId\":\"[REDACTED]\"");
+        return out.length() > 2000 ? out.substring(0, 2000) : out;
+    }
+
+    /** Maps the last tool called to the response intent contract. */
+    private String mapIntent(String lastToolName) {
+        if ("prepareRegistration".equals(lastToolName)) return "AUTO_FILL_CONFIRM";
+        if ("getMyRegistrations".equals(lastToolName)) return "REGISTRATION_STATUS";
+        if ("searchProgrammes".equals(lastToolName)) return "MATCH_SUGGESTION";
+        return "GENERAL_CHAT";
+    }
+
+    /** Picks the best-match programme for the response contract's matchedProgramme field. */
+    private Programme findBestMatchForContract(Volunteer vol, String message) {
+        Programme best = null;
+        int bestScore = -1;
+        String lower = message == null ? "" : message.toLowerCase();
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+            int score = calculateSuitabilityScore(vol, p);
+            if (lower.contains("beach") || lower.contains("coastal") || lower.contains("cleanup") || lower.contains("mangrove")) {
+                if (p.getTitle().toLowerCase().contains("beach") || p.getTitle().toLowerCase().contains("mangrove")) score += 20;
+            } else if (lower.contains("tree") || lower.contains("forest") || lower.contains("nursery")) {
+                if (p.getTitle().toLowerCase().contains("forest") || p.getTitle().toLowerCase().contains("nursery")) score += 20;
+            } else if (lower.contains("food") || lower.contains("community")) {
+                if (p.getCategory().equalsIgnoreCase("Community Care")) score += 20;
+            } else if (lower.contains("animal") || lower.contains("shelter")) {
+                if (p.getCategory().equalsIgnoreCase("Animal Welfare")) score += 20;
+            } else if (lower.contains("tutor") || lower.contains("stem")) {
+                if (p.getCategory().equalsIgnoreCase("Tutoring")) score += 20;
+            }
+            if (score > bestScore) { bestScore = score; best = p; }
+        }
+        return best;
+    }
+
+    /** Detects greetings / small talk that shouldn't trigger a matchmaking pitch. */
+    private boolean isSmallTalk(String lower) {
+        if (lower == null || lower.trim().isEmpty()) return true;
+        String t = lower.trim();
+        String[] intentWords = {"find", "cleanup", "register", "match", "programme", "event", "help",
+            "beach", "shelter", "tree", "plant", "animal", "tutor", "stem", "food", "meal", "volunteer",
+            "qr", "pass", "status", "book", "join", "weekend", "halal", "species", "seedling"};
+        for (String w : intentWords) {
+            if (t.contains(w)) return false;
+        }
+        String[] greetings = {"hi", "hello", "hey", "yo", "selamat", "apa khabar", "good morning", "good evening", "good afternoon", "how are you", "thanks", "thank you", "what's up", "sup"};
+        for (String g : greetings) {
+            if (t.contains(g)) return true;
+        }
+        return t.length() <= 6;
+    }
+
+    /** Volunteer profile JSON filtered to non-sensitive fields (no IC, no password). */
+    private String getVolunteerProfileJson(Volunteer vol) {
+        if (vol == null) return "null";
+        return "{"
+                + "\"userId\":" + JsonHelper.jsonStr(vol.getUserId()) + ","
+                + "\"fullName\":" + JsonHelper.jsonStr(vol.getFullName()) + ","
+                + "\"preferredHub\":" + JsonHelper.jsonStr(vol.getPreferredHub()) + ","
+                + "\"availability\":" + JsonHelper.jsonStr(vol.getAvailability()) + ","
+                + "\"dietaryPref\":" + JsonHelper.jsonStr(vol.getDietaryPref()) + ","
+                + "\"allergies\":" + JsonHelper.jsonStr(vol.getAllergies()) + ","
+                + "\"tshirtSize\":" + JsonHelper.jsonStr(vol.getTshirtSize()) + ","
+                + "\"strikeCount\":" + vol.getStrikeCount()
+                + "}";
+    }
+
+    /** Local keyword fallback so the demo never dies without internet or a Gemini key. */
+    private String localFallbackReply(Volunteer vol, String message, String toolContext, String intent) {
+        String lower = message == null ? "" : message.toLowerCase();
+        if (toolContext != null && toolContext.contains("My Registrations")) {
+            return "Here are your current registrations from the MULA registry - open My Registrations to view your QR passes.";
+        }
+        Programme best = findBestMatchForContract(vol, message);
+        if (best == null) {
+            return "I'm RAFIQ! Tell me what causes you care about, or ask to check your registration status and QR passes.";
+        }
+        int score = calculateSuitabilityScore(vol, best);
+        if (lower.contains("register") || lower.contains("join")) {
+            return "I can pre-fill a registration for **" + best.getTitle() + "** (" + best.getDate()
+                    + ", " + best.getTimeRange() + "). Open it from the pre-fill card to confirm - "
+                    + "all your saved details are pulled in automatically.";
+        }
+        String mealNote = best.isProvidesMeals()
+                ? "Halal & plant-based meals are included. "
+                : "Meals are not provided, so bring snacks. ";
+        return "I found a **" + score + "% AI Match** for you: **" + best.getTitle() + "** with "
+                + best.getNgoName() + " on **" + best.getDate() + "** (" + best.getTimeRange() + "). "
+                + mealNote + "Shuttle departs from **" + best.getDepartureGate() + "**.";
+    }
+
 
     // Legacy implementation retained below for reference; superseded by runAgentLoop.
     @SuppressWarnings("unused")
