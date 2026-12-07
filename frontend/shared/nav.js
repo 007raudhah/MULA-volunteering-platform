@@ -582,13 +582,33 @@ function renderNotifList() {
               <span class="material-symbols-outlined text-[19px]">notifications</span>
               <span id="mula-admin-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">0</span>
             </button>
-            <div id="mula-admin-notif-menu" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-50">
-              <div class="flex items-center justify-between px-2 py-1.5 border-b border-slate-100">
-                <span class="font-display font-bold text-xs text-[#25283B]">Pending Vetting Alerts</span>
-                <a href="${base}/member3-admin-ngo/admin-proposals.html?status=PENDING" class="text-[11px] font-semibold text-[#455E8E] hover:underline">View Pending</a>
+            <div id="mula-admin-notif-menu" class="hidden absolute right-0 mt-2 w-[400px] max-w-[92vw] bg-[#F6F5FB] rounded-3xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
+              <!-- Header -->
+              <div class="flex items-center justify-between px-5 pt-5 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-display font-extrabold text-xl text-[#25283B]">Notifications</span>
+                  <span id="ma-notif-pending-pill" class="hidden items-center gap-1.5 text-xs font-bold text-[#DC2626]"><span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span><span id="ma-notif-pending-count">0</span> Pending</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button id="ma-notif-mark-read" type="button" class="text-xs font-bold text-[#4A4E62] hover:text-[#25283B] cursor-pointer">Mark All as Read</button>
+                  <button id="ma-notif-close" type="button" class="w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-100 cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+                </div>
               </div>
-              <div id="mula-admin-notif-list" class="mt-2 space-y-1.5 max-h-60 overflow-y-auto text-xs text-[#777B8C]">
-                <div class="px-2 py-3 text-center">Loading alerts...</div>
+              <!-- SLA banner -->
+              <div class="mx-4 mb-3 p-3.5 rounded-2xl bg-[#EEF2FF] border border-[#C7D4F5] flex gap-2.5">
+                <span class="material-symbols-outlined text-base text-[#4A5C99] shrink-0 mt-0.5">info</span>
+                <p class="text-[11px] leading-relaxed text-[#3A3E52]"><strong>Only reminding tasks pending without action for &gt;3 days.</strong> Platform SLA automatically triggers escalations after 72 hours of inaction.</p>
+              </div>
+              <!-- Empty-state preview toggle -->
+              <button id="ma-notif-preview-empty" type="button" class="flex items-center gap-1.5 px-5 py-1.5 text-[11px] font-semibold text-[#777B8C] hover:text-[#25283B] cursor-pointer">
+                <span class="material-symbols-outlined text-sm">tune</span>Preview empty state
+              </button>
+              <!-- Alert cards -->
+              <div id="mula-admin-notif-list" class="px-4 pb-3 space-y-2.5 max-h-[420px] overflow-y-auto">
+                <div class="px-2 py-6 text-center text-xs text-[#777B8C]">Loading alerts...</div>
+              </div>
+              <div class="px-5 py-3 border-t border-slate-200 text-[10px] font-semibold text-[#777B8C]">
+                Updated: <span id="ma-notif-updated">Just Now</span>
               </div>
             </div>
           </div>
@@ -770,19 +790,137 @@ function renderNotifList() {
         }
       }).catch(() => {});
 
-      window.MulaAPI.request('/admin/proposals').then((props) => {
+      window.MulaAPI.request('/admin/proposals').then(async (props) => {
         const listEl = document.getElementById('mula-admin-notif-list');
         if (!listEl || !Array.isArray(props)) return;
-        const pending = props.filter(p => p.status === 'PENDING' || p.status === 'REVISION_REQUESTED');
-        if (!pending.length) {
-          listEl.innerHTML = '<div class="px-2 py-3 text-center text-[#777B8C]">All proposals reviewed.</div>';
-          return;
+
+        // Gather all alert types: proposals, org registrations, flagged volunteers
+        const alerts = [];
+        const now = Date.now();
+        const daysBetween = (iso) => {
+          if (!iso) return 0;
+          const t = new Date(iso.replace(' ', 'T')).getTime();
+          return isNaN(t) ? 0 : Math.floor((now - t) / 86400000);
+        };
+        const fmtWhen = (iso) => {
+          if (!iso) return '';
+          const d = new Date(iso.replace(' ', 'T'));
+          if (isNaN(d.getTime())) return iso;
+          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} AM`.replace(/(\d\d):(\d\d) AM/, (m, h, mi) => `${h}:${mi} ${Number(h) < 12 ? 'AM' : 'PM'}`);
+        };
+
+        (Array.isArray(props) ? props : []).filter(p => p.status === 'PENDING' || p.status === 'REVISION_REQUESTED').forEach(p => {
+          const days = daysBetween(p.submittedAt);
+          alerts.push({
+            type: 'PROGRAMME PROPOSAL', typeTone: 'bg-[#E5F7EF] text-[#236B4E]', icon: 'event_available',
+            iconTone: 'bg-white border border-slate-200 text-[#4A4E62]',
+            title: p.title, subtitle: p.ngoName,
+            when: fmtWhen(p.submittedAt), days,
+            href: `${base}/member3-admin-ngo/admin-proposal-review.html?id=${encodeURIComponent(p.proposalId)}`
+          });
+        });
+
+        try {
+          const ngos = await window.MulaAPI.request('/admin/ngos?status=PENDING');
+          (Array.isArray(ngos) ? ngos : []).forEach(n => {
+            const days = daysBetween(n.createdAt);
+            alerts.push({
+              type: 'ORGANISATION REGISTRATION', typeTone: 'bg-[#DCE8FF] text-[#455E8E]', icon: 'domain',
+              iconTone: 'bg-[#AFC8FF]/50 text-[#25283B]',
+              title: `${n.name} (ROS: ${n.rosNumber || '—'})`, subtitle: n.location || n.category || '',
+              when: fmtWhen(n.createdAt), days,
+              href: `${base}/member3-admin-ngo/admin-organisations.html`
+            });
+          });
+        } catch (e) { /* org alerts unavailable */ }
+
+        try {
+          const flagged = await window.MulaAPI.request('/governance/flagged');
+          (Array.isArray(flagged) ? flagged : []).forEach(f => {
+            const v = f.volunteer || {};
+            const days = daysBetween(v.joinedAt || v.createdAt);
+            alerts.push({
+              type: 'FLAGGED VOLUNTEER', typeTone: 'bg-[#FDECEC] text-[#A8384B]', icon: 'gavel',
+              iconTone: 'bg-[#F3C5DB]/50 text-[#7a2e4e]',
+              title: `${v.fullName || 'Volunteer'} (#${v.userId || '—'})`, subtitle: v.accountStatus || 'Under review',
+              when: fmtWhen(v.joinedAt || v.createdAt), days,
+              href: `${base}/member3-admin-ngo/admin-volunteer-management.html`
+            });
+          });
+        } catch (e) { /* governance alerts unavailable */ }
+
+        // Oldest pending first
+        alerts.sort((a, b) => b.days - a.days);
+
+        const pendingPill = document.getElementById('ma-notif-pending-pill');
+        const pendingCount = document.getElementById('ma-notif-pending-count');
+        const badgeEl = document.getElementById('mula-admin-notif-badge');
+        if (pendingPill && pendingCount) {
+          pendingCount.textContent = alerts.length;
+          pendingPill.classList.toggle('hidden', alerts.length === 0);
+          pendingPill.classList.toggle('flex', alerts.length > 0);
         }
-        listEl.innerHTML = pending.slice(0, 5).map(p => `
-          <a href="${base}/member3-admin-ngo/admin-proposal-review.html?id=${encodeURIComponent(p.proposalId)}" class="block p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="font-semibold text-[#25283B] truncate">${window.MulaAPI.escapeHtml(p.title)}</div>
-            <div class="text-[11px] text-[#777B8C]">${window.MulaAPI.escapeHtml(p.ngoName)} • ${p.status === 'PENDING' ? 'Pending Review' : 'Revision Requested'}</div>
-          </a>`).join('');
+        if (badgeEl) {
+          badgeEl.textContent = alerts.length;
+          badgeEl.classList.toggle('hidden', alerts.length === 0);
+        }
+
+        const cardHtml = (a) => {
+          const sla = a.days > 5 ? { label: `${a.days} days overdue`, tone: 'text-[#DC2626]' }
+            : a.days >= 3 ? { label: `${a.days} days pending`, tone: 'text-[#DC2626]' }
+            : { label: a.days <= 0 ? 'New' : `${a.days} day${a.days === 1 ? '' : 's'} pending`, tone: 'text-[#4A4E62]' };
+          const trunc = (s, n) => s && s.length > n ? s.slice(0, n) + '…' : (s || '');
+          return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-xl ${a.iconTone} flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-base">${a.icon}</span></span>
+              <div class="flex-1 min-w-0">
+                <span class="inline-block px-3 py-1 rounded-full ${a.typeTone} text-[10px] font-extrabold tracking-wide">${a.type}</span>
+                <div class="font-bold text-[13px] text-[#25283B] mt-1.5 truncate">${window.MulaAPI.escapeHtml(trunc(a.title, 34))}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4A4E62]"></span>
+                <span class="text-[11px] font-bold ${sla.tone}">${sla.label}</span>
+                <span class="material-symbols-outlined text-base text-[#777B8C]">check</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pl-12">
+              <span class="inline-flex items-center gap-1 text-[11px] text-[#777B8C]"><span class="material-symbols-outlined text-sm">schedule</span>${window.MulaAPI.escapeHtml(a.when)}</span>
+              <a href="${a.href}" class="text-xs font-bold text-[#455E8E] hover:underline">Review Now →</a>
+            </div>
+          </div>`;
+        };
+
+        listEl.innerHTML = alerts.length
+          ? alerts.slice(0, 8).map(cardHtml).join('')
+          : '<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-xs text-[#777B8C]">🎉 All clear — no pending tasks need your attention.</div>';
+
+        // Empty-state preview toggle
+        const previewBtn = document.getElementById('ma-notif-preview-empty');
+        if (previewBtn) {
+          previewBtn.onclick = () => {
+            const clearing = listEl.dataset.previewEmpty !== '1';
+            listEl.dataset.previewEmpty = clearing ? '1' : '0';
+            listEl.innerHTML = clearing
+              ? '<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-xs text-[#777B8C]">🎉 All clear — no pending tasks need your attention.</div>'
+              : alerts.slice(0, 8).map(cardHtml).join('');
+            previewBtn.firstChild?.textContent && 0;
+          };
+        }
+
+        // Mark all as read: dismiss unread dots (visual only) + refresh timestamp
+        const markBtn = document.getElementById('ma-notif-mark-read');
+        if (markBtn) {
+          markBtn.onclick = () => {
+            listEl.querySelectorAll('.bg-\\[\\#4A4E62\\].w-1\\.5').forEach(dot => dot.remove());
+            const upd = document.getElementById('ma-notif-updated');
+            if (upd) upd.textContent = 'Just Now';
+            window.MulaAPI.showToast('All notifications marked as read', 'success');
+          };
+        }
+        const closeBtn = document.getElementById('ma-notif-close');
+        if (closeBtn) closeBtn.onclick = () => document.getElementById('mula-admin-notif-menu')?.classList.add('hidden');
       }).catch(() => {});
     }
   }
