@@ -79,11 +79,11 @@
         <button type="button" onclick="saveReviewDraft()" class="px-4 py-2.5 rounded-full bg-[#EFE9FE] hover:bg-[#E4D9FD] text-[#3B3F54] text-xs font-bold cursor-pointer">
           Save as Draft
         </button>
-        <button type="button" onclick="openDecisionModal('REVISION_REQUESTED')" class="px-4 py-2.5 rounded-full bg-[#FDF4E7] hover:bg-[#FAE8CE] border border-[#F3D8B1] text-[#8A5A19] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+        <button id="bar-revise-btn" type="button" onclick="openDecisionModal('REVISION_REQUESTED')" class="px-4 py-2.5 rounded-full bg-[#FDF4E7] hover:bg-[#FAE8CE] border border-[#F3D8B1] text-[#8A5A19] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-[15px]">rate_review</span>
           <span>Request Revisions</span>
         </button>
-        <button type="button" onclick="openDecisionModal('REJECTED')" class="px-4 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FBD7D7] text-[#A8384B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+        <button id="bar-reject-btn" type="button" onclick="openDecisionModal('REJECTED')" class="px-4 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FBD7D7] text-[#A8384B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-[15px]">close</span>
           <span>Reject</span>
         </button>
@@ -91,7 +91,7 @@
           <span class="material-symbols-outlined text-[15px]">archive</span>
           <span id="bar-archive-label">Archive</span>
         </button>
-        <button type="button" onclick="openDecisionModal('APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+        <button id="bar-approve-btn" type="button" onclick="openDecisionModal('APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">check_circle</span>
           <span>Approve Proposal</span>
         </button>
@@ -304,6 +304,12 @@
         if (p.status === 'APPROVED') listingLink.classList.remove('hidden');
         else listingLink.classList.add('hidden');
       }
+      // Decision actions only apply to undecided proposals; APPROVED/REJECTED are final
+      const decided = p.status === 'APPROVED' || p.status === 'REJECTED';
+      [['bar-revise-btn'], ['bar-reject-btn'], ['bar-approve-btn']].forEach(([id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', decided);
+      });
     }
 
     function buildAttachments() {
