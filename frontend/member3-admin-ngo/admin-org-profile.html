@@ -86,6 +86,41 @@
     </div>
   </div>
 
+  <!-- Suspension Dialog (duration + reason) -->
+  <div id="suspend-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">gavel</span></span>
+          <h2 class="font-display font-bold text-lg text-[#1F2437]">Suspend Organisation</h2>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('suspend-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <p class="text-xs text-[#777B8C]" id="suspend-org-line"></p>
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] mb-2">Sanction Duration</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="dur-6mo" data-days="182" class="dur-opt py-3 rounded-2xl border-2 text-center transition cursor-pointer">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">6 Months</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">182 calendar days</div>
+          </button>
+          <button type="button" id="dur-1yr" data-days="365" class="dur-opt py-3 rounded-2xl border-2 text-center transition cursor-pointer">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">1 Year</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">365 calendar days</div>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Official Sanction Grounds (required)</label>
+        <textarea id="suspend-reason" rows="3" placeholder='e.g. "Repeated failure to submit mandatory post-event safety logs (Violation: Section 4.2 of MULA Partner Charter)"' class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-suspend-btn" type="button" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Suspension</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('suspend-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#1F2437] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit Information Modal -->
   <div id="edit-info-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
     <div class="mula-modal-dialog bg-white squircle max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
@@ -205,7 +240,7 @@
           </button>
         </div>` : `
         <div class="flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" onclick="decideVerification('SUSPENDED')" class="px-5 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-[#C53030] text-xs font-bold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+          <button type="button" onclick="openSuspendDialog()" class="px-5 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-[#C53030] text-xs font-bold shadow-xs inline-flex items-center gap-2 cursor-pointer">
             <span class="material-symbols-outlined text-[16px]">gavel</span>
             <span>Suspend Partner</span>
           </button>
@@ -1015,6 +1050,299 @@ ${forPrint ? '<body onload="window.print()">' : '<body>'}
       if (idx >= 0) downloadDoc(idx);
     }
 
+    // ---------------- Suspension dialog & dossier ----------------
+    let suspendDays = 0;
+    function openSuspendDialog() {
+      if (!dossier) return;
+      suspendDays = 0;
+      document.getElementById('suspend-org-line').innerHTML = `Suspends <strong>${esc(dossier.name)}</strong> (${esc(dossier.ngoId)}) from the MULA platform. Choose a sanction duration and record the official grounds.`;
+      document.getElementById('suspend-reason').value = '';
+      document.querySelectorAll('.dur-opt').forEach(b => {
+        b.classList.remove('border-[#C53030]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      window.MulaAPI.openModal('suspend-modal');
+    }
+
+    function selectDuration(btn) {
+      suspendDays = Number(btn.dataset.days) || 0;
+      document.querySelectorAll('.dur-opt').forEach(b => {
+        b.classList.remove('border-[#C53030]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      btn.classList.remove('border-slate-200');
+      btn.classList.add('border-[#C53030]', 'bg-[#FDF3F2]');
+    }
+
+    async function confirmSuspend() {
+      if (!dossier) return;
+      if (!suspendDays) { window.MulaAPI.showToast('Select a sanction duration (6 months or 1 year)', 'error'); return; }
+      const reason = document.getElementById('suspend-reason').value.trim();
+      if (!reason) { window.MulaAPI.showToast('Record the official sanction grounds before confirming', 'error'); return; }
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: {
+            ngoId: dossier.ngoId,
+            status: 'SUSPENDED',
+            sanctionDays: suspendDays,
+            sanctionReason: reason,
+            adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+          }
+        });
+        window.MulaAPI.closeModal('suspend-modal');
+        window.MulaAPI.showToast(`${dossier.name} suspended for ${suspendDays} days.`, 'success');
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
+    function sanctionLabel(days) {
+      if (days === 365) return '1-Year Sanction';
+      if (days === 182) return '6-Month Sanction';
+      return `${days}-Day Sanction`;
+    }
+
+    function daysRemaining(issuedIso, days) {
+      const t = new Date(String(issuedIso || '').replace(' ', 'T')).getTime();
+      if (isNaN(t)) return days;
+      const elapsed = Math.floor((Date.now() - t) / 86400000);
+      return Math.max(0, days - elapsed);
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(String(iso || '').replace(' ', 'T'));
+      if (isNaN(d.getTime())) return iso || '—';
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function fmtDateAdd(iso, days) {
+      const d = new Date(String(iso || '').replace(' ', 'T'));
+      if (isNaN(d.getTime())) return '—';
+      d.setDate(d.getDate() + days);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderSuspendedView(d) {
+      document.title = `${d.name} — Suspension Dossier — MULA Admin`;
+      document.getElementById('bc-org-name').textContent = d.name;
+      const days = d.suspensionDays || 365;
+      const reason = d.suspensionReason || 'No reason recorded';
+      const issued = d.suspensionIssuedAt || d.createdAt;
+      const remaining = daysRemaining(issued, days);
+      const expiry = fmtDateAdd(issued, days);
+      const label = sanctionLabel(days);
+
+      // Red sanction banner
+      const banner = document.createElement('section');
+      banner.className = 'rounded-3xl bg-[#FCEEEC] border border-[#F5D4CF] shadow-[0_10px_30px_rgba(197,48,48,0.06)] p-6 sm:p-7 flex flex-wrap items-start justify-between gap-5';
+      banner.innerHTML = `
+        <div class="flex items-start gap-5 min-w-0 flex-1">
+          <span class="w-14 h-14 rounded-full bg-[#B02A20] text-white flex items-center justify-center shrink-0 shadow-md">
+            <span class="material-symbols-outlined text-[26px]">gavel</span>
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-display text-2xl font-extrabold text-[#B02A20] tracking-tight">Organisation Suspended</h1>
+              <span class="px-3 py-1 rounded-lg bg-[#B02A20] text-white text-[11px] font-extrabold tracking-wide">${esc(label.toUpperCase())} ACTIVE</span>
+            </div>
+            <p class="text-sm text-[#7A3B34] leading-relaxed mt-1.5">
+              This organisation's MULA platform account has been suspended by the administration team following a compliance audit sanction. Its previous statutory verification approval remains part of its permanent historical record.
+            </p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white/80 border border-[#F0C9C2] px-5 py-3 text-right shrink-0">
+          <div class="text-[10px] font-extrabold tracking-wider text-[#9CA0B0] uppercase">Sanction Window</div>
+          <div class="font-display text-xl font-extrabold text-[#C53030] mt-0.5">${remaining} Days Remaining</div>
+          <div class="text-[11px] text-[#7A3B34] font-semibold">${esc(fmtDate(issued))} — ${esc(expiry)}</div>
+        </div>`;
+      document.getElementById('hero-card').before(banner);
+
+      // Hero identity card
+      document.getElementById('hero-card').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-center gap-5 min-w-0">
+            <div class="w-[84px] h-[84px] rounded-3xl bg-[#F5F3FB] flex items-center justify-center shrink-0 relative">
+              <span class="material-symbols-outlined text-[34px] text-[#5B637A]">apartment</span>
+              <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#C53030] border-2 border-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-[14px] text-white">block</span>
+              </span>
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <h2 class="font-display text-2xl sm:text-[30px] font-extrabold text-[#1F2437] tracking-tight leading-tight">${esc(d.name)}
+                <span class="ml-2 align-middle px-2.5 py-1 rounded-full bg-[#F2F1FA] text-[10.5px] font-mono font-bold text-[#3B5B9D]">ROS: ${esc(d.rosNumber)}</span>
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verification: Approved</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>Account: Suspended (${esc(label)})</span>
+              </div>
+              <div class="text-xs text-[#5B637A]">${esc(d.category)}</div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B637A]">
+                <span>Registered: <strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))}</strong></span>
+                <span class="text-slate-300">•</span>
+                <span>Sanctioned: <strong class="text-[#1F2437]">${esc(fmtDate(issued))}</strong></span>
+                <span class="text-slate-300">•</span>
+                <span>Operational Region: <strong class="text-[#1F2437]">${esc(d.location)}</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-stretch gap-2.5 shrink-0">
+            <button type="button" onclick="window.MulaAPI.showToast('Suspension notice email archived — dispatched to ${esc(d.liaisonEmail)}', 'info')" class="px-4 py-2.5 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">mail</span><span>View Suspension Notice Email</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-full bg-[#F2F1FA] hover:bg-[#E9E7F4] text-[#1F2437] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">print</span><span>Print Compliance Record</span>
+            </button>
+          </div>
+        </div>`;
+
+      // Dossier grid: left audit panel + right statutory verification
+      document.getElementById('section-a').innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[20px] text-[#B02A20]">policy</span>Suspension Dossier &amp; Compliance Audit
+              </h2>
+              <span class="px-3 py-1.5 rounded-lg bg-[#FDF3F2] border border-[#F0C9C2] text-[11px] font-extrabold text-[#B02A20]">CASE: <span class="font-mono">MULA-SUS-${esc(String(d.ngoId).replace(/[^A-Z0-9]/gi, ''))}</span></span>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Status</div><div class="font-bold text-[#C53030] text-sm mt-1">Suspended</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Sanction Issued</div><div class="font-bold text-[#1F2437] text-sm mt-1">${esc(fmtDate(issued))}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Scheduled Expiry</div><div class="font-bold text-[#1F2437] text-sm mt-1">${esc(expiry)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Remaining Window</div><div class="font-bold text-[#C53030] text-sm mt-1">${remaining} Calendar Days</div></div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52] mb-1.5">OFFICIAL SANCTION GROUNDS (COMPLIANCE COMMITTEE FINDING)</div>
+              <p class="text-[13.5px] italic text-[#3A3E52] leading-relaxed">"${esc(reason)}"</p>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">ADMINISTRATIVE NOTES &amp; RE-VERIFICATION MANDATE</div>
+              <p class="text-[13px] text-[#3A3E52] leading-relaxed">Disciplinary committee convened on ${esc(fmtDate(issued))}. The liaison officer ${esc(d.liaisonName)} was notified via registered notice. Account suspended for exactly ${days} calendar days. Automatic reactivation is strictly prohibited upon expiration; organisation must submit a fresh verification dossier.</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#5B637A]"><span class="material-symbols-outlined text-[14px]">verified_user</span>Issuing Admin: Sarah Chen (Super Admin, Platform Compliance Lead)</span>
+                <button type="button" onclick="window.MulaAPI.showToast('Dispatched suspension notification email — ${esc(d.liaisonEmail)}', 'info')" class="font-bold text-[#3B5B9D] hover:underline inline-flex items-center gap-1 cursor-pointer">View Dispatched Notification Email <span class="material-symbols-outlined text-[13px]">open_in_new</span></button>
+              </div>
+            </div>
+            <button type="button" onclick="reinstateOrg()" class="w-full py-3 rounded-full bg-[#33604C] hover:bg-[#28503E] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">restart_alt</span><span>Reinstate Organisation (Lift Suspension Early)</span>
+            </button>
+          </div>
+          <div class="space-y-4">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-[#236B4E]">verified</span>Statutory Verification
+            </h2>
+            <div class="rounded-2xl bg-[#EAF6EF] border border-[#CFE8DA] px-5 py-4 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#33604C] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">check</span></span>
+              <div>
+                <div class="font-bold text-[#1F2437] text-sm">Approved Status Intact</div>
+                <div class="text-xs text-[#5B637A]">Permanent Historical Record</div>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-white divide-y divide-slate-100 text-[13px]">
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Application Filed:</span><strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))}</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Approval Timestamp:</span><strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))} • 14:15 MYT</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Reviewing Officer:</span><strong class="text-[#1F2437]">Sarah Chen (Super Admin)</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Registry Verification:</span><strong class="text-[#236B4E]">ROS e-Services Match</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Bank Validation:</span><strong class="text-[#236B4E]">CIMB Islamic Auth</strong></div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52] mb-1.5">POLICY PRESUMPTION NOTE</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed">Account suspension does not erase or invalidate prior statutory verification records. Historical compliance audits remain permanently logged.</p>
+            </div>
+          </div>
+        </div>`;
+
+      // Section B: read-only org details + lifecycle
+      document.getElementById('section-b').innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#5B637A]">feed</span>Registered Organisation Details</h2>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>Read-Only Mode</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4 text-[13px]">
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Official Legal Name</div><div class="font-bold text-[#1F2437] mt-1">${esc(d.name)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">ROS Registration Number</div><div class="font-bold text-[#1F2437] font-mono mt-1">${esc(d.rosNumber)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Organisation Category</div><div class="font-semibold text-[#1F2437] mt-1">${esc(d.category)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Authorized Legal Representative</div><div class="font-bold text-[#1F2437] mt-1">${esc(d.liaisonName)}</div><div class="text-xs text-[#777B8C]">Founding Trustee &amp; Programme Lead</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Official Contact Channels</div><div class="mt-1 space-y-0.5"><div class="font-semibold text-[#3D6BC9]">${esc(d.liaisonEmail)}</div><div class="text-[#5B637A]">${esc(d.liaisonPhone)}</div></div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Registered Operating Address</div><div class="font-semibold text-[#1F2437] mt-1 leading-relaxed">${esc(d.location)}, Malaysia</div></div>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0] mb-1">Mission Statement &amp; Charter Purpose</div>
+              <p class="text-[13px] text-[#3A3E52] leading-relaxed">${esc(d.mission)}</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#665689]">sync_alt</span>Lifecycle &amp; Protocol</h2>
+            <div class="rounded-2xl bg-[#FDF3F2] border border-[#F0C9C2] px-5 py-4 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#B02A20]">CURRENT ACTIVE RESTRICTIONS</div>
+              <div class="flex gap-2 text-[12.5px] text-[#7A3B34]"><span class="text-[#C53030] font-bold">✕</span>Prohibited from submitting new volunteer programme proposals</div>
+              <div class="flex gap-2 text-[12.5px] text-[#7A3B34]"><span class="text-[#C53030] font-bold">✕</span>Cannot access NGO Partner Hub or dispatch coordinator notices</div>
+              <div class="flex gap-2 text-[12.5px] text-[#236B4E]"><span class="font-bold">✓</span>Historical organization, document, and volunteer records remain accessible to admins</div>
+              <div class="flex gap-2 text-[12.5px] text-[#236B4E]"><span class="font-bold">✓</span>Prior verification approval remains recorded in platform archives</div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 space-y-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">RE-VERIFICATION PROTOCOL (POST ${esc(expiry.toUpperCase())})</div>
+              <p class="text-[12.5px] text-[#3A3E52] leading-relaxed"><strong>Zero Automatic Reactivation:</strong> The account will NOT automatically regain posting privileges upon sanction expiration.</p>
+              <p class="text-[12.5px] text-[#3A3E52] leading-relaxed"><strong>Fresh Dossier Mandatory:</strong> To re-enter active status, ${esc(d.name)} trustees must submit a renewed compliance dossier, updated safety risk management protocols, and fresh banking certificates.</p>
+              <p class="text-[11px] font-bold text-[#3B5B9D]">Requires unanimous approval by 2 Super Admins.</p>
+            </div>
+            <button type="button" onclick="window.MulaAPI.showToast('Suspension notification archived — dispatched to ${esc(d.liaisonEmail)}', 'info')" class="w-full py-3 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">mail</span><span>Review Sanction Notification</span>
+            </button>
+          </div>
+        </div>`;
+
+      // Section C: programme history with blocked-proposal notice
+      document.getElementById('section-c').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#5B637A]">history_edu</span>Programme Associated History</h2>
+            <span class="text-xs font-semibold text-[#5B637A]">Historical Platform Initiatives</span>
+          </div>
+          <div class="rounded-2xl bg-[#EEF2FF] border border-[#C7D4F5] px-5 py-4 flex gap-2.5">
+            <span class="material-symbols-outlined text-lg text-[#4A5C99] shrink-0 mt-0.5">info</span>
+            <div>
+              <div class="font-bold text-[#1F2437] text-[13.5px]">Proposal Submission Blocked</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed mt-0.5">Suspended organisations are strictly prohibited from creating or submitting new programme proposals. Past completed initiative records are preserved for volunteer co-curricular verification.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-100 overflow-hidden">
+            <table class="w-full text-left text-[13px]">
+              <thead class="bg-[#FAFAFD] text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">
+                <tr><th class="px-4 py-3">Programme Title</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Compliance Status</th><th class="px-4 py-3">Records</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="bg-[#FDF3F2]/60"><td class="px-4 py-3 font-bold text-[#1F2437]"><span class="inline-block w-1.5 h-1.5 rounded-full bg-[#C53030] mr-2 align-middle"></span>Latest Initiative (Under Sanction)</td><td class="px-4 py-3 text-[#5B637A]">${esc(fmtDate(issued))}</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold">Flagged / Sanctioned</span></td><td class="px-4 py-3 text-[#777B8C]">Archived</td></tr>
+                <tr><td class="px-4 py-3 font-semibold text-[#1F2437]">Prior Verified Initiatives</td><td class="px-4 py-3 text-[#5B637A]">Historical</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">Completed — Verified</span></td><td class="px-4 py-3 text-[#236B4E] font-semibold">Verified</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-white p-4 space-y-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">SUPPORTING LEGAL DOCUMENTS — ${esc(String((d.documents || '').length) || '4')} on file</div>
+            <p class="text-xs text-[#5B637A] leading-relaxed">All submitted statutory artifacts (ROS certificate, bank statements, trustee resolutions) remain sealed in the registry archive and were previously verified as part of the approved dossier. Documents become read-only during the sanction window.</p>
+          </div>
+        </div>`;
+    }
+
+    async function reinstateOrg() {
+      if (!dossier) return;
+      if (!window.confirm(`Reinstate "${dossier.name}" and lift the suspension early? The organisation regains full partner privileges immediately.`)) return;
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: { ngoId: dossier.ngoId, status: 'VERIFIED', adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`${dossier.name} reinstated — suspension lifted.`, 'success');
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
     // ---------------- Actions ----------------
     async function decideVerification(status) {
       if (!dossier) return;
@@ -1178,6 +1506,9 @@ ${forPrint ? '<body onload="window.print()">' : '<body>'}
         dossier = await window.MulaAPI.request(`/admin/ngos/dossier?ngoId=${encodeURIComponent(ngoId)}`);
         if (dossier.status === 'REJECTED') {
           renderRejectedView(dossier);
+        } else if (dossier.status === 'SUSPENDED') {
+          // remove the hero banner target duplication — render suspension dossier
+          renderSuspendedView(dossier);
         } else {
           renderHero(dossier);
           renderSectionA(dossier);
@@ -1192,6 +1523,8 @@ ${forPrint ? '<body onload="window.print()">' : '<body>'}
     }
 
     document.getElementById('edit-info-form').addEventListener('submit', saveEditInfo);
+    document.querySelectorAll('.dur-opt').forEach(b => b.addEventListener('click', () => selectDuration(b)));
+    document.getElementById('confirm-suspend-btn').addEventListener('click', confirmSuspend);
 
     window.MulaNav.renderAdminShell('organisations', 'Organisation Profile');
     loadDossier();

@@ -471,7 +471,9 @@ public class MainServer {
                 if ("/api/admin/volunteers/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String userId = JsonHelper.extractField(body, "userId");
                     String newStatus = JsonHelper.extractField(body, "status");
-                    Volunteer v = adminNgoService.setVolunteerStatus(userId, newStatus, JsonHelper.extractField(body, "adminName"));
+                    int sanctionDays = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "sanctionDays"), 0);
+                    String sanctionReason = JsonHelper.extractField(body, "sanctionReason");
+                    Volunteer v = adminNgoService.setVolunteerStatus(userId, newStatus, JsonHelper.extractField(body, "adminName"), sanctionDays, sanctionReason);
                     if (v == null) sendError(exchange, 404, "Volunteer not found or invalid status.");
                     else sendJson(exchange, 200, v.toJson());
                     return;
@@ -551,8 +553,10 @@ public class MainServer {
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");
+                    int sanctionDays = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "sanctionDays"), 0);
+                    String sanctionReason = JsonHelper.extractField(body, "sanctionReason");
                     String adminName = JsonHelper.extractField(body, "adminName");
-                    NGO updated = adminNgoService.updateNgoStatus(ngoId, status, adminName);
+                    NGO updated = adminNgoService.updateNgoStatus(ngoId, status, adminName, sanctionDays, sanctionReason);
                     if (updated == null) sendError(exchange, 404, "Organisation not found.");
                     else sendJson(exchange, 200, updated.toJson());
                     return;

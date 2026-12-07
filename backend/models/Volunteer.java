@@ -22,6 +22,8 @@ public class Volunteer extends User {
     private String bookmarks;
     private String badgeTitle;
     private int reliabilityPercent;
+    // Suspension metadata: "durationDays|reason|issuedAt" (empty when not suspended)
+    private String suspensionMeta = "";
 
     public Volunteer(String userId, String fullName, String email, String passwordHash,
                      String accountStatus, String phone, String icNumber, String birthdate,
@@ -132,7 +134,8 @@ public class Volunteer extends User {
                 String.valueOf(onboardingComplete),
                 JsonHelper.sanitizePipe(bookmarks),
                 JsonHelper.sanitizePipe(badgeTitle),
-                String.valueOf(reliabilityPercent)
+                String.valueOf(reliabilityPercent),
+                JsonHelper.sanitizePipe(suspensionMeta)
         );
     }
 
@@ -163,8 +166,37 @@ public class Volunteer extends User {
                 + "\"bookmarks\":" + JsonHelper.stringArrayToJson(bookmarks) + ","
                 + "\"badgeTitle\":" + JsonHelper.jsonStr(getDisplayBadge()) + ","
                 + "\"reliabilityPercent\":" + reliabilityPercent + ","
+                + "\"suspensionDays\":" + getSanctionDays() + ","
+                + "\"suspensionReason\":" + JsonHelper.jsonStr(getSanctionReason()) + ","
+                + "\"suspensionIssuedAt\":" + JsonHelper.jsonStr(getSanctionIssuedAt()) + ","
                 + "\"dashboardRoute\":" + JsonHelper.jsonStr(getDashboardRoute())
                 + "}";
+    }
+
+    public String getSuspensionMeta() { return suspensionMeta; }
+    public void setSuspensionMeta(String meta) { this.suspensionMeta = meta == null ? "" : meta; }
+
+    public int getSanctionDays() {
+        if (suspensionMeta == null || suspensionMeta.isEmpty()) return 0;
+        int idx = suspensionMeta.indexOf('|');
+        try { return Integer.parseInt(suspensionMeta.substring(0, idx < 0 ? suspensionMeta.length() : idx)); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    public String getSanctionReason() {
+        if (suspensionMeta == null) return "";
+        int first = suspensionMeta.indexOf('|');
+        if (first < 0) return "";
+        int second = suspensionMeta.indexOf('|', first + 1);
+        return second < 0 ? suspensionMeta.substring(first + 1) : suspensionMeta.substring(first + 1, second);
+    }
+
+    public String getSanctionIssuedAt() {
+        if (suspensionMeta == null) return "";
+        int first = suspensionMeta.indexOf('|');
+        if (first < 0) return "";
+        int second = suspensionMeta.indexOf('|', first + 1);
+        return second < 0 ? "" : suspensionMeta.substring(second + 1);
     }
 
     public String getIcNumber() { return icNumber; }

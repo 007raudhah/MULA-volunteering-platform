@@ -70,6 +70,41 @@
     </section>
   </main>
 
+  <!-- Volunteer Suspension Dialog (3 weeks / 3 months + reason) -->
+  <div id="vol-suspend-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">block</span></span>
+          <h2 class="font-display font-bold text-lg text-[#1F2437]">Suspend Volunteer</h2>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('vol-suspend-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <p class="text-xs text-[#777B8C]" id="vol-suspend-org-line"></p>
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] mb-2">Suspension Duration</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" class="vol-dur-opt py-3 rounded-2xl border-2 border-slate-200 text-center transition cursor-pointer" data-days="21" onclick="selectVolDuration(this)">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">3 Weeks</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">21 calendar days</div>
+          </button>
+          <button type="button" class="vol-dur-opt py-3 rounded-2xl border-2 border-slate-200 text-center transition cursor-pointer" data-days="90" onclick="selectVolDuration(this)">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">3 Months</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">90 calendar days</div>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Reason for Suspension (required)</label>
+        <textarea id="vol-suspend-reason" rows="3" placeholder='e.g. "Repeated no-show at confirmed drives without cancellation (3 strikes)"' class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="confirmVolSuspend()" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Suspension</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('vol-suspend-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#1F2437] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Volunteer Detail Drawer -->
   <div id="vol-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
@@ -209,7 +244,7 @@
             <span class="material-symbols-outlined text-base">healing</span>Excuse One Strike
           </button>
           ${v.accountStatus !== 'SUSPENDED'
-            ? `<button data-act="suspend" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-[#FDECEC] text-[#A8384B] text-xs font-bold hover:bg-[#FBD5D9] cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">block</span>Suspend Account</button>`
+            ? `<button data-act="suspend" data-uid="${esc(v.userId)}" data-name="${esc(v.fullName)}" class="px-4 py-2 rounded-full bg-[#FDECEC] text-[#A8384B] text-xs font-bold hover:bg-[#FBD5D9] cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">block</span>Suspend Account</button>`
             : `<button data-act="activate" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-[#E5F7EF] text-[#236B4E] text-xs font-bold hover:bg-[#BCEBD8] cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">check_circle</span>Reactivate Account</button>`}
           ${v.accountStatus === 'FLAGGED'
             ? `<button data-act="activate" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-[#DCE8FF] text-[#3B5978] text-xs font-bold hover:bg-[#AFC8FF]/60 cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">flag</span>Clear Flag</button>`
@@ -259,6 +294,51 @@
       }
     }
 
+    // ===== Suspension dialog: 3-week / 3-month options + mandatory reason =====
+    let suspendUid = '';
+    let suspendDays = 0;
+    function openVolSuspend(userId, fullName) {
+      suspendUid = userId;
+      suspendDays = 0;
+      document.getElementById('vol-suspend-org-line').innerHTML =
+        `Suspends <strong>${window.MulaAPI.escapeHtml(fullName)}</strong> (${window.MulaAPI.escapeHtml(userId)}). Choose a sanction duration and record the reason — both are recorded in the audit log.`;
+      document.getElementById('vol-suspend-reason').value = '';
+      document.querySelectorAll('.vol-dur-opt').forEach(b => {
+        b.classList.remove('border-[#A8384B]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      window.MulaAPI.openModal('vol-suspend-modal');
+    }
+
+    function selectVolDuration(btn) {
+      suspendDays = Number(btn.dataset.days) || 0;
+      document.querySelectorAll('.vol-dur-opt').forEach(b => {
+        b.classList.remove('border-[#A8384B]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      btn.classList.remove('border-slate-200');
+      btn.classList.add('border-[#A8384B]', 'bg-[#FDF3F2]');
+    }
+
+    async function confirmVolSuspend() {
+      if (!suspendUid) return;
+      if (!suspendDays) { window.MulaAPI.showToast('Select a suspension duration (3 weeks or 3 months)', 'error'); return; }
+      const reason = document.getElementById('vol-suspend-reason').value.trim();
+      if (!reason) { window.MulaAPI.showToast('Record the reason for suspension before confirming', 'error'); return; }
+      try {
+        await window.MulaAPI.request('/admin/volunteers/status', {
+          method: 'POST',
+          body: { userId: suspendUid, status: 'SUSPENDED', sanctionDays: suspendDays, sanctionReason: reason, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`Account suspended for ${suspendDays} days.`, 'success');
+        window.MulaAPI.closeModal('vol-suspend-modal');
+        window.MulaAPI.closeModal('vol-modal');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
+
     async function load() {
       allVols = await window.MulaAPI.request('/admin/volunteers');
       if (!Array.isArray(allVols)) allVols = [];
@@ -276,7 +356,7 @@
         const act = actEl.getAttribute('data-act');
         const uid = actEl.getAttribute('data-uid');
         if (act === 'excuse') excuseStrike(uid);
-        else if (act === 'suspend') setStatus(uid, 'SUSPENDED');
+        else if (act === 'suspend') openVolSuspend(uid, actEl.getAttribute('data-name') || '');
         else if (act === 'activate') setStatus(uid, 'ACTIVE');
         else if (act === 'flag') setStatus(uid, 'FLAGGED');
         else if (act === 'unflag') setStatus(uid, 'ACTIVE');

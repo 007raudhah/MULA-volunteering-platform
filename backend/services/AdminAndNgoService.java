@@ -935,7 +935,7 @@ public class AdminAndNgoService {
      * POST /api/admin/volunteers/status — direct account status control
      * (SUSPEND / FLAG / ACTIVATE) with an audit trail.
      */
-    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName)
+    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName, int sanctionDays, String sanctionReason)
             throws DataPersistenceException {
         User u = fm.findUserById(userId);
         if (!(u instanceof Volunteer)) return null;
@@ -943,11 +943,25 @@ public class AdminAndNgoService {
         String norm = newStatus == null ? "" : newStatus.trim().toUpperCase();
         if (!"ACTIVE".equals(norm) && !"FLAGGED".equals(norm) && !"SUSPENDED".equals(norm)) return null;
         v.setAccountStatus(norm);
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            v.setSuspensionMeta(sanctionDays + "|" + (sanctionReason == null ? "No reason provided" : sanctionReason.trim()) + "|" + FileManager.nowIso());
+        } else if (!"SUSPENDED".equals(norm)) {
+            v.setSuspensionMeta("");
+        }
         fm.saveUsers();
+        String note = "Account set to " + norm + " for " + v.getFullName();
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            note += " (" + sanctionDays + "-day sanction" + (sanctionReason != null && !sanctionReason.trim().isEmpty() ? ": " + sanctionReason.trim() : "") + ")";
+        }
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
-                "VOLUNTEER_STATUS_" + norm, v.getUserId(),
-                "Account set to " + norm + " for " + v.getFullName());
+                "VOLUNTEER_STATUS_" + norm, v.getUserId(), note);
         return v;
+    }
+
+    /** Backwards-compatible overload for existing callers. */
+    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName)
+            throws DataPersistenceException {
+        return setVolunteerStatus(userId, newStatus, adminName, 0, null);
     }
 
     /**
@@ -1392,15 +1406,31 @@ public class AdminAndNgoService {
         return sb.toString();
     }
 
-    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName)
+    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName, int sanctionDays, String sanctionReason)
             throws DataPersistenceException {
         NGO n = fm.findNgoById(ngoId);
         if (n == null) return null;
-        n.setStatus(newStatus.toUpperCase());
+        String norm = newStatus == null ? "" : newStatus.trim().toUpperCase();
+        n.setStatus(norm);
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            n.setSuspensionMeta(sanctionDays + "|" + (sanctionReason == null ? "No reason provided" : sanctionReason.trim()) + "|" + FileManager.nowIso());
+        } else if (!"SUSPENDED".equals(norm)) {
+            n.setSuspensionMeta("");
+        }
         fm.saveNgos();
+        String note = "Updated " + n.getName() + " to " + norm;
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            note += " (" + sanctionDays + "-day sanction" + (sanctionReason != null && !sanctionReason.trim().isEmpty() ? ": " + sanctionReason.trim() : "") + ")";
+        }
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
-                "NGO_STATUS_" + newStatus.toUpperCase(), n.getNgoId(), "Updated " + n.getName() + " to " + newStatus);
+                "NGO_STATUS_" + norm, n.getNgoId(), note);
         return n;
+    }
+
+    /** Backwards-compatible overload for existing callers. */
+    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName)
+            throws DataPersistenceException {
+        return updateNgoStatus(ngoId, newStatus, adminName, 0, null);
     }
 
     /**
@@ -1608,7 +1638,10 @@ public class AdminAndNgoService {
             + "\"grounds\":" + groundsJson + ","
             + "\"investigatorNotes\":" + JsonHelper.jsonStr(investigatorNotes) + ","
             + "\"auditTrail\":" + auditTrailJson + ","
-            + "\"criticalFailures\":" + criticalFailures
+            + "\"criticalFailures\":" + criticalFailures + ","
+            + "\"suspensionDays\":" + n.getSanctionDays() + ","
+            + "\"suspensionReason\":" + JsonHelper.jsonStr(n.getSanctionReason()) + ","
+            + "\"suspensionIssuedAt\":" + JsonHelper.jsonStr(n.getSanctionIssuedAt())
             + "}";
     }
 }

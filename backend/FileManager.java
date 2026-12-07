@@ -122,7 +122,7 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 25);
+                String[] f = JsonHelper.splitPipe(line, 26);
                 if (userCount >= MAX_USERS) break;
                 if ("ADMIN".equalsIgnoreCase(f[1])) {
                     users[userCount++] = new Admin(
@@ -132,7 +132,7 @@ public class FileManager {
                             f[11].isEmpty() ? "Operations,Safety" : f[11]
                     );
                 } else {
-                    users[userCount++] = new Volunteer(
+                    Volunteer vol = new Volunteer(
                             f[0], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10],
                             f[11], f[12], JsonHelper.parseIntSafe(f[13], 20), f[14], f[15],
                             f[16], f[17], JsonHelper.parseIntSafe(f[18], 85),
@@ -140,6 +140,8 @@ public class FileManager {
                             JsonHelper.parseBoolSafe(f[21], false), f[22], f[23],
                             JsonHelper.parseIntSafe(f[24], 95)
                     );
+                    vol.setSuspensionMeta(f[25] == null ? "" : f[25]);
+                    users[userCount++] = vol;
                 }
             }
         } catch (IOException e) {
@@ -154,12 +156,14 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 13);
+                String[] f = JsonHelper.splitPipe(line, 14);
                 if (ngoCount >= MAX_NGOS) break;
-                ngos[ngoCount++] = new NGO(
+                NGO ngo = new NGO(
                         f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
                         JsonHelper.parseIntSafe(f[8], 80), f[9], f[10], f[11], f[12]
                 );
+                ngo.setSuspensionMeta(f[13] == null ? "" : f[13]);
+                ngos[ngoCount++] = ngo;
             }
         } catch (IOException e) {
             throw new DataPersistenceException("Failed loading ngos.txt", e);

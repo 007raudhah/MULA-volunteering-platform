@@ -17,6 +17,8 @@ public class NGO {
     private String mission;
     private String documents;
     private String createdAt;
+    // Suspension metadata: "durationDays|reason|issuedAt" (empty when not suspended)
+    private String suspensionMeta = "";
 
     public NGO(String ngoId, String name, String rosNumber, String liaisonName,
                String liaisonEmail, String liaisonPhone, String category, String status,
@@ -50,7 +52,8 @@ public class NGO {
                 JsonHelper.sanitizePipe(location),
                 JsonHelper.sanitizePipe(mission),
                 JsonHelper.sanitizePipe(documents),
-                JsonHelper.sanitizePipe(createdAt)
+                JsonHelper.sanitizePipe(createdAt),
+                JsonHelper.sanitizePipe(suspensionMeta)
         );
     }
 
@@ -68,7 +71,10 @@ public class NGO {
                 + "\"location\":" + JsonHelper.jsonStr(location) + ","
                 + "\"mission\":" + JsonHelper.jsonStr(mission) + ","
                 + "\"documents\":" + JsonHelper.stringArrayToJson(documents) + ","
-                + "\"createdAt\":" + JsonHelper.jsonStr(createdAt)
+                + "\"createdAt\":" + JsonHelper.jsonStr(createdAt) + ","
+                + "\"suspensionDays\":" + getSanctionDays() + ","
+                + "\"suspensionReason\":" + JsonHelper.jsonStr(getSanctionReason()) + ","
+                + "\"suspensionIssuedAt\":" + JsonHelper.jsonStr(getSanctionIssuedAt())
                 + "}";
     }
 
@@ -90,4 +96,28 @@ public class NGO {
     public String getMission() { return mission; }
     public String getDocuments() { return documents; }
     public String getCreatedAt() { return createdAt; }
+
+    public String getSuspensionMeta() { return suspensionMeta; }
+    public void setSuspensionMeta(String meta) { this.suspensionMeta = meta == null ? "" : meta; }
+
+    public int getSanctionDays() {
+        if (suspensionMeta.isEmpty()) return 0;
+        int idx = suspensionMeta.indexOf('|');
+        try { return Integer.parseInt(suspensionMeta.substring(0, idx < 0 ? suspensionMeta.length() : idx)); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    public String getSanctionReason() {
+        int first = suspensionMeta.indexOf('|');
+        if (first < 0) return "";
+        int second = suspensionMeta.indexOf('|', first + 1);
+        return second < 0 ? suspensionMeta.substring(first + 1) : suspensionMeta.substring(first + 1, second);
+    }
+
+    public String getSanctionIssuedAt() {
+        int first = suspensionMeta.indexOf('|');
+        if (first < 0) return "";
+        int second = suspensionMeta.indexOf('|', first + 1);
+        return second < 0 ? "" : suspensionMeta.substring(second + 1);
+    }
 }
