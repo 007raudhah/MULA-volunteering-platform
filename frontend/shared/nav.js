@@ -683,21 +683,18 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                       <span class="w-1.5 h-1.5 rounded-full bg-[#665689] shrink-0"></span>
                       <span>Programme Proposals</span>
                     </span>
-                    <span id="admin-nav-proposals-count" class="px-2.5 py-0.5 rounded-full bg-[#E8DDFD] text-[#665689] text-xs font-bold leading-tight">–</span>
                   </a>
                   <a href="${base}/member3-admin-ngo/admin-proposals.html?view=published" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'published' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
                     <span class="flex items-center gap-2.5">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
                       <span>Published Programmes</span>
                     </span>
-                    <span id="admin-nav-published-count" class="px-2.5 py-0.5 rounded-full bg-[#DCE8FF] text-[#455E8E] text-xs font-bold leading-tight">–</span>
                   </a>
                   <a href="${base}/member3-admin-ngo/admin-programme-directory.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'progdir' ? 'bg-[#F3EEFF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
                     <span class="flex items-center gap-2.5">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#665689] shrink-0"></span>
                       <span>Programme Directory</span>
                     </span>
-                    <span id="admin-nav-progdir-count" class="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-amber-700 text-xs font-bold leading-tight">–</span>
                   </a>
                 </div>
               </div>
@@ -722,7 +719,6 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
                       <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
                       <span>Volunteer Directory</span>
                     </span>
-                    <span id="admin-nav-voldir-count" class="px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-xs font-bold leading-tight">–</span>
                   </a>
                 </div>
               </div>
@@ -807,34 +803,9 @@ const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics'
     // Populate live sidebar counts & alert popover from Java backend
     if (window.MulaAPI) {
       window.MulaAPI.request('/admin/overview').then((ov) => {
-        const propEl = document.getElementById('admin-nav-proposals-count');
-        const pubEl = document.getElementById('admin-nav-published-count');
         const badgeEl = document.getElementById('mula-admin-notif-badge');
-        if (propEl && ov.pendingProposals !== undefined) propEl.textContent = ov.pendingProposals;
-        if (pubEl && ov.publishedProgrammes !== undefined) pubEl.textContent = ov.publishedProgrammes;
-        window.MulaAPI.request('/admin/volunteers').then((vols) => {
-          const volEl = document.getElementById('admin-nav-voldir-count');
-          const needsAttention = (Array.isArray(vols) ? vols : [])
-            .filter(v => v.accountStatus !== 'ACTIVE' || v.strikeCount > 0).length;
-          if (volEl && needsAttention >= 0) {
-            volEl.textContent = needsAttention;
-            volEl.classList.toggle('bg-[#FDECEC]', needsAttention > 0);
-            volEl.classList.toggle('text-[#A8384B]', needsAttention > 0);
-            volEl.classList.toggle('bg-slate-100', needsAttention === 0);
-            volEl.classList.toggle('text-[#777B8C]', needsAttention === 0);
-          }
-        }).catch(() => {});
-        window.MulaAPI.request('/admin/programme-directory').then((dir) => {
-          const dirEl = document.getElementById('admin-nav-progdir-count');
-          const pendingPrep = (Array.isArray(dir) ? dir : []).filter(p => p.prepStatus === 'NOT_SENT').length;
-          if (dirEl && pendingPrep >= 0) {
-            dirEl.textContent = pendingPrep;
-            dirEl.classList.toggle('bg-[#FEF3C7]', pendingPrep > 0);
-            dirEl.classList.toggle('text-amber-700', pendingPrep > 0);
-            dirEl.classList.toggle('bg-slate-100', pendingPrep === 0);
-            dirEl.classList.toggle('text-[#777B8C]', pendingPrep === 0);
-          }
-        }).catch(() => {});
+        
+        
         // Note: the notification badge is owned by the alerts builder below (single writer),
         // so it is NOT set here — avoids a race where /admin/overview overwrites the true count.
         if (!badgeEl) { /* badge element absent on this shell */ }
