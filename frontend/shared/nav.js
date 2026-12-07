@@ -550,6 +550,7 @@ function renderNotifList() {
     });
 
     const isProgGroupActive = activeKey === 'proposals' || activeKey === 'published';
+const isVolGroupActive = activeKey === 'governance' || activeKey === 'logistics';
 
     root.innerHTML = `
       <!-- Top Admin Bar (matching Programme Proposals design) -->
@@ -694,20 +695,35 @@ function renderNotifList() {
                 </div>
               </div>
 
-              <a href="${base}/member3-admin-ngo/admin-logistics.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[15px] transition ${activeKey === 'logistics' ? 'bg-[#BCEBD8]/70 text-[#234e41] font-semibold' : 'text-[#3A3E52] hover:bg-slate-50 font-semibold'}">
-                <span class="material-symbols-outlined text-[20px] ${activeKey === 'logistics' ? 'text-[#234e41]' : 'text-[#4A4E62]'}">how_to_reg</span>
-                <span>Registration Management</span>
-              </a>
-
               <a href="${base}/member3-admin-ngo/admin-organisations.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[15px] transition ${activeKey === 'organisations' ? 'bg-[#BCEBD8]/70 text-[#234e41] font-semibold' : 'text-[#3A3E52] hover:bg-slate-50 font-semibold'}">
                 <span class="material-symbols-outlined text-[20px] ${activeKey === 'organisations' ? 'text-[#234e41]' : 'text-[#4A4E62]'}">apartment</span>
                 <span>Organisation Management</span>
               </a>
 
-              <a href="${base}/member3-admin-ngo/admin-volunteer-management.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[15px] transition ${activeKey === 'governance' ? 'bg-[#BCEBD8]/70 text-[#234e41] font-semibold' : 'text-[#3A3E52] hover:bg-slate-50 font-semibold'}">
-                <span class="material-symbols-outlined text-[20px] ${activeKey === 'governance' ? 'text-[#234e41]' : 'text-[#4A4E62]'}">groups</span>
-                <span>Volunteer Management</span>
-              </a>
+              <!-- Volunteer Management Accordion -->
+              <div>
+                <button id="mula-admin-vol-toggle" type="button" aria-expanded="true" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[15px] font-semibold transition cursor-pointer ${isVolGroupActive ? 'text-[#25283B] bg-slate-50/90' : 'text-[#3A3E52] hover:bg-slate-50'}">
+                  <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[20px] text-[#4A4E62]">groups</span>
+                    <span>Volunteer Management</span>
+                  </span>
+                  <span id="mula-admin-vol-chevron" class="material-symbols-outlined text-[18px] text-[#777B8C] transition-transform">expand_less</span>
+                </button>
+                <div id="mula-admin-vol-submenu" class="mt-1.5 ml-5 pl-4 border-l border-slate-200 space-y-1">
+                  <a href="${base}/member3-admin-ngo/admin-volunteer-management.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'governance' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
+                    <span class="flex items-center gap-2.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
+                      <span>Volunteers & Appeals</span>
+                    </span>
+                  </a>
+                  <a href="${base}/member3-admin-ngo/admin-logistics.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[14px] transition ${activeKey === 'logistics' ? 'bg-[#EEF4FF] text-[#25283B] font-semibold' : 'text-[#4A4E62] hover:bg-slate-50 font-medium'}">
+                    <span class="flex items-center gap-2.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#455E8E] shrink-0"></span>
+                      <span>Registration Management</span>
+                    </span>
+                  </a>
+                </div>
+              </div>
             </nav>
           </div>
         </aside>
@@ -737,6 +753,16 @@ function renderNotifList() {
       const hidden = progSub.classList.toggle('hidden');
       progToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
       if (progChev) progChev.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    const volToggle = document.getElementById('mula-admin-vol-toggle');
+    const volSub = document.getElementById('mula-admin-vol-submenu');
+    const volChev = document.getElementById('mula-admin-vol-chevron');
+    volToggle?.addEventListener('click', () => {
+      if (!volSub) return;
+      const hidden = volSub.classList.toggle('hidden');
+      volToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      if (volChev) volChev.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
     });
 
     const notifBtn = document.getElementById('mula-admin-notif-btn');
