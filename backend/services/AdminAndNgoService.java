@@ -236,9 +236,12 @@ public class AdminAndNgoService {
     public String getProposalsJson(String statusFilter) {
         StringBuilder sb = new StringBuilder("[");
         int count = 0;
+        boolean archivedView = "ARCHIVED".equalsIgnoreCase(statusFilter);
         for (int i = 0; i < fm.proposalCount; i++) {
             Proposal p = fm.proposals[i];
+            if (p.isArchived() != archivedView) continue;
             if (statusFilter != null && !statusFilter.isEmpty() && !"ALL".equalsIgnoreCase(statusFilter)
+                    && !"ARCHIVED".equalsIgnoreCase(statusFilter)
                     && !p.getStatus().equalsIgnoreCase(statusFilter)) {
                 continue;
             }
@@ -1170,6 +1173,24 @@ public class AdminAndNgoService {
                 + "\"programmes\":" + progRows.toString() + ","
                 + "\"sentSummaries\":" + sentJson.toString()
                 + "}";
+    }
+
+    /**
+     * POST /api/admin/proposals/archive — archives a rejected (or any decided)
+     * proposal so it leaves the active pipeline but stays queryable in the
+     * ARCHIVED view. Toggle: archiving an archived proposal restores it.
+     */
+    public synchronized Proposal archiveProposal(String proposalId, String adminName)
+            throws DataPersistenceException {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return null;
+        boolean newState = !p.isArchived();
+        p.setArchived(newState);
+        fm.saveProposals();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                newState ? "PROPOSAL_ARCHIVED" : "PROPOSAL_RESTORED", p.getProposalId(),
+                (newState ? "Archived" : "Restored") + " proposal '" + p.getTitle() + "' (" + p.getStatus() + ")");
+        return p;
     }
 
     /**

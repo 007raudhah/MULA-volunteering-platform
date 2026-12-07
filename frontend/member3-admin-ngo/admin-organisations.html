@@ -76,6 +76,7 @@
             <option value="PENDING">Pending Verification</option>
             <option value="SUSPENDED">Audit Sanctioned</option>
             <option value="REJECTED">Rejected</option>
+            <option value="ARCHIVED">Archived</option>
           </select>
           <select id="acct-select" class="px-3.5 py-2.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#1F2437] cursor-pointer">
             <option value="ALL">All Account Statuses</option>
@@ -321,7 +322,8 @@
         { key: 'ALL', label: `All Records (${total})` },
         { key: 'PENDING', label: `Needs Review (${pending})` },
         { key: 'VERIFIED', label: `Verified (${verified})` },
-        { key: 'SUSPENDED', label: `Suspended (${suspended})` }
+        { key: 'SUSPENDED', label: `Suspended (${suspended})` },
+        { key: 'ARCHIVED', label: `Archived (${allNgos.filter(n => n.status === 'ARCHIVED').length})` }
       ];
       document.getElementById('org-tabs').innerHTML = tabs.map(t => {
         const active = statusTab === t.key;
@@ -356,6 +358,7 @@
       if (status === 'PENDING') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">schedule</span>Pending Verification</span>`;
       if (status === 'SUSPENDED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">gavel</span>Audit Sanctioned</span>`;
       if (status === 'REJECTED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">warning</span>Rejected</span>`;
+      if (status === 'ARCHIVED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200 text-[#4A4E62] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">archive</span>Archived</span>`;
       return `<span class="px-3 py-1 rounded-full bg-slate-100 text-[#4A4E62] text-[11px] font-bold">${esc(status)}</span>`;
     }
 
@@ -500,6 +503,7 @@
             <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','VERIFIED')" class="px-4 py-2 rounded-full bg-[#236B4E] text-white text-xs font-bold cursor-pointer">Mark Verified</button>
             <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','SUSPENDED')" class="px-4 py-2 rounded-full bg-amber-500 text-white text-xs font-bold cursor-pointer">Suspend Partner</button>
             <button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','REJECTED')" class="px-4 py-2 rounded-full bg-[#C53030] text-white text-xs font-bold cursor-pointer">Reject Application</button>
+            ${(n.status === 'REJECTED' || n.status === 'ARCHIVED') ? `<button type="button" onclick="updateNgoStatus('${esc(n.ngoId)}','${n.status === 'ARCHIVED' ? 'REJECTED' : 'ARCHIVED'}')" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-[#4A4E62] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">${n.status === 'ARCHIVED' ? 'unarchive' : 'archive'}</span>${n.status === 'ARCHIVED' ? 'Restore' : 'Archive'}</button>` : ''}
           </div>
           <a href="./ngo-profile.html?id=${encodeURIComponent(n.ngoId)}" class="text-xs font-bold text-[#3B5B9D] hover:underline">Public Profile →</a>
         </div>

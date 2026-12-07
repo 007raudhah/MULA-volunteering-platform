@@ -426,6 +426,13 @@ public class MainServer {
                     else sendJson(exchange, 200, restored.toJson(100));
                     return;
                 }
+                if ("/api/admin/proposals/archive".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    Proposal p = adminNgoService.archiveProposal(proposalId, JsonHelper.extractField(body, "adminName"));
+                    if (p == null) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, p.toJson());
+                    return;
+                }
                 if ("/api/admin/proposals/decide".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String proposalId = JsonHelper.extractField(body, "proposalId");
                     String decision = JsonHelper.extractField(body, "decision");

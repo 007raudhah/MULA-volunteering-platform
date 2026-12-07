@@ -255,13 +255,15 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 18);
+                // Backward-compatible: legacy 18-column rows; column 19 = archived flag
+                String[] f = JsonHelper.splitPipe(line, 19);
                 if (proposalCount >= MAX_PROPOSALS) break;
                 proposals[proposalCount++] = new Proposal(
                         f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
                         JsonHelper.parseIntSafe(f[8], 30), f[9],
                         JsonHelper.parseIntSafe(f[10], 85), f[11], f[12], f[13],
-                        f[14], f[15], f[16], f[17]
+                        f[14], f[15], f[16], f[17],
+                        JsonHelper.parseBoolSafe(f[18], false)
                 );
             }
         } catch (IOException e) {
@@ -391,7 +393,7 @@ public class FileManager {
     public synchronized void saveProposals() throws DataPersistenceException {
         File file = resolveFile("proposals.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# proposalId|ngoId|ngoName|title|category|hub|venue|eventDate|quota|status|aiRiskScore|aiRiskLevel|aiFlags|safetyPermits|volunteerDuties|logisticsSummary|submittedAt|decisionNotes");
+            bw.write("# proposalId|ngoId|ngoName|title|category|hub|venue|eventDate|quota|status|aiRiskScore|aiRiskLevel|aiFlags|safetyPermits|volunteerDuties|logisticsSummary|submittedAt|decisionNotes|archived");
             bw.newLine();
             for (int i = 0; i < proposalCount; i++) {
                 bw.write(proposals[i].toPipeString());

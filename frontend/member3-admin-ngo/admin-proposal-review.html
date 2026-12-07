@@ -87,6 +87,10 @@
           <span class="material-symbols-outlined text-[15px]">close</span>
           <span>Reject</span>
         </button>
+        <button id="bar-archive-btn" type="button" class="hidden px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#4A4E62] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-[15px]">archive</span>
+          <span id="bar-archive-label">Archive</span>
+        </button>
         <button type="button" onclick="openDecisionModal('APPROVED')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">check_circle</span>
           <span>Approve Proposal</span>
@@ -812,6 +816,27 @@
       }
       proposalId = proposal.proposalId;
       ngo = (ngos || []).find(n => n.ngoId === proposal.ngoId) || null;
+
+      // Archive button: visible once REJECTED (or already archived)
+      const archBtn = document.getElementById('bar-archive-btn');
+      if (archBtn) {
+        const isRelevant = proposal.status === 'REJECTED' || proposal.archived;
+        archBtn.classList.toggle('hidden', !isRelevant);
+        document.getElementById('bar-archive-label').textContent = proposal.archived ? 'Restore' : 'Archive';
+        archBtn.querySelector('.material-symbols-outlined').textContent = proposal.archived ? 'unarchive' : 'archive';
+        archBtn.onclick = async () => {
+          try {
+            await window.MulaAPI.request('/admin/proposals/archive', {
+              method: 'POST',
+              body: { proposalId, adminName: 'Sarah Chen (Super Admin)' }
+            });
+            window.MulaAPI.showToast('Archive updated.', 'success');
+            await loadData();
+          } catch (e) {
+            window.MulaAPI.showToast(e.message, 'error');
+          }
+        };
+      }
 
       try {
         const saved = JSON.parse(localStorage.getItem('mula_review_draft_' + proposal.proposalId) || 'null');
