@@ -53,7 +53,11 @@ public class Admin extends User {
                 "true",
                 "",
                 JsonHelper.sanitizePipe(adminTitle),
-                JsonHelper.sanitizePipe(totpCode)
+                JsonHelper.sanitizePipe(totpCode),
+                "",
+                "",
+                "",
+                ""
         );
     }
 

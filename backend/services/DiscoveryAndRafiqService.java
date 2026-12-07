@@ -90,9 +90,18 @@ public class DiscoveryAndRafiqService {
                 }
             }
         }
-        if (preferredHub != null && !preferredHub.isEmpty()
-                && programme.getHub().equalsIgnoreCase(preferredHub.trim())) {
-            score += 9;
+        if (preferredHub != null && !preferredHub.isEmpty()) {
+            // preferredHub may hold multiple comma-separated hubs from onboarding;
+            // plain-array scan (no Java Collections) matching any selected hub
+            String[] hubs = preferredHub.split(",");
+            for (int i = 0; i < hubs.length; i++) {
+                String hub = hubs[i].trim();
+                if (hub.isEmpty()) continue;
+                if (programme.getHub().equalsIgnoreCase(hub)) {
+                    score += 9;
+                    break;
+                }
+            }
         }
         if (programme.isVerified()) {
             score += 3;

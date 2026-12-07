@@ -22,6 +22,12 @@ public class Volunteer extends User {
     private String bookmarks;
     private String badgeTitle;
     private int reliabilityPercent;
+    private String emergencyContact;
+    private String emergencyContactName;
+    private String emergencyContactRelation;
+    private String bio;
+    private String skills;
+    private String notificationPrefs;
 
     public Volunteer(String userId, String fullName, String email, String passwordHash,
                      String accountStatus, String phone, String icNumber, String birthdate,
@@ -29,6 +35,20 @@ public class Volunteer extends User {
                      int travelRadiusKm, String availability, String dietaryPref, String allergies,
                      String dietaryNotes, int synergyScore, int strikeCount, int totalHours,
                      boolean onboardingComplete, String bookmarks, String badgeTitle, int reliabilityPercent) {
+        this(userId, fullName, email, passwordHash, accountStatus, phone, icNumber, birthdate,
+                ageBracket, tshirtSize, interests, preferredHub, travelRadiusKm, availability,
+                dietaryPref, allergies, dietaryNotes, synergyScore, strikeCount, totalHours,
+                onboardingComplete, bookmarks, badgeTitle, reliabilityPercent,
+                "", "", "", "recs=true,confirm=true,waitlist=true,pdpa=true");
+    }
+
+    public Volunteer(String userId, String fullName, String email, String passwordHash,
+                     String accountStatus, String phone, String icNumber, String birthdate,
+                     String ageBracket, String tshirtSize, String interests, String preferredHub,
+                     int travelRadiusKm, String availability, String dietaryPref, String allergies,
+                     String dietaryNotes, int synergyScore, int strikeCount, int totalHours,
+                     boolean onboardingComplete, String bookmarks, String badgeTitle, int reliabilityPercent,
+                     String emergencyContact, String bio, String skills, String notificationPrefs) {
         super(userId, "VOLUNTEER", fullName, email, passwordHash, accountStatus, phone);
         this.icNumber = icNumber;
         this.birthdate = birthdate;
@@ -48,6 +68,14 @@ public class Volunteer extends User {
         this.bookmarks = bookmarks;
         this.badgeTitle = badgeTitle;
         this.reliabilityPercent = reliabilityPercent;
+        this.emergencyContact = emergencyContact == null ? "" : emergencyContact;
+        this.emergencyContactName = "";
+        this.emergencyContactRelation = "";
+        this.bio = bio == null ? "" : bio;
+        this.skills = skills == null ? "" : skills;
+        this.notificationPrefs = (notificationPrefs == null || notificationPrefs.isEmpty())
+                ? "recs=true,confirm=true,waitlist=true,pdpa=true"
+                : notificationPrefs;
     }
 
     @Override
@@ -58,7 +86,7 @@ public class Volunteer extends User {
         if (!onboardingComplete) {
             return "/member2-account/onboarding.html";
         }
-        return "/member1-discovery/explore.html";
+        return "/member2-account/dashboard.html";
     }
 
     @Override
@@ -132,7 +160,13 @@ public class Volunteer extends User {
                 String.valueOf(onboardingComplete),
                 JsonHelper.sanitizePipe(bookmarks),
                 JsonHelper.sanitizePipe(badgeTitle),
-                String.valueOf(reliabilityPercent)
+                String.valueOf(reliabilityPercent),
+                JsonHelper.sanitizePipe(emergencyContact),
+                JsonHelper.sanitizePipe(emergencyContactName),
+                JsonHelper.sanitizePipe(emergencyContactRelation),
+                JsonHelper.sanitizePipe(bio),
+                JsonHelper.sanitizePipe(skills),
+                JsonHelper.sanitizePipe(notificationPrefs)
         );
     }
 
@@ -163,6 +197,12 @@ public class Volunteer extends User {
                 + "\"bookmarks\":" + JsonHelper.stringArrayToJson(bookmarks) + ","
                 + "\"badgeTitle\":" + JsonHelper.jsonStr(getDisplayBadge()) + ","
                 + "\"reliabilityPercent\":" + reliabilityPercent + ","
+                + "\"emergencyContact\":" + JsonHelper.jsonStr(emergencyContact) + ","
+                + "\"emergencyContactName\":" + JsonHelper.jsonStr(emergencyContactName) + ","
+                + "\"emergencyContactRelation\":" + JsonHelper.jsonStr(emergencyContactRelation) + ","
+                + "\"bio\":" + JsonHelper.jsonStr(bio) + ","
+                + "\"skills\":" + JsonHelper.jsonStr(skills) + ","
+                + "\"notificationPrefs\":" + JsonHelper.jsonStr(notificationPrefs) + ","
                 + "\"dashboardRoute\":" + JsonHelper.jsonStr(getDashboardRoute())
                 + "}";
     }
@@ -203,4 +243,16 @@ public class Volunteer extends User {
     public void setBadgeTitle(String badgeTitle) { this.badgeTitle = badgeTitle; }
     public int getReliabilityPercent() { return reliabilityPercent; }
     public void setReliabilityPercent(int reliabilityPercent) { this.reliabilityPercent = reliabilityPercent; }
+    public String getEmergencyContact() { return emergencyContact; }
+    public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact == null ? "" : emergencyContact; }
+    public String getEmergencyContactName() { return emergencyContactName; }
+    public void setEmergencyContactName(String emergencyContactName) { this.emergencyContactName = emergencyContactName == null ? "" : emergencyContactName; }
+    public String getEmergencyContactRelation() { return emergencyContactRelation; }
+    public void setEmergencyContactRelation(String emergencyContactRelation) { this.emergencyContactRelation = emergencyContactRelation == null ? "" : emergencyContactRelation; }
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio == null ? "" : bio; }
+    public String getSkills() { return skills; }
+    public void setSkills(String skills) { this.skills = skills == null ? "" : skills; }
+    public String getNotificationPrefs() { return notificationPrefs; }
+    public void setNotificationPrefs(String notificationPrefs) { this.notificationPrefs = notificationPrefs == null ? "" : notificationPrefs; }
 }

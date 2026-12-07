@@ -15,76 +15,211 @@
 
   <main class="relative z-10 max-w-xl mx-auto px-4 py-12">
     <div class="glass-card squircle p-6 sm:p-8 space-y-6">
-      <div class="text-center space-y-1">
-        <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">.edu.my Verified Student Portal</span>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] pt-1">Welcome to MULA</h1>
-        <p class="text-xs text-[#777B8C]">Sign in, register your university email, or recover your password.</p>
-      </div>
 
-      <!-- Mode Tabs -->
-      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100">
-        <button data-tab="login" class="auth-tab py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer">Log In</button>
-        <button data-tab="signup" class="auth-tab py-2 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer">Sign Up</button>
-        <button data-tab="reset" class="auth-tab py-2 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer">Reset Password</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold mb-1">Student Email (.edu.my)</label>
-          <input id="login-email" type="email" required value="nicole.tan@student.um.edu.my" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+      <!-- ===================== SIGN UP (Stitch registration design) ===================== -->
+      <section id="signup-section" class="space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#BCEBD8]/50 text-[#234e41] text-xs font-bold">🌱 Empowering Malaysian Youth</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] pt-1">Create Your MULA Account</h1>
+          <p class="text-xs text-[#777B8C] max-w-sm mx-auto">Join over <b class="text-[#25283B]">2,500+</b> student changemakers and unlock AI-powered volunteering matching across Malaysia.</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Password</label>
-          <input id="login-password" type="password" required value="Mula2026!" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Sign In to MULA</button>
 
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <div class="text-[11px] font-bold text-[#777B8C]">Quick Demo Accounts (Password: <code>Mula2026!</code>):</div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="quickLogin('nicole.tan@student.um.edu.my')" class="px-3 py-1.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold cursor-pointer">Nicole (Active)</button>
-            <button type="button" onclick="quickLogin('danial.hakim@student.taylors.edu.my')" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer">Danial (Flagged)</button>
-            <button type="button" onclick="quickLogin('aina.sofea@student.upm.edu.my')" class="px-3 py-1.5 rounded-full bg-red-100 text-red-700 text-xs font-bold cursor-pointer">Aina (Suspended)</button>
+        <!-- Social sign-up (coming soon) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="socialComingSoon('Google')" class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-[#25283B] hover:bg-slate-50 cursor-pointer">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            Sign up with Google
+          </button>
+          <button type="button" onclick="socialComingSoon('Apple')" class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-[#25283B] hover:bg-slate-50 cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#000"><path d="M16.4 12.9c0-3 2.5-4.4 2.6-4.5-1.4-2-3.6-2.3-4.3-2.3-1.9-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 0-3.9 1.2-4.9 3-2.1 3.6-.5 9 1.5 11.9 1 1.4 2.2 3 3.7 3 1.5-.1 2.1-1 3.9-1s2.3 1 3.9.9c1.6 0 2.7-1.4 3.7-2.8 1.2-1.7 1.6-3.3 1.7-3.4-.1-.1-3.3-1.3-3.4-4.9zM13.5 4.4c.8-1 1.4-2.4 1.2-3.9-1.2.1-2.7.8-3.6 1.9-.8.9-1.5 2.4-1.3 3.8 1.4.1 2.8-.7 3.7-1.8z"/></svg>
+            Sign up with Apple
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-[11px] text-[#777B8C] font-semibold">or register with email</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <form id="signup-form" class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-[#25283B]">Full Name</label>
+              <span class="text-[10px] text-[#777B8C]">Official Malaysian ID Name</span>
+            </div>
+            <input id="su-name" type="text" required placeholder="e.g. Sarah Aliyah binti Razak" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#AFC8FF]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-[#25283B]">Email Address</label>
+              <span class="text-[10px] text-[#455E8E] font-semibold">🎓 .edu.my preferred</span>
+            </div>
+            <input id="su-email" type="email" required placeholder="sarah.razak@siswa.um.edu.my" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#AFC8FF]" />
+            <p class="text-[10px] text-[#777B8C] mt-1">Any valid email domain works — university domains auto-unlock verified student community credentials.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#25283B] mb-1">Password</label>
+            <div class="relative">
+              <input id="su-pass" type="password" required placeholder="Create a strong password" class="w-full px-4 py-2.5 pr-11 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#AFC8FF]" />
+              <button type="button" data-toggle="su-pass" class="pass-toggle absolute right-3 top-1/2 -translate-y-1/2 text-[#777B8C] hover:text-[#25283B] cursor-pointer" aria-label="Toggle password visibility">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="text-[11px] text-[#777B8C] mt-1.5">Security rating: <span id="strength-label" class="font-semibold">Pending</span></div>
+            <div class="mt-1.5 grid grid-cols-3 gap-1">
+              <div id="seg-1" class="h-1 rounded-full bg-slate-100 transition-all"></div>
+              <div id="seg-2" class="h-1 rounded-full bg-slate-100 transition-all"></div>
+              <div id="seg-3" class="h-1 rounded-full bg-slate-100 transition-all"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <span id="req-len" class="req text-[11px] text-[#777B8C] flex items-center gap-1"><span class="req-dot inline-block w-2.5 h-2.5 rounded-full border border-[#777B8C]"></span>8+ chars</span>
+              <span id="req-num" class="req text-[11px] text-[#777B8C] flex items-center gap-1"><span class="req-dot inline-block w-2.5 h-2.5 rounded-full border border-[#777B8C]"></span>1+ number</span>
+              <span id="req-sym" class="req text-[11px] text-[#777B8C] flex items-center gap-1"><span class="req-dot inline-block w-2.5 h-2.5 rounded-full border border-[#777B8C]"></span>1+ symbol</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#25283B] mb-1">Confirm Password</label>
+            <div class="relative">
+              <input id="su-pass2" type="password" required placeholder="Repeat your password" class="w-full px-4 py-2.5 pr-11 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#AFC8FF]" />
+              <button type="button" data-toggle="su-pass2" class="pass-toggle absolute right-3 top-1/2 -translate-y-1/2 text-[#777B8C] hover:text-[#25283B] cursor-pointer" aria-label="Toggle confirm password visibility">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p id="match-msg" class="text-[11px] mt-1 hidden"></p>
+          </div>
+
+          <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+            <input id="su-pdpa" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#25283B] cursor-pointer" />
+            <span class="text-[11px] text-[#777B8C] leading-relaxed">I agree to MULA's <a href="#" class="font-bold text-[#455E8E] underline">Terms of Service</a> and acknowledge the <a href="#" class="font-bold text-[#455E8E] underline">Privacy Policy</a> governing personal data under Malaysia PDPA.</span>
+          </label>
+
+          <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer hover:opacity-90">Create Account &amp; Continue →</button>
+
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#CBB8F2]/15">
+            <span class="text-lg leading-none">✨</span>
+            <p class="text-[11px] text-[#4e3e70] leading-relaxed"><b>Next: email verification, then the 5-step profile setup.</b><br/>Confirm your inbox with a one-time code, then train MULA AI on your preferred causes (e.g. Flood Relief, STEM Outreach, Wildlife), personal skills, and availability.</p>
+          </div>
+
+          <p class="text-center text-xs text-[#777B8C]">Already have an account? <a href="#" id="link-signin" class="font-bold text-[#25283B] underline cursor-pointer">Sign In</a></p>
+        </form>
+      </section>
+
+      <!-- ===================== EMAIL OTP VERIFICATION (Stitch OTP design) ===================== -->
+      <section id="otp-section" class="hidden space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#3a5383] text-xs font-bold">🔒 Email Verification</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Verify Your Email</h1>
+          <p class="text-xs text-[#777B8C] max-w-sm mx-auto">We've sent a one-time verification code to your registered email address. Enter the code below to confirm your identity.</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 p-3 rounded-2xl bg-[#ececff]/70">
+          <span class="text-[#3a5383]">📧</span>
+          <div class="text-xs">
+            <div class="text-[#777B8C]">Verification code for:</div>
+            <div id="otp-email" class="font-bold text-[#25283B]">—</div>
           </div>
         </div>
-      </form>
 
-      <!-- Sign Up Form -->
-      <form id="signup-form" class="hidden space-y-4">
-        <div>
-          <label class="block text-xs font-bold mb-1">Full Name (as per IC / Student Card)</label>
-          <input id="su-name" type="text" required placeholder="e.g. Amirul Hakimi" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-1">
+          <div class="text-[10px] font-extrabold text-amber-700 uppercase tracking-wide">⚠ Demo OTP — Email delivery is not configured yet</div>
+          <div class="text-[11px] text-amber-700">No email was sent. In a deployment this code would arrive by email.</div>
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <span id="otp-demo-code" class="font-mono text-2xl font-extrabold tracking-[0.35em] text-[#25283B]">······</span>
+            <button type="button" id="otp-autofill" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold hover:bg-amber-200 cursor-pointer">Auto-fill</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">University Email (must contain <code>.edu.my</code>)</label>
-          <input id="su-email" type="email" required placeholder="name@student.um.edu.my" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Mobile Phone (+60)</label>
-          <input id="su-phone" type="text" required placeholder="+6012-8889900" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Password</label>
-          <input id="su-pass" type="password" required minlength="6" placeholder="Min 6 characters with numbers/symbols" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-          <div class="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="strength-bar" class="h-full w-0 bg-red-400 transition-all"></div></div>
-          <div id="strength-label" class="text-[11px] text-[#777B8C] mt-1">Password strength: Enter password</div>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Create Account & Start 5-Step Onboarding</button>
-      </form>
 
-      <!-- Reset Password Form -->
-      <form id="reset-form" class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-bold mb-1">Registered .edu.my Email</label>
-          <input id="rs-email" type="email" required placeholder="nicole.tan@student.um.edu.my" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-[#25283B]">6-Digit Verification Code</label>
+          </div>
+          <div class="grid grid-cols-6 gap-2">
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+            <input maxlength="1" inputmode="numeric" class="otp-box w-full h-14 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#25283B] focus:outline-none focus:border-[#455E8E]" />
+          </div>
+          <div class="flex items-center justify-between mt-2 px-3 py-2 rounded-xl bg-[#BCEBD8]/30 text-[11px] text-[#234e41]">
+            <span>⏱ Code expires in <b id="otp-timer">10:00</b></span>
+            <span>Expires after 10 minutes</span>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">New Password</label>
-          <input id="rs-pass" type="password" required minlength="6" placeholder="Enter new password" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+
+        <button type="button" id="otp-verify-btn" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer hover:opacity-90">Verify &amp; Continue →</button>
+
+        <p class="text-center text-xs text-[#777B8C]">Didn't receive the code? <button type="button" id="otp-resend" class="font-bold text-[#455E8E] underline cursor-pointer">Resend Code</button></p>
+
+        <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#AFC8FF]/20">
+          <span>🛡</span>
+          <p class="text-[11px] text-[#3a5383] leading-relaxed"><b>Security notice:</b> email delivery (SMTP) is not configured in this build — the verification code is displayed above as a demo code. In production it would be emailed and this panel removed.</p>
         </div>
-        <button type="submit" class="w-full py-3 rounded-full bg-[#455E8E] text-white font-bold text-sm cursor-pointer">Update Password</button>
-      </form>
+      </section>
+
+      <!-- ===================== LOG IN ===================== -->
+      <section id="login-section" class="hidden space-y-5">
+        <div class="text-center space-y-1">
+          <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/40 text-[#25283B] text-xs font-bold">Verified Student Portal</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] pt-1">Welcome to MULA</h1>
+          <p class="text-xs text-[#777B8C]">Sign in to continue your volunteering journey.</p>
+        </div>
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Email</label>
+            <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Password</label>
+            <input id="login-password" type="password" required class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Sign In to MULA</button>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="text-[11px] font-bold text-[#777B8C]">Quick Demo Accounts (Password: <code>Mula2026!</code>):</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="quickLogin('nicole.tan@student.um.edu.my')" class="px-3 py-1.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-xs font-bold cursor-pointer">Nicole (Active)</button>
+              <button type="button" onclick="quickLogin('danial.hakim@student.taylors.edu.my')" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer">Danial (Flagged)</button>
+              <button type="button" onclick="quickLogin('aina.sofea@student.upm.edu.my')" class="px-3 py-1.5 rounded-full bg-red-100 text-red-700 text-xs font-bold cursor-pointer">Aina (Suspended)</button>
+            </div>
+          </div>
+          <p class="text-center text-xs text-[#777B8C] pt-1">New to MULA? <a href="#" id="link-signup" class="font-bold text-[#25283B] underline cursor-pointer">Create an account</a></p>
+        </form>
+      </section>
+
+      <!-- ===================== RESET PASSWORD ===================== -->
+      <section id="reset-section" class="hidden space-y-5">
+        <div class="text-center space-y-1">
+          <h1 class="font-display text-2xl font-extrabold text-[#25283B] pt-1">Reset Password</h1>
+          <p class="text-xs text-[#777B8C]">Request a 6-digit code, then set a new password.</p>
+        </div>
+        <form id="reset-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Registered Email</label>
+            <input id="rs-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <button type="button" id="rs-send-code" class="w-full py-2.5 rounded-full bg-[#455E8E] text-white font-bold text-sm cursor-pointer">Send 6-Digit Code</button>
+          <div id="rs-step2" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">6-Digit Verification Code</label>
+              <input id="rs-code" type="text" maxlength="6" inputmode="numeric" placeholder="e.g. 842910" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm tracking-widest text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">New Password</label>
+              <input id="rs-pass" type="password" required placeholder="Min 8 chars, 1 number & 1 symbol" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full bg-[#25283B] text-white font-bold text-sm cursor-pointer">Update Password</button>
+          </div>
+          <p class="text-center text-xs text-[#777B8C]">Remembered it? <a href="#" id="link-login2" class="font-bold text-[#25283B] underline cursor-pointer">Sign In</a></p>
+        </form>
+      </section>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 mt-5 text-[11px] text-[#777B8C]">
+      <span>✅ Verified NGOs &amp; Impact Hubs</span>
+      <span>🔒 Encrypted Identity Vault</span>
+      <span>🌐 Nationwide Volunteer Registry</span>
     </div>
   </main>
 
@@ -93,28 +228,29 @@
   <script>
     window.MulaNav.renderPublicHeader('auth');
 
-    function switchTab(mode) {
-      document.querySelectorAll('.auth-tab').forEach(btn => {
-        btn.className = btn.dataset.tab === mode
-          ? 'auth-tab py-2 rounded-xl text-xs font-bold bg-[#25283B] text-white cursor-pointer'
-          : 'auth-tab py-2 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer';
-      });
-      document.getElementById('login-form').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('signup-form').classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('reset-form').classList.toggle('hidden', mode !== 'reset');
-      const activeForm = document.getElementById(mode === 'login' ? 'login-form' : mode === 'signup' ? 'signup-form' : 'reset-form');
-      if (activeForm) {
-        activeForm.classList.remove('mula-fade-up');
-        void activeForm.offsetWidth;
-        activeForm.classList.add('mula-fade-up');
-      }
+    const authParams = new URLSearchParams(window.location.search);
+
+    // ---------- View switching (login / signup / reset / otp) ----------
+    const sections = { login: 'login-section', signup: 'signup-section', reset: 'reset-section', otp: 'otp-section' };
+    function showView(mode) {
+      Object.values(sections).forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(sections[mode]).classList.remove('hidden');
+      const el = document.getElementById(sections[mode]);
+      el.classList.remove('mula-fade-up');
+      void el.offsetWidth;
+      el.classList.add('mula-fade-up');
+    }
+    showView(authParams.get('mode') === 'signup' ? 'signup' : 'login');
+
+    document.getElementById('link-signin').addEventListener('click', (e) => { e.preventDefault(); showView('login'); });
+    document.getElementById('link-signup').addEventListener('click', (e) => { e.preventDefault(); showView('signup'); });
+    document.getElementById('link-login2').addEventListener('click', (e) => { e.preventDefault(); showView('login'); });
+
+    function socialComingSoon(provider) {
+      window.MulaAPI.showToast(`${provider} sign-up is coming soon — please register with your email for now.`, 'info');
     }
 
-    document.querySelectorAll('.auth-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    const authParams = new URLSearchParams(window.location.search);
-    if (authParams.get('mode') === 'signup') switchTab('signup');
-
-    // Resume a guest's preserved booking intent (set from explore/details "Log In to Register")
+    // ---------- Resume a guest's preserved booking intent (set from explore/details "Log In to Register") ----------
     function resolvePostAuthRoute(fallbackRoute) {
       const pending = window.MulaNav ? window.MulaNav.getPendingProgramme() : '';
       const next = authParams.get('next');
@@ -123,23 +259,194 @@
       return fallbackRoute;
     }
 
-    document.getElementById('su-pass').addEventListener('input', (e) => {
-      const v = e.target.value;
-      let score = 0;
-      if (v.length >= 6) score++;
-      if (/[A-Z]/.test(v)) score++;
-      if (/[0-9]/.test(v)) score++;
-      if (/[^A-Za-z0-9]/.test(v)) score++;
-      const bar = document.getElementById('strength-bar');
-      const lbl = document.getElementById('strength-label');
-      const widths = ['0%', '25%', '50%', '75%', '100%'];
-      const colors = ['bg-slate-300', 'bg-red-500', 'bg-amber-500', 'bg-blue-500', 'bg-[#3B6758]'];
-      const labels = ['Enter password', 'Weak', 'Fair', 'Strong', 'Very Strong'];
-      bar.style.width = widths[score];
-      bar.className = `h-full transition-all ${colors[score]}`;
-      lbl.textContent = `Password strength: ${labels[score]}`;
+    // ---------- Password visibility toggles ----------
+    document.querySelectorAll('.pass-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.toggle);
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
     });
 
+    // ---------- Three-segment password strength + live requirement feedback ----------
+    const reqMap = { 'req-len': /.{8,}/, 'req-num': /[0-9]/, 'req-sym': /[^A-Za-z0-9]/ };
+    function passedCount(v) {
+      let n = 0;
+      for (const [id, re] of Object.entries(reqMap)) {
+        const ok = re.test(v);
+        const span = document.getElementById(id);
+        const dot = span.querySelector('.req-dot');
+        span.classList.toggle('text-[#3B6758]', ok);
+        span.classList.toggle('text-[#777B8C]', !ok);
+        dot.classList.toggle('bg-[#3B6758]', ok);
+        dot.classList.toggle('border-[#3B6758]', ok);
+        dot.classList.toggle('border-[#777B8C]', !ok);
+        if (ok) n++;
+      }
+      return n;
+    }
+    document.getElementById('su-pass').addEventListener('input', (e) => {
+      const v = e.target.value;
+      const passed = passedCount(v);
+      const colors = ['bg-slate-100', 'bg-red-400', 'bg-amber-400', 'bg-[#3B6758]'];
+      const labels = ['Pending', 'Weak', 'Fair', 'Strong'];
+      for (let i = 1; i <= 3; i++) {
+        const seg = document.getElementById('seg-' + i);
+        seg.className = `h-1 rounded-full transition-all ${i <= passed ? colors[passed] : 'bg-slate-100'}`;
+      }
+      document.getElementById('strength-label').textContent = v.length === 0 ? 'Pending' : labels[passed];
+    });
+
+    // ---------- Confirm-password live match feedback ----------
+    function checkMatch() {
+      const p1 = document.getElementById('su-pass').value;
+      const p2 = document.getElementById('su-pass2').value;
+      const msg = document.getElementById('match-msg');
+      if (!p2) { msg.classList.add('hidden'); return; }
+      msg.classList.remove('hidden');
+      if (p1 === p2) { msg.textContent = 'Passwords match ✓'; msg.className = 'text-[11px] mt-1 text-[#3B6758]'; }
+      else { msg.textContent = 'Passwords do not match yet'; msg.className = 'text-[11px] mt-1 text-red-500'; }
+    }
+    document.getElementById('su-pass').addEventListener('input', checkMatch);
+    document.getElementById('su-pass2').addEventListener('input', checkMatch);
+
+    // ---------- Sign-up → OTP verification ----------
+    let pendingSignupEmail = '';
+    let pendingDemoCode = '';
+    let otpTimerHandle = null;
+
+    // ---------- Shared email syntax rule (mirrors backend isValidEmailSyntax exactly) ----------
+    // Any provider / multi-level domain accepted (e.g. siswa.um.edu.my) — no whitelists,
+    // only genuine malformation is rejected. Backend remains the authority.
+    function isValidEmailSyntax(email) {
+      if (!email || email.includes(' ')) return false;
+      const at = email.indexOf('@');
+      if (at <= 0 || at !== email.lastIndexOf('@')) return false;
+      const local = email.slice(0, at);
+      const domain = email.slice(at + 1);
+      if (!local || !domain || !domain.includes('.')) return false;
+      if (!/^[A-Za-z0-9._%+'-]+$/.test(local)) return false;
+      const labels = domain.split('.');
+      for (let i = 0; i < labels.length; i++) {
+        const l = labels[i];
+        if (!l || l.startsWith('-') || l.endsWith('-') || !/^[A-Za-z0-9-]+$/.test(l)) return false;
+      }
+      return /^[A-Za-z]{2,}$/.test(labels[labels.length - 1]);
+    }
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isValidEmailSyntax(document.getElementById('su-email').value.trim())) {
+        window.MulaAPI.showToast('Please enter a valid email address (e.g. name@example.com).', 'error');
+        return;
+      }
+      const pass = document.getElementById('su-pass').value;
+      if (pass !== document.getElementById('su-pass2').value) {
+        window.MulaAPI.showToast('Passwords do not match.', 'error');
+        return;
+      }
+      if (!document.getElementById('su-pdpa').checked) {
+        window.MulaAPI.showToast('Please accept the Terms of Service & Privacy Policy (PDPA) to continue.', 'error');
+        return;
+      }
+      try {
+        const res = await window.MulaAPI.request('/auth/signup', {
+          method: 'POST',
+          body: {
+            fullName: document.getElementById('su-name').value,
+            email: document.getElementById('su-email').value,
+            password: pass
+          }
+        });
+        // SMTP is not configured: the backend returns the actual stored OTP as
+        // demoCode (delivery:"none") so the user can complete verification on screen.
+        pendingSignupEmail = res.email || res.volunteer.email;
+        pendingDemoCode = res.demoCode || '';
+        startOtpView();
+        window.MulaAPI.showToast('No email was sent — use the demo code shown on screen.', 'info');
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    function startOtpView() {
+      document.getElementById('otp-email').textContent = pendingSignupEmail;
+      document.getElementById('otp-demo-code').textContent = pendingDemoCode || '······';
+      document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+      document.querySelector('.otp-box').focus();
+      showView('otp');
+      startOtpTimer();
+    }
+
+    function startOtpTimer() {
+      clearInterval(otpTimerHandle);
+      let remaining = 10 * 60;
+      const lbl = document.getElementById('otp-timer');
+      otpTimerHandle = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) { clearInterval(otpTimerHandle); lbl.textContent = 'expired'; return; }
+        lbl.textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    document.querySelectorAll('.otp-box').forEach((box, i, all) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/[^0-9]/g, '');
+        if (box.value && i < all.length - 1) all[i + 1].focus();
+        if (all.every(b => b.value)) verifyOtp();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && i > 0) all[i - 1].focus();
+      });
+    });
+
+    async function verifyOtp() {
+      const code = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+      if (code.length !== 6) return;
+      try {
+        const user = await window.MulaAPI.request('/auth/verify-signup-otp', {
+          method: 'POST',
+          body: { email: pendingSignupEmail, otpCode: code }
+        });
+        clearInterval(otpTimerHandle);
+        window.MulaAPI.setCurrentUser(user);
+        window.MulaAPI.showToast('Email verified! Launching 5-step onboarding...', 'success');
+        setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('./onboarding.html')); }, 550);
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+        document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        document.querySelector('.otp-box').focus();
+      }
+    }
+    document.getElementById('otp-verify-btn').addEventListener('click', verifyOtp);
+
+    document.getElementById('otp-autofill').addEventListener('click', () => {
+      if (!pendingDemoCode) {
+        window.MulaAPI.showToast('No demo code on record — use "Resend Code" first.', 'info');
+        return;
+      }
+      const boxes = document.querySelectorAll('.otp-box');
+      pendingDemoCode.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+      document.getElementById('otp-demo-code').textContent = pendingDemoCode;
+    });
+
+    document.getElementById('otp-resend').addEventListener('click', async () => {
+      try {
+        const res = await window.MulaAPI.request('/auth/resend-signup-otp', {
+          method: 'POST',
+          body: { email: pendingSignupEmail }
+        });
+        pendingDemoCode = res.demoCode || '';
+        document.getElementById('otp-demo-code').textContent = pendingDemoCode || '······';
+        window.MulaAPI.showToast('A new demo code was generated (no email sent).', 'info');
+        startOtpTimer();
+        document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        document.querySelector('.otp-box').focus();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    });
+
+    // ---------- Login ----------
     async function quickLogin(email) {
       document.getElementById('login-email').value = email;
       document.getElementById('login-password').value = 'Mula2026!';
@@ -159,8 +466,9 @@
         } else {
           window.MulaAPI.setCurrentUser(user);
           window.MulaAPI.showToast(`Welcome back, ${user.fullName}!`, 'success');
-          // onboardingComplete=true bypasses the wizard; otherwise backend dashboardRoute sends them to onboarding
-          const fallback = user.onboardingComplete ? '../member1-discovery/index.html' : ('..' + user.dashboardRoute);
+          // Backend dashboardRoute resolves per account state: suspended → suspended.html,
+          // onboarding incomplete → onboarding.html, active & complete → dashboard.html
+          const fallback = '..' + user.dashboardRoute;
           setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute(fallback)); }, 450);
         }
       } catch (err) {
@@ -168,28 +476,15 @@
       }
     });
 
-    document.getElementById('signup-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // ---------- Reset password (request code → verify → update) ----------
+    document.getElementById('rs-send-code').addEventListener('click', async () => {
       try {
-        const user = await window.MulaAPI.request('/auth/signup', {
+        const res = await window.MulaAPI.request('/auth/request-reset', {
           method: 'POST',
-          body: {
-            fullName: document.getElementById('su-name').value,
-            email: document.getElementById('su-email').value,
-            phone: document.getElementById('su-phone').value,
-            password: document.getElementById('su-pass').value
-          }
+          body: { email: document.getElementById('rs-email').value }
         });
-        window.MulaAPI.setCurrentUser(user);
-        // Conditional onboarding gating: brand-new accounts must complete the 5-step wizard;
-        // returning accounts with onboardingComplete=true skip straight to the dashboard.
-        if (user.onboardingComplete) {
-          window.MulaAPI.showToast('Account created! Taking you to your dashboard...', 'success');
-          setTimeout(() => { window.MulaAPI.navigateTo(resolvePostAuthRoute('../member1-discovery/index.html')); }, 550);
-        } else {
-          window.MulaAPI.showToast('Account created! Launching 5-step onboarding...', 'success');
-          setTimeout(() => { window.MulaAPI.navigateTo('./onboarding.html'); }, 550);
-        }
+        window.MulaAPI.showToast(res.demoCode ? `Demo code: ${res.demoCode}` : res.message, 'info');
+        document.getElementById('rs-step2').classList.remove('hidden');
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }
@@ -200,10 +495,14 @@
       try {
         await window.MulaAPI.request('/auth/reset-password', {
           method: 'POST',
-          body: { email: document.getElementById('rs-email').value, newPassword: document.getElementById('rs-pass').value }
+          body: {
+            email: document.getElementById('rs-email').value,
+            resetCode: document.getElementById('rs-code').value,
+            newPassword: document.getElementById('rs-pass').value
+          }
         });
         window.MulaAPI.showToast('Password updated! You can log in now.', 'success');
-        switchTab('login');
+        showView('login');
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }

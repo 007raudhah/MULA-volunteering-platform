@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer Dashboard — MULA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+  <div class="fixed -top-20 -left-20 w-96 h-96 fluid-glow-blue pointer-events-none"></div>
+  <div class="fixed bottom-0 -right-20 w-96 h-96 fluid-glow-mint pointer-events-none"></div>
+  <div id="mula-nav-root"></div>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div id="dashboard-root" class="space-y-6">
+      <div class="glass-card squircle p-6 text-center text-sm text-[#777B8C]">Loading your dashboard…</div>
+    </div>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    (async function init() {
+      const user = await window.MulaAPI.ensureDemoUser('VOL-1001');
+      if (!user) {
+        window.MulaNav.renderVolunteerShell('home');
+        document.getElementById('dashboard-root').innerHTML = `
+          <div class="glass-card squircle p-8 text-center space-y-3">
+            <h1 class="font-display text-2xl font-extrabold text-[#25283B]">Welcome to MULA</h1>
+            <p class="text-sm text-[#777B8C]">Sign in to view your personalised volunteer dashboard.</p>
+            <a href="./auth.html" class="inline-block px-6 py-2.5 rounded-full bg-[#25283B] text-white text-sm font-bold cursor-pointer">Sign In</a>
+          </div>`;
+        return;
+      }
+      const fresh = await window.MulaAPI.refreshCurrentUser() || user;
+      window.MulaNav.renderVolunteerShell('home');
+
+      // QR pass / attendance features are out of MVP scope — hide the shared "My Passes" link on this page only
+      document.querySelectorAll('#mula-nav-root a[href*="registrations.html"]').forEach(a => {
+        if (a.textContent.includes('My Passes')) a.style.display = 'none';
+      });
+
+      // Suspended / flagged volunteers are governed by the dedicated pages
+      if (fresh.accountStatus === 'SUSPENDED') {
+        window.MulaAPI.navigateTo('./suspended.html');
+        return;
+      }
+
+      const [regs, programmes] = await Promise.all([
+        window.MulaAPI.request(`/registrations?userId=${encodeURIComponent(fresh.userId)}`),
+        window.MulaAPI.request(`/programmes?userId=${encodeURIComponent(fresh.userId)}`)
+      ]);
+
+      const activeRegs = regs.filter(r => {
+        const st = (r.registration && r.registration.status) || '';
+        return st === 'CONFIRMED' || st === 'WAITLISTED';
+      });
+      const completedHours = Number(fresh.totalHours) || 0;
+      const impactScore = Number(fresh.reliabilityPercent) || 0;
+      const bookmarkIds = Array.isArray(fresh.bookmarks) ? fresh.bookmarks : String(fresh.bookmarks || '').split(',').filter(Boolean);
+      const savedProgrammes = programmes.filter(p => bookmarkIds.includes(p.programmeId));
+
+      // Next upcoming confirmed programme (soonest date string that still lies ahead)
+      const nowIso = new Date().toISOString().slice(0, 10);
+      const upcoming = activeRegs
+        .filter(r => r.programme && (r.programme.date || '') >= nowIso)
+        .sort((a, b) => String(a.programme.date).localeCompare(String(b.programme.date)))[0];
+      const nextReg = upcoming || activeRegs[0] || null;
+
+      // AI recommendations: top-scoring open programmes the volunteer has not joined
+      const joinedIds = regs.map(r => r.registration && r.registration.programmeId);
+      const recommendations = programmes
+        .filter(p => p.isVerified && !joinedIds.includes(p.programmeId))
+        .slice(0, 3);
+
+      const statusPill = (st) => {
+        const s = st || 'CONFIRMED';
+        if (s === 'CONFIRMED') return '<span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">Confirmed</span>';
+        if (s === 'WAITLISTED') return '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Waitlisted</span>';
+        return `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-[#777B8C] text-[10px] font-extrabold uppercase">${s}</span>`;
+      };
+
+      const regRow = (r) => {
+        const p = r.programme || {};
+        const st = (r.registration && r.registration.status) || '';
+        return `
+        <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-[#25283B] truncate">${p.title || (r.registration && r.registration.programmeTitle) || 'Programme'}</div>
+            <div class="text-[11px] text-[#777B8C]">${p.date || 'Date TBA'} · ${p.timeRange || ''} · ${p.hub || p.venue || ''}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">${statusPill(st)}
+            <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId || (r.registration && r.registration.programmeId))}" class="text-[11px] font-bold text-[#455E8E] hover:underline">Manage</a>
+          </div>
+        </div>`;
+      };
+
+      const recCard = (p) => `
+        <div class="glass-card squircle-sm p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#CBB8F2]/40 text-[#4e3e70]">${p.category || 'General'}</span>
+            <span class="text-[10px] font-extrabold text-[#3B6758]">${p.matchScore != null ? p.matchScore + '% match' : ''}</span>
+          </div>
+          <div class="text-sm font-bold text-[#25283B] leading-snug">${p.title}</div>
+          <div class="text-[11px] text-[#777B8C]">${p.ngoName || ''} · ${p.date || ''} · ${p.hub || ''}</div>
+          <div class="pt-1.5 flex items-center justify-between">
+            <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View details →</a>
+            <span class="text-[10px] text-[#777B8C]">${p.slotsRemaining != null ? p.slotsRemaining + ' slots left' : ''}</span>
+          </div>
+        </div>`;
+
+      const emptyRecs = `
+        <div class="glass-card squircle-sm p-4 text-[12px] text-[#777B8C]">
+          No recommendations yet — complete your 5-step onboarding so RAFIQ can match programmes to your interests and availability.
+        </div>`;
+
+      const savedRow = (p) => `
+        <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-[#25283B] truncate">${p.title}</div>
+            <div class="text-[11px] text-[#777B8C]">${p.date || ''} · ${p.hub || ''}</div>
+          </div>
+          <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(p.programmeId)}" class="text-[11px] font-bold text-[#455E8E] hover:underline shrink-0">View</a>
+        </div>`;
+
+      const fmtName = (fresh.fullName || 'Volunteer').split(' ')[0];
+
+      document.getElementById('dashboard-root').innerHTML = `
+        <section class="glass-card squircle p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Welcome back, ${fmtName}! 👋</h1>
+              ${fresh.badgeTitle ? `<span class="px-2.5 py-1 rounded-full bg-[#BCEBD8]/70 text-[#234e41] text-[10px] font-extrabold uppercase">${fresh.badgeTitle}</span>` : ''}
+            </div>
+            <p class="text-sm text-[#777B8C]">Here's your volunteering journey and what's coming up next across Malaysia.</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="../member1-discovery/rafiq.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#CBB8F2]/50 text-[#25283B] text-xs font-bold hover:bg-[#CBB8F2]/80 cursor-pointer">
+              <span class="material-symbols-outlined text-base">auto_awesome</span> Ask RAFIQ AI
+            </a>
+            <a href="../member1-discovery/explore.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold hover:opacity-90 cursor-pointer">Explore Programmes</a>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#BCEBD8]/60 text-[#234e41] flex items-center justify-center"><span class="material-symbols-outlined">event_available</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${activeRegs.length}</div><div class="text-[11px] text-[#777B8C] font-semibold">Active registrations</div></div>
+          </div>
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#AFC8FF]/50 text-[#3a5383] flex items-center justify-center"><span class="material-symbols-outlined">schedule</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${completedHours}</div><div class="text-[11px] text-[#777B8C] font-semibold">Verified impact hours</div></div>
+          </div>
+          <div class="glass-card squircle-sm p-5 flex items-center gap-4">
+            <span class="w-11 h-11 rounded-2xl bg-[#CBB8F2]/40 text-[#4e3e70] flex items-center justify-center"><span class="material-symbols-outlined">trending_up</span></span>
+            <div><div class="font-display text-2xl font-extrabold text-[#25283B]">${impactScore}</div><div class="text-[11px] text-[#777B8C] font-semibold">Reliability score</div></div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-5">
+            ${nextReg ? `
+            <div class="glass-card squircle p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-lg font-extrabold text-[#25283B]">Your Next Programme</h2>
+                ${statusPill((nextReg.registration && nextReg.registration.status) || '')}
+              </div>
+              <div class="rounded-2xl bg-[#ececff]/60 p-4 space-y-1.5">
+                <div class="font-display text-lg font-bold text-[#25283B]">${nextReg.programme.title}</div>
+                <div class="text-xs text-[#777B8C]">Organised by ${nextReg.programme.ngoName || 'a verified partner'} · ${nextReg.programme.category || ''}</div>
+                <div class="text-xs text-[#777B8C] flex flex-wrap gap-x-4 gap-y-1 pt-1">
+                  <span>📅 ${nextReg.programme.date || 'Date TBA'}</span>
+                  <span>⏰ ${nextReg.programme.timeRange || ''}</span>
+                  <span>📍 ${nextReg.programme.venue || nextReg.programme.hub || ''}</span>
+                </div>
+                ${nextReg.programme.shuttleInfo && nextReg.programme.shuttleInfo !== 'None' ? `<div class="text-[11px] text-[#3a5383] pt-1">🚌 Shuttle: ${nextReg.programme.shuttleInfo}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(nextReg.programme.programmeId)}&register=1" class="px-5 py-2.5 rounded-full bg-[#455E8E] text-white text-xs font-bold hover:opacity-90 cursor-pointer">Manage Registration</a>
+                <a href="../member1-discovery/registrations.html" class="px-5 py-2.5 rounded-full bg-white border border-slate-200 text-[#25283B] text-xs font-bold hover:bg-slate-50 cursor-pointer">View All Registrations</a>
+              </div>
+              <p class="text-[10px] text-[#777B8C]">Attendance confirmation and event check-in are handled on-site by your NGO coordinator.</p>
+            </div>` : `
+            <div class="glass-card squircle p-6 space-y-3">
+              <h2 class="font-display text-lg font-extrabold text-[#25283B]">Your Next Programme</h2>
+              <p class="text-sm text-[#777B8C]">No upcoming registrations yet. Explore verified programmes or let RAFIQ match one for you.</p>
+              <a href="../member1-discovery/explore.html" class="inline-block px-5 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold cursor-pointer">Find a Programme</a>
+            </div>`}
+
+            <div class="glass-card squircle p-6 space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-lg font-extrabold text-[#25283B]">All Registrations</h2>
+                <a href="../member1-discovery/registrations.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Manage space →</a>
+              </div>
+              ${activeRegs.length ? activeRegs.map(regRow).join('') : '<p class="text-sm text-[#777B8C] py-2">Nothing here yet — your confirmed and waitlisted programmes will appear here.</p>'}
+            </div>
+
+            <div class="glass-card squircle p-6 space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-lg font-extrabold text-[#25283B]">Saved Programmes</h2>
+                <a href="../member1-discovery/explore.html" class="text-[11px] font-bold text-[#455E8E] hover:underline">Browse more →</a>
+              </div>
+              ${savedProgrammes.length ? savedProgrammes.slice(0, 4).map(savedRow).join('') : '<p class="text-sm text-[#777B8C] py-2">No saved programmes — tap the bookmark icon on any programme in Explore to save it here.</p>'}
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <div class="glass-card squircle p-5 space-y-2">
+              <h2 class="font-display text-base font-extrabold text-[#25283B]">AI Recommendations</h2>
+              <p class="text-[11px] text-[#777B8C]">Based on your interests, skills and availability — powered by RAFIQ matching.</p>
+              <div class="pt-1 space-y-3">${recommendations.length ? recommendations.map(recCard).join('') : emptyRecs}</div>
+              <a href="../member1-discovery/rafiq.html" class="inline-flex items-center gap-1.5 pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer"><span class="material-symbols-outlined text-sm">auto_awesome</span> Open RAFIQ for a personalised match</a>
+            </div>
+
+            <div class="glass-card squircle p-5 space-y-2">
+              <h2 class="font-display text-base font-extrabold text-[#25283B]">Recent Updates</h2>
+              ${regs.length ? `<div class="space-y-2 pt-1">${regs.slice(0, 4).map(r => `
+                <div class="flex items-start gap-2.5 py-1.5 border-b border-slate-100 last:border-0">
+                  <span class="material-symbols-outlined text-base text-[#455E8E] pt-0.5">event_note</span>
+                  <div class="text-[12px] leading-snug">
+                    <span class="font-bold text-[#25283B]">${r.registration.status === 'CANCELLED' ? 'Registration cancelled' : 'Registration active'}</span>
+                    <span class="text-[#777B8C]"> — ${r.registration.programmeTitle}</span>
+                  </div>
+                </div>`).join('')}</div>`
+              : '<p class="text-[12px] text-[#777B8C] pt-1">No account activity yet.</p>'}
+              <a href="./notifications.html" class="inline-block pt-1 text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">View all notifications →</a>
+            </div>
+
+            <div class="glass-card squircle p-5 space-y-2">
+              <h2 class="font-display text-base font-extrabold text-[#25283B]">Quick Links</h2>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <a href="./profile.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-[#25283B] hover:bg-slate-50 cursor-pointer"><span class="material-symbols-outlined text-base">person</span> My Profile</a>
+                <a href="./settings.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-[#25283B] hover:bg-slate-50 cursor-pointer"><span class="material-symbols-outlined text-base">settings</span> Settings</a>
+                <a href="./notifications.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-[#25283B] hover:bg-slate-50 cursor-pointer"><span class="material-symbols-outlined text-base">notifications</span> Notifications</a>
+                <a href="../member1-discovery/rafiq.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-[#25283B] hover:bg-slate-50 cursor-pointer"><span class="material-symbols-outlined text-base">neurology</span> RAFIQ AI</a>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    })();
+  </script>
+</body>
+</html>

@@ -91,7 +91,13 @@ public class RafiqAgentTools {
         int score = 70;
         String interests = vol.getInterests() == null ? "" : vol.getInterests().toLowerCase();
         if (!interests.isEmpty() && p.getCategory().toLowerCase().contains(interests.split(",")[0].trim())) score += 12;
-        if (vol.getPreferredHub() != null && p.getHub().equalsIgnoreCase(vol.getPreferredHub())) score += 10;
+        // preferredHub may hold multiple comma-separated hubs from onboarding (plain-array scan)
+        if (vol.getPreferredHub() != null && !vol.getPreferredHub().isEmpty()) {
+            String[] hubs = vol.getPreferredHub().split(",");
+            for (int i = 0; i < hubs.length; i++) {
+                if (p.getHub().equalsIgnoreCase(hubs[i].trim())) { score += 10; break; }
+            }
+        }
         if (p.isProvidesMeals()) score += 4;
         return Math.min(99, score);
     }

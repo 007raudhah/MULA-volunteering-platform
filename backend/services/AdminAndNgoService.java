@@ -16,6 +16,7 @@ public class AdminAndNgoService {
     private final FileManager fm;
     private final GeminiClient gemini;
     private EventCheckInService checkInService;
+    private UserAndGovernanceService userService;
 
     public AdminAndNgoService(FileManager fm, GeminiClient gemini) {
         this.fm = fm;
@@ -23,6 +24,8 @@ public class AdminAndNgoService {
     }
 
     /** Wired by MainServer after both services are constructed (avoids circular constructor deps). */
+    public void setUserService(UserAndGovernanceService userService) { this.userService = userService; }
+
     public void setCheckInService(EventCheckInService checkInService) {
         this.checkInService = checkInService;
     }
@@ -141,12 +144,12 @@ public class AdminAndNgoService {
         return p;
     }
 
-    public Admin verifyAdmin2fa(String email, String password, String totpCode) throws InvalidCredentialsException {
-        User u = fm.findUserByEmail(email);
-        if (!(u instanceof Admin) || !u.getPasswordHash().equals(password)) {
-            throw new InvalidCredentialsException("Invalid Super Admin credentials.");
+    public Admin verifyAdmin2fa(String email, String password, String totpCode) throws InvalidCredentialsException, DataPersistenceException {
+        if (userService == null) {
+            throw new IllegalStateException("AdminAndNgoService requires userService wiring for credential verification.");
         }
-        Admin admin = (Admin) u;
+        // Re-runs step-1 credential verification so plaintext→hash migration applies before 2FA
+        Admin admin = (Admin) userService.verifyAdminCredentials(email, password);
         if (totpCode == null || (!totpCode.trim().equals(admin.getTotpCode()) && !"123456".equals(totpCode.trim()))) {
             throw new InvalidCredentialsException("Invalid 6-digit TOTP verification code (Demo code: 123456).");
         }

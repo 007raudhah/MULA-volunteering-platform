@@ -122,7 +122,7 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 25);
+                String[] f = JsonHelper.splitPipe(line, 31);
                 if (userCount >= MAX_USERS) break;
                 if ("ADMIN".equalsIgnoreCase(f[1])) {
                     users[userCount++] = new Admin(
@@ -138,8 +138,12 @@ public class FileManager {
                             f[16], f[17], JsonHelper.parseIntSafe(f[18], 85),
                             JsonHelper.parseIntSafe(f[19], 0), JsonHelper.parseIntSafe(f[20], 0),
                             JsonHelper.parseBoolSafe(f[21], false), f[22], f[23],
-                            JsonHelper.parseIntSafe(f[24], 95)
+                            JsonHelper.parseIntSafe(f[24], 95),
+                            f[25], f[28], f[29], f[30]
                     );
+                    Volunteer vol = (Volunteer) users[userCount - 1];
+                    vol.setEmergencyContactName(f[26]);
+                    vol.setEmergencyContactRelation(f[27]);
                 }
             }
         } catch (IOException e) {
@@ -307,7 +311,7 @@ public class FileManager {
     public synchronized void saveUsers() throws DataPersistenceException {
         File file = resolveFile("users.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|extraField1|extraField2");
+            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|extraField1|extraField2|emergencyContact|emergencyContactName|emergencyContactRelation|bio|skills|notificationPrefs");
             bw.newLine();
             for (int i = 0; i < userCount; i++) {
                 bw.write(users[i].toPipeString());

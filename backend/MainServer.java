@@ -45,6 +45,7 @@ public class MainServer {
         userService = new UserAndGovernanceService(fileManager);
         adminNgoService = new AdminAndNgoService(fileManager, geminiClient);
         checkInService = new EventCheckInService(fileManager);
+        adminNgoService.setUserService(userService);
         adminNgoService.setCheckInService(checkInService);
 
         File directFrontend = new File("frontend");
@@ -209,14 +210,32 @@ public class MainServer {
                     String email = JsonHelper.extractField(body, "email");
                     String phone = JsonHelper.extractField(body, "phone");
                     String password = JsonHelper.extractField(body, "password");
-                    Volunteer vol = userService.registerVolunteerAccount(fullName, email, phone, password);
-                    sendJson(exchange, 201, vol.toJson());
+                    String responseJson = userService.registerVolunteerAccount(fullName, email, phone, password);
+                    sendJson(exchange, 201, responseJson);
+                    return;
+                }
+                if ("/api/auth/verify-signup-otp".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    String otpCode = JsonHelper.extractField(body, "otpCode");
+                    Volunteer verified = userService.verifySignupOtp(email, otpCode);
+                    sendJson(exchange, 200, verified.toJson());
+                    return;
+                }
+                if ("/api/auth/resend-signup-otp".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    sendJson(exchange, 200, userService.resendSignupOtp(email));
+                    return;
+                }
+                if ("/api/auth/request-reset".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    sendJson(exchange, 200, userService.requestPasswordReset(email));
                     return;
                 }
                 if ("/api/auth/reset-password".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String email = JsonHelper.extractField(body, "email");
+                    String resetCode = JsonHelper.extractField(body, "resetCode");
                     String newPassword = JsonHelper.extractField(body, "newPassword");
-                    boolean ok = userService.resetPassword(email, newPassword);
+                    boolean ok = userService.resetPassword(email, resetCode, newPassword);
                     if (!ok) sendError(exchange, 400, "Account not found or password too short (min 6 chars).");
                     else sendJson(exchange, 200, "{\"status\":\"RESET_OK\"}");
                     return;
@@ -233,32 +252,57 @@ public class MainServer {
                     String fullName = JsonHelper.extractField(body, "fullName");
                     String phone = JsonHelper.extractField(body, "phone");
                     String icNumber = JsonHelper.extractField(body, "icNumber");
+                    String birthdate = JsonHelper.extractField(body, "birthdate");
                     String tshirtSize = JsonHelper.extractField(body, "tshirtSize");
                     String interests = JsonHelper.extractField(body, "interests");
+                    String roles = JsonHelper.extractField(body, "roles");
                     String preferredHub = JsonHelper.extractField(body, "preferredHub");
                     int radius = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "travelRadiusKm"), 20);
                     String availability = JsonHelper.extractField(body, "availability");
                     String dietaryPref = JsonHelper.extractField(body, "dietaryPref");
                     String allergies = JsonHelper.extractField(body, "allergies");
                     String dietaryNotes = JsonHelper.extractField(body, "dietaryNotes");
-                    Volunteer v = userService.saveOnboarding(userId, fullName, phone, icNumber, tshirtSize,
-                            interests, preferredHub, radius, availability, dietaryPref, allergies, dietaryNotes);
+                    String emergencyContact = JsonHelper.extractField(body, "emergencyContact");
+                    String emergencyContactName = JsonHelper.extractField(body, "emergencyContactName");
+                    String emergencyContactRelation = JsonHelper.extractField(body, "emergencyContactRelation");
+                    String bio = JsonHelper.extractField(body, "bio");
+                    String skills = JsonHelper.extractField(body, "skills");
+                    Volunteer v = userService.saveOnboarding(userId, fullName, phone, icNumber, birthdate, tshirtSize,
+                            interests, roles, preferredHub, radius, availability, dietaryPref, allergies, dietaryNotes,
+                            emergencyContact, emergencyContactName, emergencyContactRelation, bio, skills);
                     if (v == null) sendError(exchange, 404, "Volunteer not found.");
                     else sendJson(exchange, 200, v.toJson());
                     return;
                 }
                 if ("/api/users/settings".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String userId = JsonHelper.extractField(body, "userId");
-                    String fullName = JsonHelper.extractField(body, "fullName");
-                    String phone = JsonHelper.extractField(body, "phone");
+                    String fullName = body.contains("\"fullName\"") ? JsonHelper.extractField(body, "fullName") : null;
+                    String phone = body.contains("\"phone\"") ? JsonHelper.extractField(body, "phone") : null;
                     String preferredHub = JsonHelper.extractField(body, "preferredHub");
+                    int radius = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "travelRadiusKm"), 0);
                     String tshirtSize = JsonHelper.extractField(body, "tshirtSize");
+                    String interests = JsonHelper.extractField(body, "interests");
+                    String availability = JsonHelper.extractField(body, "availability");
                     String dietaryPref = JsonHelper.extractField(body, "dietaryPref");
-                    String allergies = JsonHelper.extractField(body, "allergies");
-                    String dietaryNotes = JsonHelper.extractField(body, "dietaryNotes");
-                    Volunteer v = userService.updateSettings(userId, fullName, phone, preferredHub, tshirtSize, dietaryPref, allergies, dietaryNotes);
+                    String allergies = body.contains("\"allergies\"") ? JsonHelper.extractField(body, "allergies") : null;
+                    String dietaryNotes = body.contains("\"dietaryNotes\"") ? JsonHelper.extractField(body, "dietaryNotes") : null;
+                    String emergencyContact = JsonHelper.extractField(body, "emergencyContact");
+                    String bio = JsonHelper.extractField(body, "bio");
+                    String skills = JsonHelper.extractField(body, "skills");
+                    String notificationPrefs = JsonHelper.extractField(body, "notificationPrefs");
+                    Volunteer v = userService.updateSettings(userId, fullName, phone, preferredHub, radius, tshirtSize,
+                            interests, availability, dietaryPref, allergies, dietaryNotes, emergencyContact, bio, skills,
+                            notificationPrefs);
                     if (v == null) sendError(exchange, 404, "Volunteer not found.");
                     else sendJson(exchange, 200, v.toJson());
+                    return;
+                }
+                if ("/api/users/password".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String currentPassword = JsonHelper.extractField(body, "currentPassword");
+                    String newPassword = JsonHelper.extractField(body, "newPassword");
+                    Volunteer v = userService.changePassword(userId, currentPassword, newPassword);
+                    sendJson(exchange, 200, v.toJson());
                     return;
                 }
                 if ("/api/governance/flagged".equals(path) && "GET".equalsIgnoreCase(method)) {
@@ -333,6 +377,13 @@ public class MainServer {
                             JsonHelper.extractField(body, "logisticsSummary")
                     );
                     sendJson(exchange, 201, p.toJson());
+                    return;
+                }
+                if ("/api/admin/login-step1".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    String password = JsonHelper.extractField(body, "password");
+                    Admin admin = userService.verifyAdminCredentials(email, password);
+                    sendJson(exchange, 200, "{\"requires2fa\":true,\"admin\":" + admin.toJson() + "}");
                     return;
                 }
                 if ("/api/admin/login".equals(path) && "POST".equalsIgnoreCase(method)) {

@@ -24,60 +24,236 @@
     </div>
 
     <div class="glass-card squircle p-6 sm:p-8 space-y-6">
-      <!-- Step 1: Personal Info -->
-      <section data-step="1" class="ob-step space-y-4">
-        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Personal Info & Logistics Sizing</h2>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Full Legal Name</label>
-            <input id="ob-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+      <!-- Step 1: Personal Info (Stitch: "Onboarding — Personal Info & Interests") -->
+      <section data-step="1" class="ob-step space-y-5">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-[#455E8E]"></span>
+            <span class="text-[11px] font-bold text-[#455E8E] uppercase tracking-widest">Step 1 of 5 · Initial Setup</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Contact Phone</label>
-            <input id="ob-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Let's Get to Know You</h2>
+          <p class="text-sm text-[#777B8C]">Tell us a little about yourself to personalise your volunteering experience and match opportunities with high fidelity.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-name">Full Legal Name</label>
+            <span class="text-[11px] text-[#777B8C]">Required for certified hours</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Malaysian IC (e.g. 040512-10-1234)</label>
-            <input id="ob-ic" type="text" value="040512-10-1234" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
-            <div id="ic-preview" class="text-[11px] font-semibold text-[#3B6758] mt-1">Birthdate: 2004-05-12 • Undergraduate (21-24)</div>
+          <input id="ob-name" type="text" placeholder="e.g. Sarah Aliyah binti Razak" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-name"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-email">Email Address</label>
+            <span class="text-[11px] text-[#777B8C]">Required for communication</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Dry-Fit T-Shirt Size</label>
-            <select id="ob-shirt" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
-              <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option>
-            </select>
+          <input id="ob-email" type="email" readonly class="w-full px-4 py-3 rounded-2xl bg-[#f4f2ff]/60 border border-slate-200 text-sm text-[#777B8C] cursor-not-allowed" />
+          <p class="text-[10px] text-[#777B8C]">Verified at registration — contact the administrator to change it.</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-phone">Contact Number</label>
+            <span class="text-[11px] text-[#3B6758] font-semibold">Verified WhatsApp preferred</span>
           </div>
+          <input id="ob-phone" type="tel" placeholder="e.g. 012-345 6789 or +60 12-345 6789" class="ob-input flex-1 w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-phone"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-emergency-name">Emergency Contact</label>
+            <span class="text-[11px] text-[#777B8C]">Required</span>
+          </div>
+          <input id="ob-emergency-name" type="text" placeholder="e.g. Razak bin Ahmad" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-emergency-name"></p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]" for="ob-emergency-relation">Relationship to Volunteer</label>
+              <input id="ob-emergency-relation" type="text" placeholder="e.g. Mother, Father, Guardian, Sibling" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+              <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-emergency-relation"></p>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-[#25283B]" for="ob-emergency">Emergency Contact Phone</label>
+              <input id="ob-emergency" type="tel" placeholder="e.g. 012-345 6789 or +60 12-345 6789" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+              <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-emergency"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-ic">Malaysian IC Number (MyKad)</label>
+            <span class="text-[11px] text-[#777B8C]">12 digits · YYMMDD-PB-####</span>
+          </div>
+          <input id="ob-ic" type="text" inputmode="numeric" placeholder="e.g. 040512-10-1234" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-ic"></p>
+          <div id="ic-preview" class="text-[11px] font-semibold text-[#3B6758] hidden"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-dob">Date of Birth</label>
+            <input id="ob-dob" type="date" class="ob-input w-full px-4 py-3 rounded-2xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <p class="text-[10px] text-[#777B8C]">Auto-filled from your IC — edit only if you have no MyKad.</p>
+            <p class="ob-error text-[11px] text-red-600 hidden" data-for="ob-dob"></p>
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-[#25283B]" for="ob-bracket">Calculated Youth Bracket</label>
+            <div id="ob-bracket" class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#d8e2ff] border border-[#AFC8FF] text-sm font-bold text-[#2d4675]">
+              <span id="bracket-text">Awaiting IC or date of birth</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#455E8E] text-white text-[10px] font-extrabold">Auto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-[#ececff]/70">
+          <span class="material-symbols-outlined text-[#455E8E] text-lg">support_agent</span>
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-[#25283B]">Why do we ask for your birthdate?</div>
+            <div class="text-[11px] text-[#777B8C]">Specialised youth certifications in Malaysia grant institutional academic credits for tertiary students under 25.</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]">Volunteer T-Shirt Size</label>
+            <span class="text-[11px] text-[#777B8C]">Required for deployment kit</span>
+          </div>
+          <div id="shirt-grid" class="flex flex-wrap gap-2">
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="XS">XS</button>
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="S">S</button>
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-[#455E8E] text-white cursor-pointer" data-val="M">M</button>
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="L">L</button>
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="XL">XL</button>
+            <button type="button" class="pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="XXL">XXL</button>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-[#f4f2ff]/70">
+          <span class="material-symbols-outlined text-[#777B8C] text-lg">lock</span>
+          <p class="text-[11px] text-[#777B8C] leading-relaxed">Your personal contact details and emergency info remain confidential. Only your volunteer display name and verified credentials appear to verified NGO organisers.</p>
         </div>
       </section>
 
       <!-- Step 2: Interests & Roles -->
-      <section data-step="2" class="ob-step hidden space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Interests & Causes</h2>
-          <span id="match-counter" class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-xs font-bold">24+ Matching Events</span>
+      <section data-step="2" class="ob-step hidden space-y-6">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#ececff] text-[#5b4b7d] text-[11px] font-bold">AI Profile Calibration</span>
+            <span class="text-[11px] font-semibold text-[#777B8C]">Volunteering Interests &amp; Causes</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B] pt-1">What are you interested in?</h2>
+          <p class="text-sm text-[#777B8C]">Tell us what causes and volunteering activities interest you so we can recommend opportunities that match your preferences.</p>
         </div>
-        <p class="text-xs text-[#777B8C]">Select causes you care about to train RAFIQ's weighted matching algorithm.</p>
-        <div id="interests-grid" class="flex flex-wrap gap-2.5">
-          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Conservation">Conservation</button>
-          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="Tutoring">Tutoring</button>
-          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Animal Welfare">Animal Welfare</button>
-          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Community Care">Community Care</button>
-          <button type="button" class="pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer" data-val="Disaster Relief">Disaster Relief</button>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Volunteering Interests</h3>
+            <span id="interest-count" class="px-3 py-1 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold">0 selected</span>
+          </div>
+          <p class="text-[11px] text-[#777B8C]">Select the causes and communities you are passionate about (Select all that apply).</p>
+          <p id="interest-error" class="ob-error text-[11px] text-red-600 hidden" data-for="interests"></p>
+          <div id="interests-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ececff] text-[#5b4b7d] text-[10px] font-extrabold uppercase tracking-wide"><span class="material-symbols-outlined text-[13px]">swap_vert</span> Activities &amp; Roles</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-extrabold text-[#25283B]">Preferred Volunteering Categories</h3>
+            <span id="role-count" class="px-3 py-1 rounded-full bg-[#ececff] text-[#3a5383] text-[11px] font-bold">0 selected</span>
+          </div>
+          <p class="text-[11px] text-[#777B8C]">Choose the types of volunteering activities you would like to participate in (Roles you perform).</p>
+          <p id="role-error" class="ob-error text-[11px] text-red-600 hidden" data-for="roles"></p>
+          <div id="roles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#f4f2ff]/70">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#455E8E] text-lg">insights</span>
+            <span id="selection-summary" class="text-xs font-bold text-[#25283B]">0 Causes Selected · 0 Roles Selected</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#3B6758]">
+            <span class="material-symbols-outlined text-[14px]">location_on</span>
+            <span id="match-counter">Unlocks matching opportunities nearby</span>
+          </div>
         </div>
       </section>
 
-      <!-- Step 3: Location & Transit -->
-      <section data-step="3" class="ob-step hidden space-y-4">
-        <h2 class="font-display text-2xl font-extrabold text-[#25283B]">Klang Valley Location & Transit Hub</h2>
-        <div class="flex flex-wrap gap-2.5" id="hub-grid">
-          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#25283B] text-white cursor-pointer" data-val="Subang Jaya">Subang Jaya LRT</button>
-          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Petaling Jaya">Petaling Jaya / Taman Jaya</button>
-          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Kuala Lumpur">Kuala Lumpur / KL Sentral</button>
-          <button type="button" class="pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer" data-val="Shah Alam">Shah Alam Corridor</button>
+      <!-- Step 3: Preferred Location (Stitch: "Onboarding — Preferred Location") -->
+      <section data-step="3" class="ob-step hidden space-y-5">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[#455E8E] text-base">location_on</span>
+            <span class="text-[11px] font-bold text-[#455E8E] uppercase tracking-widest">Local Impact Mapping</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#25283B]">Where Would You Like to Volunteer?</h2>
+          <p class="text-sm text-[#777B8C]">Choose the locations that are convenient for you. We'll curate hyper-local causes and verified campus drives near your base.</p>
         </div>
-        <div class="pt-2">
-          <div class="flex justify-between text-xs font-bold mb-1"><span>Max Travel Radius</span><span id="radius-val">25 km</span></div>
-          <input id="ob-radius" type="range" min="5" max="50" value="25" class="w-full accent-[#25283B]" />
+
+        <div class="relative rounded-2xl overflow-hidden h-40 bg-gradient-to-br from-[#AFC8FF]/60 via-[#ececff] to-[#BCEBD8]/60">
+          <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 30%, #AFC8FF 2px, transparent 3px), radial-gradient(circle at 70% 60%, #BCEBD8 2px, transparent 3px), radial-gradient(circle at 45% 80%, #CBB8F2 2px, transparent 3px); background-size: 90px 70px, 120px 90px, 70px 60px;"></div>
+          <div class="absolute top-4 right-6 font-display text-xl font-extrabold text-[#25283B]/80">Kuala Lumpur</div>
+          <div class="absolute top-12 left-8 font-display text-lg font-bold text-[#25283B]/70">Petaling Jaya</div>
+          <div class="absolute bottom-4 left-5 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 text-[11px] font-bold text-[#25283B] shadow">Klang Valley Cluster · 48 Active Projects</div>
+          <div class="absolute bottom-4 right-5 px-3 py-1.5 rounded-full bg-[#25283B] text-white text-[11px] font-bold">Live Area</div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-[#25283B]" for="location-search">Search Area or Hub</label>
+            <span class="text-[11px] text-[#777B8C]">State, city, or postcode</span>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg">search</span>
+            <input id="location-search" type="text" placeholder="Search city, district, or postal code in Malaysia (e.g. Subang Jaya)" class="w-full pl-11 pr-28 py-3 rounded-full bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <button type="button" id="location-add-btn" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#d8e2ff] text-[#2d4675] text-xs font-bold hover:bg-[#AFC8FF]/60 cursor-pointer">Auto-detect</button>
+          </div>
+          <p id="location-error" class="ob-error text-[11px] text-red-600 hidden" data-for="location"></p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#25283B] uppercase tracking-wide">Selected Hubs (<span id="selected-count">0</span>)</span>
+            <button type="button" id="clear-all-btn" class="text-[11px] font-bold text-[#777B8C] hover:text-[#25283B] hover:underline cursor-pointer hidden">Clear all</button>
+          </div>
+          <div id="chips-container" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#f4f2ff]/70 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-[#25283B]">
+            <span class="material-symbols-outlined text-[#455E8E] text-base">location_on</span>
+            Popular volunteering hubs near you:
+          </div>
+          <div id="quick-hubs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#25283B]">
+              <span class="material-symbols-outlined text-[#455E8E] text-base">my_location</span>
+              Travel Distance Preference
+            </div>
+            <span class="text-[11px] text-[#777B8C]">Adjust radius</span>
+          </div>
+          <div id="radius-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 rounded-2xl bg-slate-100">
+            <button type="button" class="pill-radius px-3 py-2.5 rounded-xl text-xs font-bold bg-white shadow-sm text-[#25283B] cursor-pointer" data-val="10">Within 10 km</button>
+            <button type="button" class="pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer" data-val="25">Within 25 km</button>
+            <button type="button" class="pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer" data-val="50">Anywhere in State</button>
+            <button type="button" class="pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer" data-val="999">Remote / Virtual</button>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-2.5 p-4 rounded-2xl bg-[#ececff]/70">
+          <span class="material-symbols-outlined text-[#455E8E] text-lg">info</span>
+          <p class="text-[11px] text-[#3a5383] leading-relaxed">You can choose multiple locations or update this anytime in your profile. MULA will still highlight state-wide emergency volunteering if urgent relief is requested.</p>
         </div>
       </section>
 
@@ -105,12 +281,12 @@
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Critical Food Allergies</label>
-            <input id="ob-allergies" type="text" value="Peanuts" placeholder="e.g. Peanuts, Shellfish, None" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" />
+            <input id="ob-allergies" type="text" placeholder="e.g. Peanuts, Shellfish, or None" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">Custom Medical / Dietary Notes</label>
-          <textarea id="ob-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm" placeholder="e.g. No peanut oil please"></textarea>
+          <textarea id="ob-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f2ff] border border-slate-200 text-sm text-[#25283B] placeholder:text-[#777B8C]/70 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" placeholder="e.g. No peanut oil, bring own adrenaline pen"></textarea>
         </div>
       </section>
 
@@ -140,9 +316,173 @@
   <script>
     let step = 1;
     let currentUser = null;
-    let selectedInterests = new Set(['Conservation', 'Animal Welfare', 'Community Care']);
-    let selectedHub = 'Subang Jaya';
+    let selectedInterests = new Set();
+    let selectedRoles = new Set();
+
+    // Stitch "Onboarding — Interests & Categories": exact names, subtitles and icons
+    const INTEREST_CARDS = [
+      { val: 'Environmental Conservation', sub: 'Ecology, reforestation & wildlife', icon: 'eco' },
+      { val: 'Animal Welfare', sub: 'Shelter care, rescue & adoption', icon: 'pets' },
+      { val: 'Education & Teaching', sub: 'Tutoring, literacy & mentoring', icon: 'school' },
+      { val: 'Community Development', sub: 'Neighborhood revitalization & elder care', icon: 'apartment' },
+      { val: 'Healthcare & Medical', sub: 'Clinic support, wellness drives', icon: 'medical_services' },
+      { val: 'Disaster Relief', sub: 'Emergency supply & rapid relief', icon: 'emergency' },
+      { val: 'Food Distribution', sub: 'Food banks, pantry kits & soup kitchens', icon: 'restaurant' },
+      { val: 'Youth Development', sub: 'After-school clubs & leadership camps', icon: 'groups' },
+      { val: 'Arts & Culture', sub: 'Community theater, exhibitions & music', icon: 'palette' },
+      { val: 'Humanitarian Aid', sub: 'Refugee support & crisis advocacy', icon: 'volunteer_activism' },
+      { val: 'Technology & Digital Skills', sub: 'STEM workshops & IT literacy', icon: 'laptop_mac' },
+      { val: 'Sports & Recreation', sub: 'Youth leagues & adaptive sports', icon: 'sports_soccer' }
+    ];
+    const ROLE_CARDS = [
+      { val: 'Event Volunteer', sub: 'Crowd & stage handling', icon: 'event' },
+      { val: 'Teaching & Mentoring', sub: 'Tutoring, syllabus guides', icon: 'history_edu' },
+      { val: 'Fundraising', sub: 'Donor drives & pledges', icon: 'payments' },
+      { val: 'Community Outreach', sub: 'Grassroots communication', icon: 'campaign' },
+      { val: 'Environmental Cleanup', sub: 'Coastlines & forest trails', icon: 'recycling' },
+      { val: 'Admin Support', sub: 'Data entry & registers', icon: 'assignment' },
+      { val: 'Technical & IT', sub: 'Web, hardware & audio', icon: 'terminal' },
+      { val: 'Healthcare Support', sub: 'First-aid triage & clinic assist', icon: 'health_and_safety' },
+      { val: 'Logistics & Operations', sub: 'Inventory & heavy lifting', icon: 'local_shipping' },
+      { val: 'Creative & Media', sub: 'Photography & storytelling', icon: 'photo_camera' }
+    ];
+
+    function renderCardGrid(gridId, cards, selectedSet, kind) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = cards.map(c => {
+        const sel = selectedSet.has(c.val);
+        const base = 'ob-card relative text-left rounded-2xl p-4 border cursor-pointer transition-all focus:outline-none';
+        const style = sel
+          ? `${base} bg-[#dcefe3] border-[#3B6758]/40`
+          : `${base} bg-[#f4f2ff] border-slate-200 hover:border-[#AFC8FF]`;
+        return `
+          <button type="button" class="${style}" data-kind="${kind}" data-val="${c.val}">
+            <span class="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center ${sel ? 'bg-[#25283B] text-white' : 'bg-white border border-slate-200 text-[#777B8C]'}">
+              <span class="material-symbols-outlined text-[14px]">${sel ? 'check' : 'add'}</span>
+            </span>
+            <span class="material-symbols-outlined text-xl ${sel ? 'text-[#3B6758]' : 'text-[#455E8E]'}">${c.icon}</span>
+            <span class="block mt-2 text-sm font-semibold text-[#25283B] leading-tight pr-6">${c.val}</span>
+            <span class="block mt-0.5 text-[10px] text-[#777B8C] leading-snug pr-6">${c.sub}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function refreshInterestUI() {
+      renderCardGrid('interests-grid', INTEREST_CARDS, selectedInterests, 'interest');
+      renderCardGrid('roles-grid', ROLE_CARDS, selectedRoles, 'role');
+      document.getElementById('interest-count').textContent = `${selectedInterests.size} selected`;
+      document.getElementById('role-count').textContent = `${selectedRoles.size} selected`;
+      document.getElementById('selection-summary').textContent =
+        `${selectedInterests.size} Causes Selected · ${selectedRoles.size} Roles Selected`;
+    }
+
+    function toggleCard(kind, val) {
+      const set = kind === 'interest' ? selectedInterests : selectedRoles;
+      if (set.has(val)) set.delete(val); else set.add(val);
+      if (kind === 'interest') document.getElementById('interest-error').classList.add('hidden');
+      else document.getElementById('role-error').classList.add('hidden');
+      refreshInterestUI();
+    }
+
+    document.getElementById('interests-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-kind="interest"]');
+      if (btn) toggleCard('interest', btn.dataset.val);
+    });
+    document.getElementById('roles-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-kind="role"]');
+      if (btn) toggleCard('role', btn.dataset.val);
+    });
+    let selectedHubs = new Set();
+
+    // Stitch quick-add hubs (exact names from the design)
+    const QUICK_HUBS = ['Kuala Lumpur', 'Petaling Jaya', 'Subang Jaya', 'Shah Alam', 'Port Dickson & Coast', 'Penang Island', 'Johor Bahru'];
+    // Known Malaysian state/city aliases for search normalisation
+    const HUB_ALIASES = { 'kl': 'Kuala Lumpur', 'pj': 'Petaling Jaya', 'sj': 'Subang Jaya', 'sa': 'Shah Alam' };
+
+    function renderHubChips() {
+      const wrap = document.getElementById('chips-container');
+      const vals = Array.from(selectedHubs);
+      wrap.innerHTML = vals.map(v => `
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#dcefe3] border border-[#3B6758]/30 text-xs font-bold text-[#234e41]">
+          <span class="material-symbols-outlined text-[14px]">location_on</span>${v}
+          <button type="button" class="chip-remove text-[#3B6758] hover:text-[#234e41] cursor-pointer leading-none" data-val="${v}" aria-label="Remove ${v}">×</button>
+        </span>`).join('');
+      document.getElementById('selected-count').textContent = vals.length;
+      document.getElementById('clear-all-btn').classList.toggle('hidden', vals.length === 0);
+    }
+
+    function addHub(name) {
+      const clean = (name || '').trim();
+      if (!clean) return false;
+      const lookup = clean.toLowerCase();
+      const canonical = HUB_ALIASES[lookup] || clean;
+      // avoid near-duplicates: case-insensitive match against existing chips
+      for (const existing of selectedHubs) {
+        if (existing.toLowerCase() === canonical.toLowerCase()) return true;
+      }
+      if (selectedHubs.size >= 6) return false;
+      selectedHubs.add(canonical);
+      renderHubChips();
+      document.getElementById('location-error').classList.add('hidden');
+      return true;
+    }
+
+    function removeHub(name) {
+      selectedHubs.delete(name);
+      renderHubChips();
+    }
+
+    document.getElementById('chips-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-remove');
+      if (btn) removeHub(btn.dataset.val);
+    });
+    document.getElementById('clear-all-btn').addEventListener('click', () => { selectedHubs.clear(); renderHubChips(); });
+
+    document.getElementById('location-search').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (!val) return;
+        if (addHub(val)) e.target.value = '';
+        else {
+          const err = document.getElementById('location-error');
+          err.textContent = selectedHubs.size >= 6 ? 'You can select up to 6 hubs — remove one to add another.' : 'Enter a location name to add it.';
+          err.classList.remove('hidden');
+        }
+      }
+    });
+    document.getElementById('location-add-btn').addEventListener('click', () => {
+      const input = document.getElementById('location-search');
+      const val = input.value.trim();
+      if (!val) {
+        // Auto-detect with no query: fall back to the first quick hub as the demo default
+        const err = document.getElementById('location-error');
+        err.textContent = 'Type a city, district, or postal code first — auto-detect uses your search text.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (addHub(val)) input.value = '';
+    });
+
+    document.getElementById('quick-hubs').innerHTML = QUICK_HUBS.map(h =>
+      `<button type="button" class="quick-hub inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#25283B] hover:bg-[#AFC8FF]/30 cursor-pointer" data-val="${h}">+ ${h}</button>`
+    ).join('');
+    document.getElementById('quick-hubs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-hub');
+      if (btn) addHub(btn.dataset.val);
+    });
+
+    let selectedRadius = 25;
+    document.querySelectorAll('.pill-radius').forEach(b => b.addEventListener('click', () => {
+      selectedRadius = Number(b.dataset.val);
+      document.querySelectorAll('.pill-radius').forEach(x => {
+        x.className = x === b
+          ? 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold bg-white shadow-sm text-[#25283B] cursor-pointer'
+          : 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer';
+      });
+    }));
     let selectedAvail = new Set(['Sat-Morning', 'Sun-Morning', 'Flexible']);
+    let selectedShirt = 'M';
 
     const titles = [
       'Step 1 of 5: Personal Info & IC Tiering',
@@ -152,6 +492,172 @@
       'Step 5 of 5: Meal & Allergy Preferences',
       'Complete!'
     ];
+
+    // ---------- Validation rules (mirror backend UserAndGovernanceService exactly) ----------
+    function isValidFullName(v) {
+      return v.trim().length >= 2 && /^[A-Za-z .'\-]+$/.test(v.trim());
+    }
+    function isValidMalaysianPhone(v) {
+      const t = v.trim();
+      // 01X-XXXXXXX / 01XXXXXXXX / +601X-XXXXXXX / +601XXXXXXXX (9-10 digits after trunk 0)
+      return /^(\+?60)?0?1[0-9]-?\d{3,4}-?\d{4}$/.test(t.replace(/\s/g, ''));
+    }
+    function isValidMyKad(v) {
+      const t = v.trim();
+      const m = t.match(/^(\d{2})(\d{2})(\d{2})-(\d{2})-(\d{4})$/) || t.match(/^(\d{12})$/);
+      if (!m) return false;
+      let yy, mm, dd;
+      if (t.length === 12) { yy = +t.slice(0, 2); mm = +t.slice(2, 4); dd = +t.slice(4, 6); }
+      else { yy = +m[1]; mm = +m[2]; dd = +m[3]; }
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+      // real calendar check for the implied year
+      const year = yy <= 26 ? 2000 + yy : 1900 + yy;
+      const dt = new Date(year, mm - 1, dd);
+      return dt.getFullYear() === year && dt.getMonth() === mm - 1 && dt.getDate() === dd;
+    }
+    function isValidMalaysianPhone(v) {
+      const t = v.trim().replace(/[\s-]/g, '');
+      if (!t || !/^[+0-9]+$/.test(t)) return false;
+      // International or +60-prefixed: country code 1-3 digits + 7-13 subscriber digits
+      if (t.startsWith('+')) return /^\+\d{1,3}\d{7,13}$/.test(t);
+      // Malaysian national: 01X + 7-8 digits
+      return /^0?1[0-9]\d{7,8}$/.test(t);
+    }
+    function isValidContactName(v) {
+      const t = v.trim();
+      return t.length >= 2 && /^[A-Za-z .'\-]+$/.test(t);
+    }
+
+    const errorMessages = {
+      'ob-name': {
+        empty: 'Full legal name is required.',
+        invalid: 'Use letters, spaces, hyphens or apostrophes only (e.g. Sarah Aliyah binti Razak).'
+      },
+      'ob-phone': {
+        empty: 'Contact number is required.',
+        invalid: 'Enter a valid phone number (e.g. 012-345 6789 or +60 12-345 6789).'
+      },
+      'ob-ic': {
+        empty: 'Malaysian IC number (or date of birth below) is required.',
+        invalid: 'Enter a valid 12-digit MyKad number (e.g. 040512-10-1234) with a real birth date.'
+      },
+      'ob-emergency-name': {
+        empty: "Emergency contact's name is required.",
+        invalid: "Use letters, spaces, hyphens or apostrophes only (e.g. Razak bin Ahmad)."
+      },
+      'ob-emergency-relation': {
+        empty: 'Relationship to volunteer is required.',
+        invalid: 'Enter your own relationship (e.g. Mother, Father, Guardian, Sibling).'
+      },
+      'ob-emergency': {
+        empty: 'Emergency contact phone number is required.',
+        invalid: 'Enter a valid phone number (e.g. 012-345 6789 or +60 12-345 6789).'
+      }
+    };
+
+    function showError(id, msg) {
+      const el = document.querySelector(`.ob-error[data-for="${id}"]`);
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+      const input = document.getElementById(id);
+      if (input) input.classList.add('border-red-400', 'ring-2', 'ring-red-100');
+    }
+    function clearError(id) {
+      const el = document.querySelector(`.ob-error[data-for="${id}"]`);
+      if (el) el.classList.add('hidden');
+      const input = document.getElementById(id);
+      if (input) input.classList.remove('border-red-400', 'ring-2', 'ring-red-100');
+    }
+
+    // IC + DOB drive the auto youth bracket
+    function updateBracket() {
+      const ic = document.getElementById('ob-ic').value.trim();
+      const dob = document.getElementById('ob-dob').value;
+      let birth = null;
+      if (ic && isValidMyKad(ic)) {
+        const d = ic.replace(/\D/g, '');
+        const yy = parseInt(d.slice(0, 2), 10);
+        birth = `${yy <= 26 ? 2000 + yy : 1900 + yy}-${d.slice(2, 4)}-${d.slice(4, 6)}`;
+        if (!document.getElementById('ob-dob').value) document.getElementById('ob-dob').value = birth;
+      } else if (dob) {
+        birth = dob;
+      }
+      const preview = document.getElementById('ic-preview');
+      const bracketText = document.getElementById('bracket-text');
+      if (!birth) {
+        preview.classList.add('hidden');
+        bracketText.textContent = 'Awaiting IC or date of birth';
+        return;
+      }
+      const year = parseInt(birth.slice(0, 4), 10);
+      const age = 2026 - year;
+      const bracket = age <= 20 ? 'Youth (18-20)' : age <= 24 ? 'Undergraduate (21-24)' : 'Young Professional (25+)';
+      bracketText.textContent = `${age} yrs — ${bracket}`;
+      preview.textContent = `Birthdate: ${birth} • ${bracket}`;
+      preview.classList.remove('hidden');
+    }
+
+    document.getElementById('ob-ic').addEventListener('input', (e) => {
+      clearError('ob-ic');
+      const v = e.target.value;
+      if (v && !isValidMyKad(v) && v.replace(/\D/g, '').length >= 12) {
+        showError('ob-ic', errorMessages['ob-ic'].invalid);
+      }
+      updateBracket();
+    });
+    document.getElementById('ob-dob').addEventListener('change', () => { clearError('ob-dob'); updateBracket(); });
+
+    ['ob-name', 'ob-phone', 'ob-emergency', 'ob-emergency-name', 'ob-emergency-relation'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (document.getElementById(id).value.trim()) clearError(id);
+      });
+    });
+
+    // Segmented shirt size (Stitch pill row)
+    document.querySelectorAll('.pill-shirt').forEach(b => b.addEventListener('click', () => {
+      selectedShirt = b.dataset.val;
+      document.querySelectorAll('.pill-shirt').forEach(x => {
+        x.className = x === b
+          ? 'pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-[#455E8E] text-white cursor-pointer'
+          : 'pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer';
+      });
+    }));
+
+    /** Step-1 gate: validates all fields, shows field-specific errors, returns ok. */
+    function validateStep1() {
+      let ok = true;
+      const name = document.getElementById('ob-name').value;
+      if (!name.trim()) { showError('ob-name', errorMessages['ob-name'].empty); ok = false; }
+      else if (!isValidFullName(name)) { showError('ob-name', errorMessages['ob-name'].invalid); ok = false; }
+      else clearError('ob-name');
+
+      const phone = document.getElementById('ob-phone').value;
+      if (!phone.trim()) { showError('ob-phone', errorMessages['ob-phone'].empty); ok = false; }
+      else if (!isValidMalaysianPhone(phone)) { showError('ob-phone', errorMessages['ob-phone'].invalid); ok = false; }
+      else clearError('ob-phone');
+
+      const emergencyName = document.getElementById('ob-emergency-name').value;
+      if (!emergencyName.trim()) { showError('ob-emergency-name', errorMessages['ob-emergency-name'].empty); ok = false; }
+      else if (!isValidContactName(emergencyName)) { showError('ob-emergency-name', errorMessages['ob-emergency-name'].invalid); ok = false; }
+      else clearError('ob-emergency-name');
+
+      const relation = document.getElementById('ob-emergency-relation').value;
+      if (!relation.trim()) { showError('ob-emergency-relation', errorMessages['ob-emergency-relation'].empty); ok = false; }
+      else if (relation.trim().length < 2) { showError('ob-emergency-relation', errorMessages['ob-emergency-relation'].invalid); ok = false; }
+      else clearError('ob-emergency-relation');
+
+      const emergency = document.getElementById('ob-emergency').value;
+      if (!emergency.trim()) { showError('ob-emergency', errorMessages['ob-emergency'].empty); ok = false; }
+      else if (!isValidMalaysianPhone(emergency)) { showError('ob-emergency', errorMessages['ob-emergency'].invalid); ok = false; }
+      else clearError('ob-emergency');
+
+      const ic = document.getElementById('ob-ic').value.trim();
+      const dob = document.getElementById('ob-dob').value;
+      if (!ic && !dob) { showError('ob-ic', errorMessages['ob-ic'].empty); ok = false; }
+      else if (ic && !isValidMyKad(ic)) { showError('ob-ic', errorMessages['ob-ic'].invalid); ok = false; }
+      else clearError('ob-ic');
+
+      return ok;
+    }
 
     function renderStep() {
       document.querySelectorAll('.ob-step').forEach(s => {
@@ -172,39 +678,6 @@
       document.getElementById('ob-controls').classList.toggle('hidden', step === 6);
     }
 
-    document.getElementById('ob-ic').addEventListener('input', (e) => {
-      const digits = e.target.value.replace(/\D/g, '');
-      if (digits.length >= 6) {
-        const yy = parseInt(digits.slice(0, 2), 10);
-        const year = yy <= 26 ? 2000 + yy : 1900 + yy;
-        const age = 2026 - year;
-        const bracket = age <= 20 ? 'Youth (18-20)' : age <= 24 ? 'Undergraduate (21-24)' : 'Young Professional (25+)';
-        document.getElementById('ic-preview').textContent = `Birthdate: ${year}-${digits.slice(2, 4)}-${digits.slice(4, 6)} • ${bracket}`;
-      }
-    });
-
-    document.getElementById('ob-radius').addEventListener('input', (e) => {
-      document.getElementById('radius-val').textContent = `${e.target.value} km`;
-    });
-
-    document.querySelectorAll('.pill-interest').forEach(b => b.addEventListener('click', () => {
-      const val = b.dataset.val;
-      if (selectedInterests.has(val)) selectedInterests.delete(val); else selectedInterests.add(val);
-      b.className = selectedInterests.has(val)
-        ? 'pill-interest px-4 py-2 rounded-full text-xs font-bold bg-[#25283B] text-white cursor-pointer'
-        : 'pill-interest px-4 py-2 rounded-full text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer';
-      document.getElementById('match-counter').textContent = `${Math.max(5, selectedInterests.size * 8)}+ Matching Events`;
-    }));
-
-    document.querySelectorAll('.pill-hub').forEach(b => b.addEventListener('click', () => {
-      selectedHub = b.dataset.val;
-      document.querySelectorAll('.pill-hub').forEach(x => {
-        x.className = x === b
-          ? 'pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#25283B] text-white cursor-pointer'
-          : 'pill-hub px-4 py-2.5 rounded-2xl text-xs font-bold bg-white border border-slate-200 cursor-pointer';
-      });
-    }));
-
     document.querySelectorAll('.pill-avail').forEach(b => b.addEventListener('click', () => {
       const val = b.dataset.val;
       if (selectedAvail.has(val)) selectedAvail.delete(val); else selectedAvail.add(val);
@@ -215,7 +688,27 @@
 
     document.getElementById('ob-prev').addEventListener('click', () => { if (step > 1) { step--; renderStep(); } });
     document.getElementById('ob-next').addEventListener('click', async () => {
+      if (step === 1 && !validateStep1()) return;
+      if (step === 2) {
+        // Minimum requirement: at least one cause must be selected to calibrate RAFIQ matching
+        if (selectedInterests.size === 0) {
+          const err = document.getElementById('interest-error');
+          err.textContent = 'Select at least one volunteering interest to continue.';
+          err.classList.remove('hidden');
+          return;
+        }
+      }
+      if (step === 3) {
+        // Required location info: at least one hub must be selected
+        if (selectedHubs.size === 0) {
+          const err = document.getElementById('location-error');
+          err.textContent = 'Select at least one location or hub to continue.';
+          err.classList.remove('hidden');
+          return;
+        }
+      }
       if (step < 5) { step++; renderStep(); return; }
+      if (step === 5 && !validateStep1()) { step = 1; renderStep(); return; }
       try {
         const updated = await window.MulaAPI.request('/users/onboarding', {
           method: 'POST',
@@ -224,10 +717,15 @@
             fullName: document.getElementById('ob-name').value,
             phone: document.getElementById('ob-phone').value,
             icNumber: document.getElementById('ob-ic').value,
-            tshirtSize: document.getElementById('ob-shirt').value,
+            birthdate: document.getElementById('ob-dob').value,
+            emergencyContact: document.getElementById('ob-emergency').value,
+            emergencyContactName: document.getElementById('ob-emergency-name').value,
+            emergencyContactRelation: document.getElementById('ob-emergency-relation').value,
+            tshirtSize: selectedShirt,
             interests: Array.from(selectedInterests).join(','),
-            preferredHub: selectedHub,
-            travelRadiusKm: document.getElementById('ob-radius').value,
+            roles: Array.from(selectedRoles).join(','),
+            preferredHub: Array.from(selectedHubs).join(','),
+            travelRadiusKm: selectedRadius,
             availability: Array.from(selectedAvail).join(','),
             dietaryPref: document.getElementById('ob-diet').value,
             allergies: document.getElementById('ob-allergies').value,
@@ -258,12 +756,45 @@
       }
       if (currentUser) {
         document.getElementById('ob-name').value = currentUser.fullName || '';
+        document.getElementById('ob-email').value = currentUser.email || '';
         document.getElementById('ob-phone').value = currentUser.phone || '';
+        document.getElementById('ob-emergency').value = currentUser.emergencyContact || '';
+        document.getElementById('ob-emergency-name').value = currentUser.emergencyContactName || '';
+        document.getElementById('ob-emergency-relation').value = currentUser.emergencyContactRelation || '';
         if (currentUser.icNumber) document.getElementById('ob-ic').value = currentUser.icNumber;
-        if (currentUser.tshirtSize) document.getElementById('ob-shirt').value = currentUser.tshirtSize;
+        if (currentUser.birthdate) document.getElementById('ob-dob').value = currentUser.birthdate;
+        if (currentUser.tshirtSize) {
+          selectedShirt = currentUser.tshirtSize;
+          document.querySelectorAll('.pill-shirt').forEach(x => {
+            x.className = x.dataset.val === selectedShirt
+              ? 'pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-[#455E8E] text-white cursor-pointer'
+              : 'pill-shirt flex-1 min-w-[52px] px-3 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-[#25283B] cursor-pointer';
+          });
+        }
         if (currentUser.dietaryPref) document.getElementById('ob-diet').value = currentUser.dietaryPref;
         if (currentUser.allergies) document.getElementById('ob-allergies').value = currentUser.allergies;
         if (currentUser.dietaryNotes) document.getElementById('ob-notes').value = currentUser.dietaryNotes;
+        // Restore saved interest/role selections from the profile (backend persistence)
+        const savedInterests = String(currentUser.interests || '').split(',').map(s => s.trim()).filter(Boolean);
+        savedInterests.forEach(v => selectedInterests.add(v));
+        // Roles are persisted in the volunteer's skills column (see saveOnboarding) and echoed back as "skills"
+        const savedRoles = String(currentUser.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+        savedRoles.forEach(v => selectedRoles.add(v));
+        // Restore saved hubs (CSV in preferredHub) and radius preference
+        const savedHubs = String(currentUser.preferredHub || '').split(',').map(s => s.trim()).filter(Boolean);
+        savedHubs.forEach(v => selectedHubs.add(v));
+        const savedRadius = Number(currentUser.travelRadiusKm) || 25;
+        selectedRadius = [10, 25, 50, 999].includes(savedRadius) ? savedRadius : (savedRadius <= 10 ? 10 : savedRadius <= 25 ? 25 : savedRadius <= 50 ? 50 : 999);
+        document.querySelectorAll('.pill-radius').forEach(x => {
+          x.className = Number(x.dataset.val) === selectedRadius
+            ? 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold bg-white shadow-sm text-[#25283B] cursor-pointer'
+            : 'pill-radius px-3 py-2.5 rounded-xl text-xs font-bold text-[#777B8C] cursor-pointer';
+        });
+        renderHubChips();
+        refreshInterestUI();
+        updateBracket();
+      } else {
+        refreshInterestUI();
       }
       renderStep();
     })();

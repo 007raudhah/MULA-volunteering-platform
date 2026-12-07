@@ -21,6 +21,13 @@ public class AuditLog {
         this.timestamp = timestamp;
     }
 
+    public String getLogId() { return logId; }
+    public String getActor() { return actor; }
+    public String getAction() { return action; }
+    public String getTarget() { return target; }
+    public String getDetails() { return details; }
+    public String getTimestamp() { return timestamp; }
+
     public String toPipeString() {
         return String.join("|",
                 JsonHelper.sanitizePipe(logId),
