@@ -236,38 +236,28 @@
   /**
    * Generates a crisp deterministic SVG QR matrix for a given signed token.
    */
+  // Real, scannable QR (qrcode-generator, served locally — no CDN). Encodes the
+  // volunteer's actual qrToken so the html5-qrcode camera on checkin.html can decode it.
   function generateQrSvg(token, size = 200) {
-    const n = 21;
-    const cell = size / n;
-    let seed = 0;
-    const str = String(token || 'MULA-QR-PASS');
-    for (let i = 0; i < str.length; i++) {
-      seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
-    }
-    const isFinder = (r, c) =>
-      (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
-
-    let rects = '';
-    const drawFinder = (ox, oy) => {
-      rects += `<rect x="${ox * cell}" y="${oy * cell}" width="${7 * cell}" height="${7 * cell}" rx="4" fill="#25283B"/>`;
-      rects += `<rect x="${(ox + 1) * cell}" y="${(oy + 1) * cell}" width="${5 * cell}" height="${5 * cell}" rx="2" fill="#ffffff"/>`;
-      rects += `<rect x="${(ox + 2) * cell}" y="${(oy + 2) * cell}" width="${3 * cell}" height="${3 * cell}" rx="2" fill="#455E8E"/>`;
-    };
-    drawFinder(0, 0);
-    drawFinder(n - 7, 0);
-    drawFinder(0, n - 7);
-
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        if (isFinder(r, c)) continue;
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        if ((seed & 7) < 4) {
-          rects += `<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" rx="1.2" fill="#25283B"/>`;
+    const data = String(token || 'MULA-QR-PASS');
+    if (typeof qrcode === 'function') {
+      const qr = qrcode(0, 'L');
+      qr.addData(data, 'Byte');
+      qr.make();
+      const cellCount = qr.getModuleCount();
+      const cell = size / cellCount;
+      let rects = '';
+      for (let r = 0; r < cellCount; r++) {
+        for (let c = 0; c < cellCount; c++) {
+          if (qr.isDark(r, c)) {
+            rects += `<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}"/>`;
+          }
         }
       }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="rounded-2xl bg-white p-2" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><g fill="#25283B">${rects}</g></svg>`;
     }
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="rounded-2xl bg-white p-2">${rects}</svg>`;
+    // Library missing: show token text instead of an unscannable fake pattern
+    return `<div class="p-4 text-xs font-mono font-bold text-[#25283B] bg-white rounded-2xl">${data}</div>`;
   }
 
   function downloadQrSvg(token, filename) {
