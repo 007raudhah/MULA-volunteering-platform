@@ -690,7 +690,7 @@
       const pageRows = filtered.slice(startIdx, startIdx + pageSize);
 
       document.getElementById('table-body').innerHTML = pageRows.map(pr => `
-        <tr onclick="window.MulaAPI.navigateTo('./admin-logistics.html')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+        <tr onclick="window.MulaAPI.navigateTo('./admin-logistics.html?programmeId=' + encodeURIComponent('${window.MulaAPI.escapeHtml(pr.programmeId)}'))" class="hover:bg-[#FAF9FE] transition cursor-pointer">
           <td class="py-4 px-5">
             <div class="font-semibold text-[13.5px] text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.title)}</div>
             <div class="flex items-center gap-2 mt-1.5">
