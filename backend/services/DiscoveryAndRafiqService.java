@@ -195,7 +195,8 @@ public class DiscoveryAndRafiqService {
     public synchronized Registration registerVolunteer(String userId, String programmeId,
                                                      String tshirtOverride, String dietaryOverride, String allergiesOverride)
             throws SuspendedAccountException, IncompleteProfileException, UnverifiedProgrammeException,
-            ProgrammeFullException, DuplicateRegistrationException, DataPersistenceException {
+            ProgrammeFullException, DuplicateRegistrationException, DataPersistenceException,
+            RegistrationClosedException {
 
         User user = fm.findUserById(userId);
         if (!(user instanceof Volunteer)) {
@@ -215,6 +216,12 @@ public class DiscoveryAndRafiqService {
         }
         if (!prog.isVerified()) {
             throw new UnverifiedProgrammeException("This programme is still awaiting MULA Admin verification.");
+        }
+        if (hoursUntilEvent(prog.getDate()) < REGISTRATION_CUTOFF_HOURS) {
+            throw new RegistrationClosedException(
+                    "Registration for " + prog.getTitle() + " closed " + REGISTRATION_CUTOFF_HOURS
+                            + " hours before the event (" + prog.getDate()
+                            + ") so logistics can be sent to the organising NGO in time.");
         }
         if (prog.getRegisteredCount() >= prog.getQuota() || "FULL".equalsIgnoreCase(prog.getStatus())) {
             throw new ProgrammeFullException("All " + prog.getQuota() + " volunteer slots for " + prog.getTitle() + " are currently filled.");
@@ -263,20 +270,55 @@ public class DiscoveryAndRafiqService {
             return null;
         }
         if (!"CANCELLED".equalsIgnoreCase(reg.getStatus())) {
-            reg.setStatus("CANCELLED");
             Programme prog = fm.findProgrammeById(reg.getProgrammeId());
+            boolean penaltyFree = prog != null && hoursUntilEvent(prog.getDate()) >= REGISTRATION_CUTOFF_HOURS;
+
+            reg.setStatus("CANCELLED");
             if (prog != null && prog.getRegisteredCount() > 0) {
                 prog.setRegisteredCount(prog.getRegisteredCount() - 1);
                 if ("FULL".equalsIgnoreCase(prog.getStatus())) {
                     prog.setStatus("OPEN");
                 }
             }
+
+            if (!penaltyFree) {
+                User u = fm.findUserById(reg.getUserId());
+                if (u instanceof Volunteer) {
+                    Volunteer vol = (Volunteer) u;
+                    vol.setStrikeCount(vol.getStrikeCount() + 1);
+                    if (vol.getStrikeCount() >= 3 && !"SUSPENDED".equalsIgnoreCase(vol.getAccountStatus())) {
+                        vol.setAccountStatus("FLAGGED");
+                    }
+                    fm.saveUsers();
+                }
+            }
+
             fm.saveRegistrations();
             fm.saveProgrammes();
             fm.addAuditLog(reg.getUserName(), "REGISTRATION_CANCELLED", reg.getRegId(),
-                    "Excused cancellation for " + reg.getProgrammeTitle());
+                    (penaltyFree ? "Penalty-free cancellation (outside " + REGISTRATION_CUTOFF_HOURS + "h window)"
+                            : "Late cancellation inside " + REGISTRATION_CUTOFF_HOURS + "h window - 1 strike recorded")
+                            + " for " + reg.getProgrammeTitle());
         }
         return reg;
+    }
+
+    /** T&C constant: logistics are locked and cancellations become penalised 72h before event day. */
+    public static final int REGISTRATION_CUTOFF_HOURS = 72;
+
+    /**
+     * Hours remaining until the programme's event date (assumes 08:00 start when
+     * only a date is stored). Negative means the event has already passed.
+     */
+    private static long hoursUntilEvent(String eventDate) {
+        if (eventDate == null || eventDate.trim().isEmpty()) return Long.MAX_VALUE;
+        try {
+            java.time.LocalDate event = java.time.LocalDate.parse(eventDate.trim().substring(0, 10));
+            java.time.LocalDateTime eventStart = event.atTime(8, 0);
+            return java.time.Duration.between(java.time.LocalDateTime.now(), eventStart).toHours();
+        } catch (java.time.format.DateTimeParseException e) {
+            return Long.MAX_VALUE;
+        }
     }
 
     public String getVolunteerRegistrationsJson(String userId) {

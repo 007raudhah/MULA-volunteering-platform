@@ -499,7 +499,7 @@ public class MainServer {
                 }
 
                 sendError(exchange, 404, "API endpoint not found: " + path);
-            } catch (ProgrammeFullException | DuplicateRegistrationException e) {
+            } catch (ProgrammeFullException | DuplicateRegistrationException | RegistrationClosedException e) {
                 sendError(exchange, 409, e.getMessage());
             } catch (SuspendedAccountException | UnverifiedProgrammeException e) {
                 sendError(exchange, 403, e.getMessage());
