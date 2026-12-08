@@ -322,6 +322,13 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving users.txt", e);
         }
+        // SQL mirror (data/mula.db) — .txt remains the primary store
+        String[][] userRows = new String[userCount][];
+        for (int i = 0; i < userCount; i++) {
+            String[] f = users[i].toPipeString().split("\\|", -1);
+            userRows[i] = new String[]{ f[0], f[1], f[2], f[3], f[7], f[8], f[9], f[10], f[11], f[12], f[13], f[14], f[15], f[16], f[17], f[18], f[19], f[20], f[21], f[24] };
+        }
+        DatabaseBridge.mirrorTable("users", new String[]{"userId","role","fullName","email","accountStatus","phone","icNumber","birthdate","ageBracket","tshirtSize","interests","preferredHub","travelRadiusKm","availability","dietaryPref","allergies","dietaryNotes","synergyScore","strikeCount","totalHours","badgeTitle"}, userRows);
     }
 
     public synchronized void saveNgos() throws DataPersistenceException {
@@ -336,6 +343,12 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving ngos.txt", e);
         }
+        String[][] ngoRows = new String[ngoCount][];
+        for (int i = 0; i < ngoCount; i++) {
+            String[] f = ngos[i].toPipeString().split("\\|", -1);
+            ngoRows[i] = new String[]{ f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[12], f[13] };
+        }
+        DatabaseBridge.mirrorTable("organisations", new String[]{"ngoId","name","rosNumber","liaisonName","liaisonEmail","liaisonPhone","category","status","trustScore","location","mission","createdAt","suspensionMeta"}, ngoRows);
     }
 
     public synchronized void saveProgrammes() throws DataPersistenceException {
@@ -350,6 +363,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving programmes.txt", e);
         }
+        String[][] progRows = new String[programmeCount][];
+        for (int i = 0; i < programmeCount; i++) {
+            progRows[i] = programmes[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("programmes", new String[]{"programmeId","ngoId","ngoName","title","category","hub","venue","date","timeRange","quota","registeredCount","isVerified","status","shuttleInfo","ageReq","certReq","providesMeals","packingList","description","departureGate","eventKey","isScannerActive"}, progRows);
     }
 
     public synchronized void saveRegistrations() throws DataPersistenceException {
@@ -364,6 +382,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving registrations.txt", e);
         }
+        String[][] regRows = new String[registrationCount][];
+        for (int i = 0; i < registrationCount; i++) {
+            regRows[i] = registrations[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("registrations", new String[]{"regId","userId","userName","programmeId","programmeTitle","qrToken","status","registeredAt","tshirtSize","dietaryPref","allergies"}, regRows);
     }
 
     public synchronized void saveFeedback() throws DataPersistenceException {
@@ -378,6 +401,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving feedback.txt", e);
         }
+        String[][] fbRows = new String[feedbackCount][];
+        for (int i = 0; i < feedbackCount; i++) {
+            fbRows[i] = feedbacks[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("feedback", new String[]{"feedbackId","userId","userName","programmeId","ngoId","rating","vibeTag","comment","submittedAt"}, fbRows);
     }
 
     public synchronized void saveAttendance() throws DataPersistenceException {
@@ -392,6 +420,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving attendance.txt", e);
         }
+        String[][] attRows = new String[attendanceCount][];
+        for (int i = 0; i < attendanceCount; i++) {
+            attRows[i] = attendanceRecords[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("attendance", new String[]{"attendanceId","regId","userId","programmeId","qrToken","scanState","scannedBy","scannedAt"}, attRows);
     }
 
     public synchronized void saveProposals() throws DataPersistenceException {
@@ -406,6 +439,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving proposals.txt", e);
         }
+        String[][] propRows = new String[proposalCount][];
+        for (int i = 0; i < proposalCount; i++) {
+            propRows[i] = proposals[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("proposals", new String[]{"proposalId","ngoId","ngoName","title","category","hub","venue","eventDate","quota","status","aiRiskScore","aiRiskLevel","aiFlags","safetyPermits","volunteerDuties","logisticsSummary","submittedAt","decisionNotes","archived"}, propRows);
     }
 
     public synchronized void saveAppeals() throws DataPersistenceException {
@@ -420,6 +458,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving appeals.txt", e);
         }
+        String[][] appealRows = new String[appealCount][];
+        for (int i = 0; i < appealCount; i++) {
+            appealRows[i] = appeals[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("appeals", new String[]{"appealId","userId","userName","email","strikeCount","reason","evidenceNote","status","adminNote","submittedAt","resolvedAt"}, appealRows);
     }
 
     public synchronized void saveAuditLogs() throws DataPersistenceException {
@@ -434,6 +477,11 @@ public class FileManager {
         } catch (IOException e) {
             throw new DataPersistenceException("Failed saving audit_logs.txt", e);
         }
+        String[][] logRows = new String[auditLogCount][];
+        for (int i = 0; i < auditLogCount; i++) {
+            logRows[i] = auditLogs[i].toPipeString().split("\\|", -1);
+        }
+        DatabaseBridge.mirrorTable("audit_logs", new String[]{"logId","actor","action","target","details","timestamp"}, logRows);
     }
 
     public synchronized void addAuditLog(String actor, String action, String target, String details) {

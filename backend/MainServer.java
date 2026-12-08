@@ -57,6 +57,38 @@ public class MainServer {
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
 
+        // Mirror all tables into SQLite on shutdown so data/mula.db is always complete
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                fileManager.saveAllData();
+                System.out.println("[DB] Final SQLite mirror written on shutdown.");
+            } catch (Exception e) {
+                System.out.println("[DB] Shutdown mirror failed: " + e.getMessage());
+            }
+        }));
+
+        // Periodic full SQL mirror (every 5 min) — keeps data/mula.db complete even without saves
+        Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "sqlite-mirror");
+            t.setDaemon(true);
+            return t;
+        }).submit(() -> {
+            int firstDelay = 3000; // initial mirror shortly after startup
+            while (true) {
+                try {
+                    Thread.sleep(firstDelay);
+                    firstDelay = 300000;
+                    fileManager.saveAllData();
+                    System.out.println("[DB] Full SQLite mirror written (data/mula.db).");
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception e) {
+                    System.out.println("[DB] Periodic mirror failed: " + e.getMessage());
+                }
+            }
+        });
+
         System.out.println("MULA Server running at http://localhost:8080");
         System.out.println("Gemini Live API: " + (geminiClient.isLiveKeyConfigured() ? "ENABLED" : "LOCAL SMART FALLBACK"));
     }

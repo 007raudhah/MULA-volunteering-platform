@@ -161,3 +161,127 @@ LOG-9159|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-
 LOG-9160|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T01:30:19.514132
 LOG-9161|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T02:05:53.075114
 LOG-9162|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T02:07:28.337324
+LOG-9163|Nicole Tan|REGISTRATION_CANCELLED|REG-5011|Excused cancellation for PJ Weekend STEM & Reading Buddy Clinic|2026-12-07T10:33:32.5767705
+LOG-9164|Danial Hakim|PROGRAMME_REGISTERED|PRG-2005|Issued QR Pass MULA-QR-DH2026-5013 (M, Halal)|2026-12-07T10:42:16.92319
+LOG-9165|Danial Hakim|REGISTRATION_CANCELLED|REG-5013|Penalty-free cancellation (outside 72h window) for PJ Weekend STEM & Reading Buddy Clinic|2026-12-07T10:42:31.5235998
+LOG-9166|Nicole Tan|REGISTRATION_CANCELLED|REG-5001|Late cancellation inside 72h window - 1 strike recorded for Morib Coastal Mangrove & Beach Cleanup|2026-12-07T10:43:18.3427005
+LOG-9167|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T10:44:11.8241302
+LOG-9168|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2002|One-time check-in scanner activated for Bangsar Urban Forest & Native Nursery Planting|2026-12-07T10:44:43.4822771
+LOG-9169|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T10:46:37.8179731
+LOG-9170|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:15:02.5093642
+LOG-9171|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:15:30.7152841
+LOG-9172|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:15:49.1282032
+LOG-9173|Nicole Tan|ONBOARDING_COMPLETED|VOL-1001|Hub=Subang Jaya, Shirt=M, Diet=Halal|2026-12-07T11:16:01.3787004
+LOG-9174|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:17:32.1556915
+LOG-9175|Nicole Tan|ONBOARDING_COMPLETED|VOL-1001|Hub=Subang Jaya, Shirt=M, Diet=Halal|2026-12-07T11:17:48.6240408
+LOG-9176|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:20:45.0626644
+LOG-9177|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:20:45.9795591
+LOG-9178|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:27:43.1866424
+LOG-9179|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:32:24.4470497
+LOG-9180|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:32:35.5723202
+LOG-9181|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:32:38.4395453
+LOG-9182|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:33:27.6423479
+LOG-9183|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:34:05.5291637
+LOG-9184|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:38:48.952458
+LOG-9185|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:39:01.0528956
+LOG-9186|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-07T11:41:27.9468417
+LOG-9187|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T11:43:27.007844
+LOG-9188|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T11:47:06.9742492
+LOG-9189|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T11:47:44.890054
+LOG-9190|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T11:47:45.056339
+LOG-9191|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T11:47:56.9797754
+LOG-9192|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T11:48:26.6923836
+LOG-9193|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T11:49:17.85954
+LOG-9194|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T11:49:32.7947438
+LOG-9195|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T11:50:34.124943
+LOG-9196|Nicole Tan|EVENT_CHECK_IN|PRG-2002|QR pass validated at Bangsar Urban Forest & Native Nursery Planting (MULA-QR-NT2026-5010)|2026-12-07T11:52:25.4422302
+LOG-9197|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T12:02:58.910161
+LOG-9198|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T12:03:00.0641775
+LOG-9199|RAFIQ Auto-Notifier|APPROVAL_EMAIL_SENT|PRP-4006|Approval notification emailed to nicoletanhy123@gmail.com for b (PRP-4006)|2026-12-07T12:03:17.4023853
+LOG-9200|RAFIQ Auto-Notifier|APPROVAL_EMAIL_BODY|PRP-4006|Dear hi, /  / Great news! Your programme proposal has been APPROVED by the MULA Admin desk and is now entering Listing Preparation with RAFIQ. /  / Programme Title: b / Proposal Reference ID: PRP-4006 / Event Date: 2026-12-10 • Venue: b — b / Volunteer Capacity: 35 pax /  / Warm regards, / MULA Admin Desk|2026-12-07T12:03:17.4095849
+LOG-9201|Sarah Chen (Super Admin)|PROPOSAL_APPROVED|PRP-4006|Stage 1 decision recorded & email dispatched to hi|2026-12-07T12:03:17.4107891
+LOG-9202|Sarah Chen (Super Admin)|AI_LISTING_APPROVED|PRP-4006|Stage 2 audit: Admin approved RAFIQ copywriting draft for b|2026-12-07T12:03:31.9371403
+LOG-9203|Sarah Chen (Super Admin)|PROGRAMME_PUBLISHED|PRG-2009|Stage 3 live publication from PRP-4006: b|2026-12-07T12:03:31.9569172
+LOG-9204|RAFIQ Auto-Notifier|NGO_PROFILE_AUTOGENERATED|NGO-3011|Public NGO listing live for hi (PRG-2009)|2026-12-07T12:03:31.9617235
+LOG-9205|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T12:03:47.6722561
+LOG-9206|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T12:03:48.6407572
+LOG-9207|RAFIQ Auto-Notifier|STATUS_UPDATE_EMAILED|PRP-4006|Status update (REJECTED) emailed to hi — Subject: Update regarding your volunteering proposal: Program B (2026-12-10)  Dear Team at hi (hi (hi)),  Thank you for submitting your volunteering proposal for Program B, scheduled for December 10, 2026.  After a thorough review, we regret to inform you that we are unable to approve this proposal at this time. Our internal risk assessment process flagged specific concerns regarding the logistics of your Halal catering separation plan, which currently do not meet our safety and compliance standards.  We truly appreciate the effort you put into this proposal and your commitment to the community. Should you wish to refine your proposal and provide a more detailed operational plan regarding your catering protocols, we would be happy to review a revised submission in the future.  Thank you for your understanding and for the meaningful work you do.  Warm regards,  MULA Super Admin MULA Team|2026-12-07T12:04:52.1618694
+LOG-9208|Sarah Chen (Super Admin)|PROPOSAL_REJECTED|PRP-4006|Stage 1 decision recorded & email dispatched to hi|2026-12-07T12:04:52.1639853
+LOG-9209|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2009|One-time check-in scanner activated for b|2026-12-07T12:05:40.9076736
+LOG-9210|Sarah Chen|PROGRAMME_TAKEN_DOWN|PRG-2001|Removed from public discovery portal: Morib Coastal Mangrove & Beach Cleanup — Test takedown|2026-12-07T12:09:48.6192927
+LOG-9211|Sarah Chen|PROGRAMME_REPUBLISHED|PRG-2001|Restored to public discovery portal: Morib Coastal Mangrove & Beach Cleanup|2026-12-07T12:10:18.8662188
+LOG-9212|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T12:10:56.3745486
+LOG-9213|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T12:10:57.6284525
+LOG-9214|Sarah|PROGRAMME_TAKEN_DOWN|PRG-2001|Removed from public discovery portal: Morib Coastal Mangrove & Beach Cleanup — Verification|2026-12-07T12:11:44.7802157
+LOG-9215|Sarah|PROGRAMME_REPUBLISHED|PRG-2001|Restored to public discovery portal: Morib Coastal Mangrove & Beach Cleanup|2026-12-07T12:14:53.626444
+LOG-9216|Sarah Chen (Super Admin)|LOGISTICS_EMAIL_SENT|PRG-2002|Dispatched meal & t-shirt summary to liaison@freetreesociety.org|2026-12-07T12:17:42.2627304
+LOG-9217|Sarah Chen (Super Admin)|PROGRAMME_TAKEN_DOWN|PRG-2002|Removed from public discovery portal: Bangsar Urban Forest & Native Nursery Planting — Automated UI verification - temporary|2026-12-07T12:25:23.7648661
+LOG-9218|Sarah Chen|PROGRAMME_REPUBLISHED|PRG-2002|Restored to public discovery portal: Bangsar Urban Forest & Native Nursery Planting|2026-12-07T12:26:54.6741209
+LOG-9219|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T12:27:35.1218233
+LOG-9220|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T12:27:36.2913558
+LOG-9221|Sarah Chen (Super Admin)|PROGRAMME_TAKEN_DOWN|PRG-2009|Removed from public discovery portal: b — No reason provided|2026-12-07T12:27:49.8976769
+LOG-9222|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2005|One-time check-in scanner activated for PJ Weekend STEM & Reading Buddy Clinic|2026-12-07T12:42:15.2626134
+LOG-9223|Aina Sofea|USER_LOGIN|VOL-1003|Role=VOLUNTEER, Status=SUSPENDED|2026-12-07T12:49:41.4527455
+LOG-9224|Aina Sofea|USER_LOGIN|VOL-1003|Role=VOLUNTEER, Status=SUSPENDED|2026-12-07T12:49:48.4989319
+LOG-9225|Danial Hakim|USER_LOGIN|VOL-1002|Role=VOLUNTEER, Status=FLAGGED|2026-12-07T12:49:57.8589142
+LOG-9226|Danial Hakim|PROGRAMME_REGISTERED|PRG-2003|Issued QR Pass MULA-QR-DH2026-5013 (L, Halal)|2026-12-07T12:50:01.3782416
+LOG-9227|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T12:50:06.7022347
+LOG-9228|Sarah Chen|STRIKE_EXCUSED|VOL-1001|Strike excused for Nicole Tan (now 0 strikes)|2026-12-07T12:52:30.7173412
+LOG-9229|Sarah|VOLUNTEER_STATUS_SUSPENDED|VOL-1005|Account set to SUSPENDED for Priya Nair|2026-12-07T12:52:30.8640377
+LOG-9230|Sarah|VOLUNTEER_STATUS_ACTIVE|VOL-1005|Account set to ACTIVE for Priya Nair|2026-12-07T12:52:31.0309969
+LOG-9231|dd|VOLUNTEER_SIGNUP|VOL-1011|Registered with d@ss.edu.my|2026-12-07T12:58:10.8387508
+LOG-9232|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T13:23:53.7253701
+LOG-9233|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T13:23:54.9037478
+LOG-9234|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T13:55:18.8621479
+LOG-9235|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T13:55:19.7617325
+LOG-9236|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T15:39:44.1705294
+LOG-9237|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T15:40:13.3836655
+LOG-9238|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T15:40:13.9298507
+LOG-9239|Sarah Chen (Super Admin)|VOLUNTEER_STATUS_SUSPENDED|VOL-1002|Account set to SUSPENDED for Danial Hakim|2026-12-07T15:41:12.9667739
+LOG-9240|Sarah Chen (Super Admin)|STRIKE_EXCUSED|VOL-1001|Strike excused for Nicole Tan (now 0 strikes)|2026-12-07T15:41:35.3055482
+LOG-9241|Sarah Chen (Super Admin)|LOGISTICS_EMAIL_SENT|PRG-2002|Dispatched meal & t-shirt summary to liaison@freetreesociety.org|2026-12-07T15:48:12.8595596
+LOG-9242|Sarah Chen (Super Admin)|LOGISTICS_EMAIL_SENT|PRG-2002|Dispatched meal & t-shirt summary to liaison@freetreesociety.org|2026-12-07T15:48:30.1567115
+LOG-9243|Sarah Chen|PROPOSAL_ARCHIVED|PRP-4004|Archived proposal 'Hulu Langat Night Jungle Trail Clearing' (REJECTED)|2026-12-07T16:12:55.8303398
+LOG-9244|Sarah Chen|PROPOSAL_RESTORED|PRP-4004|Restored proposal 'Hulu Langat Night Jungle Trail Clearing' (REJECTED)|2026-12-07T16:12:56.7099284
+LOG-9245|Sarah|PROPOSAL_ARCHIVED|PRP-4004|Archived proposal 'Hulu Langat Night Jungle Trail Clearing' (REJECTED)|2026-12-07T16:14:00.7702035
+LOG-9246|Sarah|PROPOSAL_RESTORED|PRP-4004|Restored proposal 'Hulu Langat Night Jungle Trail Clearing' (REJECTED)|2026-12-07T16:14:24.1129315
+LOG-9247|Sarah|NGO_STATUS_REJECTED|NGO-3008|Updated Persatuan Test Komuniti KL to REJECTED|2026-12-07T16:14:24.3746132
+LOG-9248|Sarah|NGO_STATUS_ARCHIVED|NGO-3008|Updated Persatuan Test Komuniti KL to ARCHIVED|2026-12-07T16:14:24.4595347
+LOG-9249|Sarah|NGO_STATUS_REJECTED|NGO-3008|Updated Persatuan Test Komuniti KL to REJECTED|2026-12-07T16:15:13.8746466
+LOG-9250|Sarah Chen (Super Admin)|PROPOSAL_ARCHIVED|PRP-4006|Archived proposal 'b' (REJECTED)|2026-12-07T16:17:37.3573529
+LOG-9251|Sarah|PROPOSAL_RESTORED|PRP-4006|Restored proposal 'b' (REJECTED)|2026-12-07T16:24:29.4770398
+LOG-9252|Sarah|PROPOSAL_ARCHIVED|PRP-4006|Archived proposal 'b' (REJECTED)|2026-12-07T16:24:29.7992212
+LOG-9253|Sarah Chen (Super Admin)|NGO_STATUS_REJECTED|NGO-3005|Updated Green Canopy Initiative to REJECTED|2026-12-07T16:27:42.6436317
+LOG-9254|Sarah Chen (Super Admin)|NGO_STATUS_SUSPENDED|NGO-3004|Updated SPCA Selangor to SUSPENDED|2026-12-07T16:29:41.8579998
+LOG-9255|Sarah Chen (Super Admin)|NGO_STATUS_SUSPENDED|NGO-3004|Updated SPCA Selangor to SUSPENDED|2026-12-07T16:31:06.7312707
+LOG-9256|Sarah|NGO_STATUS_REJECTED|NGO-3007|Updated Teach For The Nation MY to REJECTED|2026-12-07T16:32:26.0749723
+LOG-9257|Sarah|NGO_STATUS_ARCHIVED|NGO-3007|Updated Teach For The Nation MY to ARCHIVED|2026-12-07T16:32:26.5698337
+LOG-9258|Sarah|NGO_STATUS_PENDING|NGO-3007|Updated Teach For The Nation MY to PENDING|2026-12-07T16:32:26.8335901
+LOG-9259|Sarah|NGO_STATUS_REJECTED|NGO-3004|Updated SPCA Selangor to REJECTED|2026-12-07T16:32:50.7195463
+LOG-9260|Sarah|NGO_STATUS_SUSPENDED|NGO-3004|Updated SPCA Selangor to SUSPENDED|2026-12-07T16:33:52.7051667
+LOG-9261|Sarah Chen (Super Admin)|PROPOSAL_ARCHIVED|PRP-4004|Archived proposal 'Hulu Langat Night Jungle Trail Clearing' (REJECTED)|2026-12-07T16:39:13.0756493
+LOG-9262|Sarah Chen|NGO_STATUS_SUSPENDED|NGO-3007|Updated Teach For The Nation MY to SUSPENDED (365-day sanction: Test sanction - repeated safety log failures)|2026-12-07T16:48:53.0821407
+LOG-9263|Sarah Chen|VOLUNTEER_STATUS_SUSPENDED|VOL-1002|Account set to SUSPENDED for Danial Hakim (21-day sanction: Test - repeated no-shows)|2026-12-07T16:49:05.4873162
+LOG-9264|Sarah Chen|NGO_STATUS_VERIFIED|NGO-3007|Updated Teach For The Nation MY to VERIFIED|2026-12-07T16:49:18.1280741
+LOG-9265|Sarah Chen|VOLUNTEER_STATUS_FLAGGED|VOL-1002|Account set to FLAGGED for Danial Hakim|2026-12-07T16:49:28.4960973
+LOG-9266|Sarah Chen (Super Admin)|NGO_STATUS_SUSPENDED|NGO-3007|Updated Teach For The Nation MY to SUSPENDED (182-day sanction: UI verification: missed statutory safety reporting deadlines)|2026-12-07T16:50:03.5394357
+LOG-9267|Sarah Chen|NGO_STATUS_VERIFIED|NGO-3007|Updated Teach For The Nation MY to VERIFIED|2026-12-07T16:50:33.8053899
+LOG-9268|Sarah Chen (Super Admin)|NGO_STATUS_SUSPENDED|NGO-3003|Updated Kechara Soup Kitchen to SUSPENDED (182-day sanction: failure to comply)|2026-12-07T16:52:55.7989406
+LOG-9269|Sarah Chen (Super Admin)|SCANNER_LINK_GENERATED|PRG-2007|One-time check-in scanner activated for Mangrove Tidal Restoration & Community Nursery 2025|2026-12-07T16:55:16.5101407
+LOG-9270|Sarah|ADMIN_SETTINGS_UPDATED|ADM-9001|Profile settings updated (name/phone/department)|2026-12-07T17:21:44.7709877
+LOG-9271|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:40:40.6314264
+LOG-9272|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:41:45.2799007
+LOG-9273|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:41:53.2429362
+LOG-9274|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:48:31.0243537
+LOG-9275|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T17:49:21.6815673
+LOG-9276|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T17:49:22.2907904
+LOG-9277|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:55:10.727071
+LOG-9278|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T17:57:50.6666041
+LOG-9279|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T18:00:56.7852893
+LOG-9280|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T18:01:19.2505703
+LOG-9281|Nicole Tan|USER_LOGIN|VOL-1001|Role=VOLUNTEER, Status=ACTIVE|2026-12-07T18:05:52.9873988
+LOG-9282|Sarah Chen|ADMIN_OTP_DISPATCHED|ADM-9001|6-digit 2FA code emailed to sarah.chen@mula.org.my|2026-12-07T18:08:15.2065557
+LOG-9283|Sarah Chen|ADMIN_2FA_LOGIN|ADM-9001|Authenticated via TOTP 2FA|2026-12-07T18:08:16.5552594
+LOG-9284|Nicole Tan|SETTINGS_UPDATED|VOL-1001|Updated profile & logistics pack|2026-12-08T15:14:04.9625202
+LOG-9285|Sarah Chen|NGO_STATUS_VERIFIED|NGO-3001|Updated Free Tree Society to VERIFIED|2026-12-08T15:19:38.164972
+LOG-9286|Sarah Chen|NGO_STATUS_SUSPENDED|NGO-3003|Updated Kechara Soup Kitchen to SUSPENDED (365-day sanction: Seed data restoration)|2026-12-08T15:21:10.4361486

@@ -111,10 +111,24 @@ Never hardcode your API key in Java files. Set it as an environment variable in 
 
 ### Step 3: Compile and Run the Java Backend
 ```bash
-javac -d out backend/*.java backend/models/*.java backend/exceptions/*.java backend/services/*.java
-java -cp out MainServer
+javac -cp "lib/sqlite-jdbc.jar" -d out backend/*.java backend/core/*.java backend/models/*.java backend/exceptions/*.java backend/services/*.java
+java -cp "out;lib/sqlite-jdbc.jar;lib/slf4j-api.jar;lib/slf4j-nop.jar" MainServer
 ```
 You should see: `MULA Server running at http://localhost:8080`
+
+### Step 3b: SQLite Database (free & safe)
+MULA persists its primary data in the pipe-delimited `.txt` files under `data/` (FOP requirement). Every save is also mirrored into a real SQL database — **SQLite** at `data/mula.db`:
+
+* **Free**: the SQLite engine is public domain and the JDBC driver (`lib/sqlite-jdbc.jar`, org.xerial) is Apache 2.0 — no license fees, no server to rent.
+* **Safe**: the database is a single file inside your project folder. No network daemon, no passwords in code, no cloud dependency. Deleting the file is always safe — it is rebuilt from the `.txt` sources on the next save.
+
+The mirror refreshes on every data-changing API call, on a 5-minute timer, and once more on graceful shutdown. Tables: `users`, `organisations`, `programmes`, `registrations`, `proposals`, `attendance`, `feedback`, `appeals`, `audit_logs`.
+
+Query it with any SQLite tool, e.g.:
+```bash
+java -cp "lib/sqlite-jdbc.jar;lib/slf4j-api.jar;lib/slf4j-nop.jar" org.sqlite.SQLiteCLI data/mula.db
+```
+or open `data/mula.db` in the "SQLite Viewer" VS Code extension / DB Browser for SQLite.
 
 ### Step 4: Launch the Frontend
 * Open `frontend/member1-discovery/index.html` in your browser (or use VS Code **Live Server**).
