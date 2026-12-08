@@ -7,6 +7,8 @@ import core.GeminiClient;
 import exceptions.*;
 import models.*;
 import services.AdminAndNgoService;
+import services.AdminSessionService;
+import services.NgoSessionService;
 import services.DiscoveryAndRafiqService;
 import services.EventCheckInService;
 import services.LocationService;
@@ -36,6 +38,8 @@ public class MainServer {
     private static AdminAndNgoService adminNgoService;
     private static EventCheckInService checkInService;
     private static LocationService locationService;
+    private static AdminSessionService adminSessionService;
+    private static NgoSessionService ngoSessionService;
     private static File frontendRoot;
 
     public static void main(String[] args) throws Exception {
@@ -47,9 +51,12 @@ public class MainServer {
         discoveryService = new DiscoveryAndRafiqService(fileManager, geminiClient);
         discoveryService.setAdminNgoService(adminNgoService);
         userService = new UserAndGovernanceService(fileManager);
-        checkInService = new EventCheckInService(fileManager);
+        checkInService = new EventCheckInService(fileManager, adminSessionService, ngoSessionService);
         locationService = new LocationService(fileManager);
+        adminSessionService = new AdminSessionService(fileManager);
+        ngoSessionService = new NgoSessionService(fileManager);
         adminNgoService.setUserService(userService);
+        adminNgoService.setNgoSessionService(ngoSessionService);
         adminNgoService.setCheckInService(checkInService);
 
         File directFrontend = new File("frontend");
@@ -193,6 +200,11 @@ public class MainServer {
                 }
                 if ("/api/checkin/scanner-link/generate".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String progId = JsonHelper.extractField(body, "progId");
+                    // Authorisation: verified admin session (cookie) or owning OTP-verified NGO
+                    String denial = checkInService.authoriseCheckInManagement(progId,
+                            getSessionCookie(exchange),
+                            getNgoSessionCookie(exchange));
+                    if (denial != null) { sendError(exchange, 403, denial); return; }
                     String json = checkInService.generateScannerLink(progId, JsonHelper.extractField(body, "adminName"));
                     if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
                     else sendJson(exchange, 200, json);
@@ -200,6 +212,11 @@ public class MainServer {
                 }
                 if ("/api/checkin/close-event".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String progId = JsonHelper.extractField(body, "progId");
+                    // Same authorisation as scanner-link generation
+                    String denial = checkInService.authoriseCheckInManagement(progId,
+                            getSessionCookie(exchange),
+                            getNgoSessionCookie(exchange));
+                    if (denial != null) { sendError(exchange, 403, denial); return; }
                     String json = checkInService.closeEventAndTallyAbsences(progId, JsonHelper.extractField(body, "adminName"));
                     if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
                     else sendJson(exchange, 200, json);
@@ -301,6 +318,17 @@ public class MainServer {
                     String interests = JsonHelper.extractField(body, "interests");
                     String availability = JsonHelper.extractField(body, "availability");
                     String dietaryPref = JsonHelper.extractField(body, "dietaryPref");
+                    // Route to the right updateSettings overload by payload shape:
+                    // profile causes editor sends interests only (origin/main 9-arg);
+                    // settings page sends the extended member2 payload (15-arg)
+                    if (body.contains("\"interests\"") && !body.contains("\"emergencyContact\"") && !body.contains("\"availability\"")) {
+                        String allergiesS = JsonHelper.extractField(body, "allergies");
+                        String dietaryNotesS = JsonHelper.extractField(body, "dietaryNotes");
+                        Volunteer v9 = userService.updateSettings(userId, fullName, phone, preferredHub, tshirtSize, dietaryPref, allergiesS, dietaryNotesS, interests);
+                        if (v9 == null) sendError(exchange, 404, "Volunteer not found.");
+                        else sendJson(exchange, 200, v9.toJson());
+                        return;
+                    }
                     String allergies = body.contains("\"allergies\"") ? JsonHelper.extractField(body, "allergies") : null;
                     String dietaryNotes = body.contains("\"dietaryNotes\"") ? JsonHelper.extractField(body, "dietaryNotes") : null;
                     String emergencyContact = JsonHelper.extractField(body, "emergencyContact");
@@ -376,8 +404,19 @@ public class MainServer {
                 if ("/api/ngos/verify-otp".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String code = JsonHelper.extractField(body, "otpCode");
-                    NGO ngo = adminNgoService.verifyNgoOtp(ngoId, code);
+                    // Returns the trusted session id (server-side store); cookie set HttpOnly
+                    String sessionId = adminNgoService.verifyNgoOtp(ngoId, code);
+                    long maxAge = 8L * 60 * 60;
+                    setSessionCookie(exchange, NgoSessionService.buildSessionCookie(sessionId, maxAge));
+                    NGO ngo = ngoSessionService.validate(sessionId);
                     sendJson(exchange, 200, ngo.toJson());
+                    return;
+                }
+                if ("/api/ngos/logout".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String sessionId = getNgoSessionCookie(exchange);
+                    ngoSessionService.invalidate(sessionId);
+                    setSessionCookie(exchange, NgoSessionService.buildLogoutCookie());
+                    sendJson(exchange, 200, "{\"status\":\"LOGGED_OUT\"}");
                     return;
                 }
                 if ("/api/proposals".equals(path) && "POST".equalsIgnoreCase(method)) {
@@ -407,9 +446,47 @@ public class MainServer {
                     String email = JsonHelper.extractField(body, "email");
                     String password = JsonHelper.extractField(body, "password");
                     String totp = JsonHelper.extractField(body, "totpCode");
+                    boolean trustDevice = "true".equalsIgnoreCase(JsonHelper.extractField(body, "trustDevice"));
+                    // Both factors verified server-side before any session exists
                     Admin admin = adminNgoService.verifyAdmin2fa(email, password, totp);
+                    String sessionId = adminSessionService.createSession(admin, trustDevice);
+                    long maxAge = trustDevice ? 30L * 24 * 60 * 60 : 12L * 60 * 60;
+                    setSessionCookie(exchange, AdminSessionService.buildSessionCookie(sessionId, maxAge));
                     sendJson(exchange, 200, admin.toJson());
                     return;
+                }
+                if ("/api/admin/logout".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String sessionId = getSessionCookie(exchange);
+                    adminSessionService.invalidate(sessionId);
+                    setSessionCookie(exchange, AdminSessionService.buildLogoutCookie());
+                    sendJson(exchange, 200, "{\"status\":\"LOGGED_OUT\"}");
+                    return;
+                }
+                if ("/api/admin/session".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    // Page-load session check: refreshes identity from the trusted server store
+                    Admin sessionAdmin = getAuthenticatedAdmin(exchange);
+                    if (sessionAdmin == null) {
+                        setSessionCookie(exchange, AdminSessionService.buildLogoutCookie());
+                        sendError(exchange, 401, "No active admin session — please sign in.");
+                    } else {
+                        sendJson(exchange, 200, sessionAdmin.toJson());
+                    }
+                    return;
+                }
+                if ("/api/admin/request-otp".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String email = JsonHelper.extractField(body, "email");
+                    sendJson(exchange, 200, adminNgoService.requestAdminOtp(email));
+                    return;
+                }
+                // === Protected admin data routes: valid server-side session required ===
+                if (path.startsWith("/api/admin/") && !path.equals("/api/admin/login-step1")
+                        && !path.equals("/api/admin/login") && !path.equals("/api/admin/request-otp")
+                        && !path.equals("/api/admin/logout") && !path.equals("/api/admin/session")) {
+                    Admin sessionAdmin = getAuthenticatedAdmin(exchange);
+                    if (sessionAdmin == null) {
+                        sendError(exchange, 401, "Admin session required — sign in and complete 2FA.");
+                        return;
+                    }
                 }
                 if ("/api/admin/overview".equals(path) && "GET".equalsIgnoreCase(method)) {
                     sendJson(exchange, 200, adminNgoService.getAdminOverviewJson());
@@ -470,6 +547,30 @@ public class MainServer {
                     else sendJson(exchange, 200, published.toJson(100));
                     return;
                 }
+                if ("/api/admin/listings/takedown".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String programmeId = JsonHelper.extractField(body, "programmeId");
+                    String reason = JsonHelper.extractField(body, "reason");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    Programme taken = adminNgoService.takeDownProgramme(programmeId, reason, adminName);
+                    if (taken == null) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, taken.toJson(100));
+                    return;
+                }
+                if ("/api/admin/listings/republish".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String programmeId = JsonHelper.extractField(body, "programmeId");
+                    String adminName = JsonHelper.extractField(body, "adminName");
+                    Programme restored = adminNgoService.republishProgramme(programmeId, adminName);
+                    if (restored == null) sendError(exchange, 404, "Programme not found.");
+                    else sendJson(exchange, 200, restored.toJson(100));
+                    return;
+                }
+                if ("/api/admin/proposals/archive".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String proposalId = JsonHelper.extractField(body, "proposalId");
+                    Proposal p = adminNgoService.archiveProposal(proposalId, JsonHelper.extractField(body, "adminName"));
+                    if (p == null) sendError(exchange, 404, "Proposal not found.");
+                    else sendJson(exchange, 200, p.toJson());
+                    return;
+                }
                 if ("/api/admin/proposals/decide".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String proposalId = JsonHelper.extractField(body, "proposalId");
                     String decision = JsonHelper.extractField(body, "decision");
@@ -485,6 +586,61 @@ public class MainServer {
                     String json = adminNgoService.getProgrammeLogisticsJson(programmeId);
                     if (json.isEmpty()) sendError(exchange, 404, "Programme not found.");
                     else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/admin/volunteers".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getVolunteerDirectoryJson());
+                    return;
+                }
+                if ("/api/admin/volunteers/detail".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String userId = getQueryParam(query, "userId");
+                    String json = adminNgoService.getVolunteerDetailJson(userId);
+                    if (json.isEmpty()) sendError(exchange, 404, "Volunteer not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
+                if ("/api/admin/volunteers/excuse-strike".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    Volunteer v = adminNgoService.excuseStrike(userId, JsonHelper.extractField(body, "adminName"));
+                    if (v == null) sendError(exchange, 404, "Volunteer not found.");
+                    else sendJson(exchange, 200, v.toJson());
+                    return;
+                }
+                if ("/api/admin/volunteers/status".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String newStatus = JsonHelper.extractField(body, "status");
+                    int sanctionDays = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "sanctionDays"), 0);
+                    String sanctionReason = JsonHelper.extractField(body, "sanctionReason");
+                    Volunteer v = adminNgoService.setVolunteerStatus(userId, newStatus, JsonHelper.extractField(body, "adminName"), sanctionDays, sanctionReason);
+                    if (v == null) sendError(exchange, 404, "Volunteer not found or invalid status.");
+                    else sendJson(exchange, 200, v.toJson());
+                    return;
+                }
+                if ("/api/admin/audit-logs".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    StringBuilder sb = new StringBuilder("[");
+                    int start = Math.max(0, fileManager.auditLogCount - 300);
+                    int idx = 0;
+                    for (int i = fileManager.auditLogCount - 1; i >= start; i--) {
+                        if (idx > 0) sb.append(",");
+                        sb.append(fileManager.auditLogs[i].toJson());
+                        idx++;
+                    }
+                    sb.append("]");
+                    sendJson(exchange, 200, sb.toString());
+                    return;
+                }
+                if ("/api/admin/settings".equals(path) && "POST".equalsIgnoreCase(method)) {
+                    String userId = JsonHelper.extractField(body, "userId");
+                    String fullName = JsonHelper.extractField(body, "fullName");
+                    String phone = JsonHelper.extractField(body, "phone");
+                    String department = JsonHelper.extractField(body, "department");
+                    Admin a = adminNgoService.updateAdminSettings(userId, fullName, phone, department, JsonHelper.extractField(body, "adminName"));
+                    if (a == null) sendError(exchange, 404, "Admin not found.");
+                    else sendJson(exchange, 200, a.toJson());
+                    return;
+                }
+                if ("/api/admin/programme-directory".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, adminNgoService.getProgrammeDirectoryJson());
                     return;
                 }
                 if ("/api/admin/volunteer-management".equals(path) && "GET".equalsIgnoreCase(method)) {
@@ -548,18 +704,27 @@ public class MainServer {
                     else sendJson(exchange, 200, updated.toJson());
                     return;
                 }
+                // Admin verification dossier for the organisation profile page
+                if ("/api/admin/ngos/dossier".equals(path) && "GET".equalsIgnoreCase(method)) {
+                    String json = adminNgoService.getNgoVerificationDossierJson(getQueryParam(query, "ngoId"));
+                    if (json.isEmpty()) sendError(exchange, 404, "Organisation not found.");
+                    else sendJson(exchange, 200, json);
+                    return;
+                }
                 if ("/api/admin/ngos/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                     String ngoId = JsonHelper.extractField(body, "ngoId");
                     String status = JsonHelper.extractField(body, "status");
+                    int sanctionDays = JsonHelper.parseIntSafe(JsonHelper.extractField(body, "sanctionDays"), 0);
+                    String sanctionReason = JsonHelper.extractField(body, "sanctionReason");
                     String adminName = JsonHelper.extractField(body, "adminName");
-                    NGO updated = adminNgoService.updateNgoStatus(ngoId, status, adminName);
+                    NGO updated = adminNgoService.updateNgoStatus(ngoId, status, adminName, sanctionDays, sanctionReason);
                     if (updated == null) sendError(exchange, 404, "Organisation not found.");
                     else sendJson(exchange, 200, updated.toJson());
                     return;
                 }
 
                 sendError(exchange, 404, "API endpoint not found: " + path);
-            } catch (ProgrammeFullException | DuplicateRegistrationException e) {
+            } catch (ProgrammeFullException | DuplicateRegistrationException | RegistrationClosedException e) {
                 sendError(exchange, 409, e.getMessage());
             } catch (SuspendedAccountException | UnverifiedProgrammeException e) {
                 sendError(exchange, 403, e.getMessage());
@@ -636,6 +801,57 @@ public class MainServer {
         headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         headers.set("Access-Control-Allow-Headers", "Content-Type");
         headers.set("Content-Type", "application/json; charset=UTF-8");
+    }
+
+    // ===== Admin session (HttpOnly cookie) helpers =====
+
+    /** Extracts the mula_admin_session cookie value from the request, or "" when absent. */
+    private static String getSessionCookie(HttpExchange ex) {
+        Headers headers = ex.getRequestHeaders();
+        String cookieHeader = headers.getFirst("Cookie");
+        if (cookieHeader == null || cookieHeader.isEmpty()) return "";
+        String[] pairs = cookieHeader.split(";");
+        for (int i = 0; i < pairs.length; i++) {
+            String pair = pairs[i].trim();
+            if (pair.startsWith("mula_admin_session=")) {
+                return pair.substring("mula_admin_session=".length()).trim();
+            }
+        }
+        return "";
+    }
+
+    /** Adds the Set-Cookie header; Secure is appended for HTTPS requests. */
+    private static void setSessionCookie(HttpExchange ex, String cookieValue) {
+        String cookie = cookieValue;
+        if (ex.getRequestURI().getScheme() != null && "https".equalsIgnoreCase(ex.getRequestURI().getScheme())) {
+            cookie += "; Secure";
+        }
+        ex.getResponseHeaders().add("Set-Cookie", cookie);
+    }
+
+    /** Returns the authenticated Admin for this request, or null when no valid session exists. */
+    private static Admin getAuthenticatedAdmin(HttpExchange ex) {
+        return adminSessionService.validate(getSessionCookie(ex));
+    }
+
+    /** Extracts the mula_ngo_session cookie value from the request, or "" when absent. */
+    private static String getNgoSessionCookie(HttpExchange ex) {
+        Headers headers = ex.getRequestHeaders();
+        String cookieHeader = headers.getFirst("Cookie");
+        if (cookieHeader == null || cookieHeader.isEmpty()) return "";
+        String[] pairs = cookieHeader.split(";");
+        for (int i = 0; i < pairs.length; i++) {
+            String pair = pairs[i].trim();
+            if (pair.startsWith("mula_ngo_session=")) {
+                return pair.substring("mula_ngo_session=".length()).trim();
+            }
+        }
+        return "";
+    }
+
+    /** Returns the OTP-verified NGO for this request, or null when no valid session exists. */
+    private static NGO getAuthenticatedNgo(HttpExchange ex) {
+        return ngoSessionService.validate(getNgoSessionCookie(ex));
     }
 
     private static String readBody(InputStream is) throws IOException {

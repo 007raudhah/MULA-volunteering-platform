@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programme Directory — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
+
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-1.5">
+        <nav class="flex items-center gap-2 text-xs text-[#777B8C] font-medium" aria-label="Breadcrumb">
+          <span>Programmes</span>
+          <span class="text-slate-300">›</span>
+          <span class="text-[#1F2437] font-semibold">Programme Directory</span>
+        </nav>
+        <h1 id="mula-admin-page-title" class="font-display text-3xl sm:text-[34px] font-extrabold text-[#1F2437] tracking-tight">Programme Directory</h1>
+        <p class="text-sm text-[#6B7085]">
+          All approved programmes with partner, schedule, capacity, and preparation status. Select a programme to open its Preparation Summary.
+        </p>
+      </div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-[#4A4E62] shadow-xs shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>
+        <span>Live from programmes.txt • registrations.txt • attendance.txt</span>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section id="kpi-row" class="grid grid-cols-2 md:grid-cols-4 gap-4"></section>
+
+    <!-- Directory Table -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] overflow-hidden">
+      <div class="px-6 pt-6 pb-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="relative flex-1 min-w-[240px]">
+          <span class="material-symbols-outlined text-[18px] text-[#777B8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="search-input" type="text" placeholder="Search by programme, NGO, hub, or ID..." oninput="renderTable()"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAFAFD] border border-slate-200 text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:bg-white focus:border-[#3B5978]" />
+        </div>
+        <div id="filter-tabs" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#F5F5FA] border border-slate-200/60"></div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1040px]">
+          <thead>
+            <tr class="bg-[#F5F6FB] border-y border-slate-100 text-[11px] font-bold text-[#4A4E62]">
+              <th class="py-3.5 px-6">Programme</th>
+              <th class="py-3.5 px-4">NGO Partner</th>
+              <th class="py-3.5 px-4">Date &amp; Time</th>
+              <th class="py-3.5 px-4">Hub &amp; Venue</th>
+              <th class="py-3.5 px-4 text-center">Capacity</th>
+              <th class="py-3.5 px-4 text-center">Checked In</th>
+              <th class="py-3.5 px-4">Preparation</th>
+              <th class="py-3.5 px-6 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="dir-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 text-xs text-[#777B8C]">
+        <span id="dir-summary">Showing 0 programmes</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/api.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    const esc = (v) => window.MulaAPI.escapeHtml(String(v ?? ''));
+    let all = [];
+    let filter = 'ALL';
+
+    const PREP_STYLES = {
+      NOT_SENT:       ['bg-[#FDECEC] text-[#A8384B]', 'Not Sent'],
+      SENT:           ['bg-[#E5F7EF] text-[#236B4E]', 'Sent'],
+      UPDATE_REQUIRED:['bg-amber-100 text-amber-800', 'Update Required']
+    };
+
+    function renderKpis() {
+      const total = all.length;
+      const open = all.filter(p => p.status === 'OPEN').length;
+      const full = all.filter(p => p.status === 'FULL').length;
+      const notSent = all.filter(p => p.prepStatus === 'NOT_SENT').length;
+      const vols = all.reduce((a, p) => a + (p.registeredCount || 0), 0);
+      document.getElementById('kpi-row').innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Approved Programmes</div><div class="font-display text-2xl font-extrabold mt-1">${total}</div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Open / Full</div><div class="font-display text-2xl font-extrabold mt-1"><span class="text-[#236B4E]">${open}</span> <span class="text-sm text-[#777B8C]">/</span> <span class="text-[#A8384B]">${full}</span></div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Total Registered</div><div class="font-display text-2xl font-extrabold mt-1">${vols}</div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Prep Emails Pending</div><div class="font-display text-2xl font-extrabold mt-1 ${notSent ? 'text-[#A8384B]' : ''}">${notSent}</div></div>`;
+    }
+
+    function renderTabs() {
+      const tabs = [['ALL','All'], ['OPEN','Open'], ['FULL','Full'], ['NOT_SENT','Prep Pending'], ['SENT','Prep Sent']];
+      document.getElementById('filter-tabs').innerHTML = tabs.map(([k, label]) => {
+        const active = filter === k;
+        return `<button data-filter="${k}" class="dir-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${active ? 'bg-[#1F2437] text-white' : 'bg-white text-[#4A4E62] hover:bg-slate-50'}">${label}</button>`;
+      }).join('');
+    }
+
+    function filtered() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      return all.filter(p => {
+        if (filter === 'OPEN' && p.status !== 'OPEN') return false;
+        if (filter === 'FULL' && p.status !== 'FULL') return false;
+        if (filter === 'NOT_SENT' && p.prepStatus === 'SENT') return false;
+        if (filter === 'SENT' && p.prepStatus !== 'SENT') return false;
+        if (q && !`${p.title} ${p.ngoName} ${p.hub} ${p.programmeId}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const rows = filtered();
+      document.getElementById('dir-summary').textContent = `Showing ${rows.length} of ${all.length} approved programmes`;
+      document.getElementById('dir-table-body').innerHTML = rows.map(p => {
+        const [prepCls, prepLabel] = PREP_STYLES[p.prepStatus] || ['bg-slate-100 text-[#4A4E62]', p.prepStatus];
+        const capPct = p.quota > 0 ? Math.round((p.registeredCount * 100) / p.quota) : 0;
+        return `
+        <tr class="hover:bg-[#FAF9FE] transition">
+          <td class="py-4 px-6">
+            <div class="font-semibold text-[13.5px] text-[#1F2437]">${esc(p.title)}</div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#EEF2FA] text-[#3B5978]">${esc(p.category)}</span>
+              <span class="text-[11px] font-mono text-[#777B8C]">#${esc(p.programmeId)}</span>
+              ${p.scannerActive ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BCEBD8] text-[#234e41]">Scanner Live</span>' : ''}
+            </div>
+          </td>
+          <td class="py-4 px-4">
+            <div class="font-semibold text-[12.5px]">${esc(p.ngoName)}</div>
+            <div class="text-[11px] text-[#777B8C]">${esc(p.liaisonName || '')}</div>
+            ${(p.ngoStatus === 'REJECTED' || p.ngoStatus === 'ARCHIVED')
+              ? `<button data-ngo="${esc(p.ngoId)}" data-mode="${p.ngoStatus === 'ARCHIVED' ? 'restore' : 'archive'}" class="ngo-archive px-3 py-1 rounded-full text-[10.5px] font-bold inline-flex items-center gap-1 mt-1 transition cursor-pointer ${p.ngoStatus === 'ARCHIVED' ? 'bg-[#EEF2FA] text-[#3B5978] hover:bg-[#DCE8FF]' : 'bg-slate-100 text-[#4A4E62] hover:bg-slate-200'}">
+                  <span class="material-symbols-outlined text-[13px]">${p.ngoStatus === 'ARCHIVED' ? 'unarchive' : 'archive'}</span>${p.ngoStatus === 'ARCHIVED' ? 'Restore NGO' : 'Archive NGO'}
+                </button>`
+              : ''}
+          <td class="py-4 px-4 whitespace-nowrap">
+            <div class="font-medium">${esc(p.date)}</div>
+            <div class="text-[11px] text-[#777B8C]">${esc(p.timeRange || '')}</div>
+          </td>
+          <td class="py-4 px-4">
+            <div class="font-medium">${esc(p.hub)}</div>
+            <div class="text-[11px] text-[#777B8C] truncate max-w-[170px]">${esc(p.venue)}</div>
+          </td>
+          <td class="py-4 px-4 text-center whitespace-nowrap font-semibold">${p.registeredCount} / ${p.quota}
+            <div class="mt-1.5 h-1.5 w-20 mx-auto rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${capPct >= 100 ? 'bg-[#A8384B]' : 'bg-[#236B4E]'}" style="width:${Math.min(100, capPct)}%"></div></div>
+          </td>
+          <td class="py-4 px-4 text-center font-semibold text-[#236B4E]">${p.checkedInCount || 0}</td>
+          <td class="py-4 px-4"><span class="px-3 py-1 rounded-full text-[11px] font-semibold ${prepCls}">${prepLabel}</span>
+            ${p.lastEmailSentAt ? `<div class="text-[10px] text-[#777B8C] mt-1">${esc(p.lastEmailSentAt.slice(0, 16))}</div>` : ''}
+          </td>
+          <td class="py-4 px-6 text-right">
+            ${p.prepStatus === 'NOT_SENT'
+              ? `<button data-prog="${esc(p.programmeId)}" class="prep-open px-4 py-1.5 rounded-full bg-[#1F2437] text-white text-[11px] font-bold hover:bg-[#2E344D] cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">arrow_forward</span>Prepare
+                </button>`
+              : `<button data-prog="${esc(p.programmeId)}" data-key="${esc(p.eventKey || '')}" data-mode="${p.prepStatus === 'SENT' && p.scannerActive ? 'scan' : 'logistics'}" class="prep-open px-4 py-1.5 rounded-full ${p.prepStatus === 'SENT' && p.scannerActive ? 'bg-[#236B4E] hover:bg-[#1C523C]' : 'bg-[#3B5978] hover:bg-[#2E4762]'} text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">${p.prepStatus === 'SENT' && p.scannerActive ? 'qr_code_scanner' : 'tune'}</span>${p.prepStatus === 'SENT' && p.scannerActive ? 'Open Scanner' : 'Manage Logistics'}
+                </button>`}
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="py-12 text-center text-sm text-[#777B8C]">No approved programmes match this filter.</td></tr>';
+    }
+
+    // Delegated handlers (robust across re-renders)
+    document.addEventListener('click', (e) => {
+      const tabEl = e.target.closest('.dir-tab');
+      if (tabEl) { filter = tabEl.getAttribute('data-filter'); renderTabs(); renderTable(); return; }
+      const prepEl = e.target.closest('.prep-open');
+      if (prepEl) {
+        const progId = prepEl.getAttribute('data-prog');
+        const mode = prepEl.getAttribute('data-mode');
+        if (mode === 'scan') {
+          // Email already sent and scanner live → next step is the event-day check-in scanner
+          const eventKey = prepEl.getAttribute('data-key') || '';
+          window.MulaAPI.navigateTo('../checkin.html?progId=' + encodeURIComponent(progId) + '&eventKey=' + encodeURIComponent(eventKey));
+        } else {
+          window.MulaAPI.navigateTo('./admin-logistics.html?programmeId=' + encodeURIComponent(progId));
+        }
+        return;
+      }
+      const ngoEl = e.target.closest('.ngo-archive');
+      if (ngoEl) {
+        toggleNgoArchive(ngoEl.getAttribute('data-ngo'), ngoEl.getAttribute('data-mode'));
+      }
+    });
+
+    async function toggleNgoArchive(ngoId, mode) {
+      const newStatus = mode === 'restore' ? 'REJECTED' : 'ARCHIVED';
+      if (!confirm((mode === 'restore' ? 'Restore' : 'Archive') + ' this organisation? Its account status changes but the record is kept.')) return;
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: { ngoId, status: newStatus, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`Organisation ${mode === 'restore' ? 'restored' : 'archived'}.`, 'success');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
+
+    (async function init() {
+      const sessionAdmin = await window.MulaNav.requireAdminSession();
+      if (!sessionAdmin) return; // redirected to admin-login.html
+      window.MulaNav.renderAdminShell('progdir', 'Programme Directory');
+      all = await window.MulaAPI.request('/admin/programme-directory');
+      if (!Array.isArray(all)) all = [];
+      renderKpis();
+      renderTabs();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

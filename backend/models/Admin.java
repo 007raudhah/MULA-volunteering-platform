@@ -79,4 +79,5 @@ public class Admin extends User {
     public String getAdminTitle() { return adminTitle; }
     public String getTotpCode() { return totpCode; }
     public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
 }

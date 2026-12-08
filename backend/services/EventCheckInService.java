@@ -12,9 +12,47 @@ import models.*;
 public class EventCheckInService {
 
     private final FileManager fm;
+    private final AdminSessionService checkInAdminSessions;
+    private final NgoSessionService checkInNgoSessions;
 
-    public EventCheckInService(FileManager fm) {
+    public EventCheckInService(FileManager fm, AdminSessionService adminSessionService, NgoSessionService ngoSessionService) {
         this.fm = fm;
+        this.checkInAdminSessions = adminSessionService;
+        this.checkInNgoSessions = ngoSessionService;
+    }
+
+    /**
+     * Authorises a privileged check-in management action (scanner-link generation,
+     * event close) against the SERVER-SIDE admin session store — frontend-supplied
+     * role/sessionUserId values are never trusted.
+     *  - Verified admin session (HttpOnly cookie) → full access;
+     *  - NGO portal session (otpVerified) → only programmes owned by that NGO;
+     *  - volunteers/unauthenticated → denied.
+     * Returns null when authorised; otherwise a friendly denial message.
+     */
+    public String authoriseCheckInManagement(String programmeId, String adminSessionId, String ngoSessionId) {
+        Programme p = fm.findProgrammeById(programmeId);
+        if (p == null) {
+            return "Programme not found.";
+        }
+        // 1) Verified admin session (cookie id resolved against the trusted store)
+        if (adminSessionId != null && !adminSessionId.trim().isEmpty()) {
+            Admin admin = checkInAdminSessions.resolveAdmin(adminSessionId.trim());
+            if (admin != null) {
+                return null;
+            }
+        }
+        // 2) Verified NGO portal session (cookie) — ownership: own programmes only
+        if (ngoSessionId != null && !ngoSessionId.trim().isEmpty()) {
+            NGO ngo = checkInNgoSessions.validate(ngoSessionId.trim());
+            if (ngo != null) {
+                if (!ngo.getNgoId().equalsIgnoreCase(p.getNgoId())) {
+                    return "This programme belongs to a different organisation — access denied.";
+                }
+                return null;
+            }
+        }
+        return "Authentication required — sign in as an admin (2FA) or the owning NGO liaison to manage event check-ins.";
     }
 
     /**

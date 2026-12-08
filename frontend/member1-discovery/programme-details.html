@@ -99,6 +99,7 @@
     </div>
   </div>
 
+  <script src="../shared/qrcode.min.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/programme-content.js"></script>
@@ -245,7 +246,7 @@
             </div>
             <div class="text-center">
               <button onclick="cancelMyRegistration('${myReg.regId}')" class="px-5 py-2.5 rounded-full bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">event_busy</span>Cancel Registration</button>
-              <div class="text-[10px] text-[#777B8C] mt-1.5">Penalty-free cancellation until 48h before event.</div>
+              <div class="text-[10px] text-[#777B8C] mt-1.5">Penalty-free cancellation until 72h before event. Late cancellations add 1 strike.</div>
             </div>
           </div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -290,7 +291,7 @@
               </div>`).join('')}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#F4F2FF] border border-[#AFC8FF]/30">
-            <div class="text-[11px] text-[#25283B]/80 inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm">lock</span>Details are editable until 48 hours prior to the event.</div>
+            <div class="text-[11px] text-[#25283B]/80 inline-flex items-center gap-2"><span class="material-symbols-outlined text-sm">lock</span>Details are editable until 72 hours prior to the event. Registration closes at the same cutoff.</div>
             <span class="px-3 py-1 rounded-full bg-[#BCEBD8] text-[#234e41] text-[10px] font-extrabold">Lock Window Open</span>
           </div>
         </section>
@@ -473,7 +474,7 @@
     }
 
     async function cancelMyRegistration(regId) {
-      if (!currentUser || !confirm('Cancel this registration? Your slot will be released (penalty-free until 48h before the event).')) return;
+      if (!currentUser || !confirm('Cancel this registration? Your slot will be released (penalty-free until 72h before the event; inside 72h adds 1 strike).')) return;
       try {
         await window.MulaAPI.request('/registrations/cancel', { method: 'POST', body: { regId, userId: currentUser.userId } });
         window.MulaAPI.showToast('Registration cancelled (0 strikes).', 'info');

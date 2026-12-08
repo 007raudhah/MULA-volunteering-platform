@@ -236,7 +236,7 @@ public class GeminiClient {
 
     private ModelTurn postOnce(String systemPrompt, String contentsJson, String toolsJson, boolean disableThinking)
             throws IOException, InterruptedException {
-        String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + apiKey;
+        String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" + apiKey;
         StringBuilder body = new StringBuilder();
         body.append("{\"system_instruction\":{\"parts\":[{\"text\":")
                 .append(JsonHelper.jsonStr(systemPrompt == null ? "" : systemPrompt))

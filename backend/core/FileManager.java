@@ -130,7 +130,9 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 32);
+                // Merged 33-column schema: cols 1-32 as member2 (emergency contact,
+                // detectedLocation, bio, skills, notificationPrefs) + col 33 = suspensionMeta
+                String[] f = JsonHelper.splitPipe(line, 33);
                 if (userCount >= MAX_USERS) break;
                 if ("ADMIN".equalsIgnoreCase(f[1])) {
                     users[userCount++] = new Admin(
@@ -140,7 +142,7 @@ public class FileManager {
                             f[11].isEmpty() ? "Operations,Safety" : f[11]
                     );
                 } else {
-                    users[userCount++] = new Volunteer(
+                    Volunteer vol = new Volunteer(
                             f[0], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10],
                             f[11], f[12], JsonHelper.parseIntSafe(f[13], 20), f[14], f[15],
                             f[16], f[17], JsonHelper.parseIntSafe(f[18], 85),
@@ -149,10 +151,11 @@ public class FileManager {
                             JsonHelper.parseIntSafe(f[24], 95),
                             f[25], f[28], f[29], f[30]
                     );
-                    Volunteer vol = (Volunteer) users[userCount - 1];
                     vol.setEmergencyContactName(f[26]);
                     vol.setEmergencyContactRelation(f[27]);
-                    vol.setDetectedLocation(f[31]);
+                    vol.setDetectedLocation(f[28]);
+                    vol.setSuspensionMeta(f[32] == null ? "" : f[32]);
+                    users[userCount++] = vol;
                 }
             }
         } catch (IOException e) {
@@ -186,12 +189,14 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 13);
+                String[] f = JsonHelper.splitPipe(line, 14);
                 if (ngoCount >= MAX_NGOS) break;
-                ngos[ngoCount++] = new NGO(
+                NGO ngo = new NGO(
                         f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
                         JsonHelper.parseIntSafe(f[8], 80), f[9], f[10], f[11], f[12]
                 );
+                ngo.setSuspensionMeta(f[13] == null ? "" : f[13]);
+                ngos[ngoCount++] = ngo;
             }
         } catch (IOException e) {
             throw new DataPersistenceException("Failed loading ngos.txt", e);
@@ -287,13 +292,15 @@ public class FileManager {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                String[] f = JsonHelper.splitPipe(line, 18);
+                // Backward-compatible: legacy 18-column rows; column 19 = archived flag
+                String[] f = JsonHelper.splitPipe(line, 19);
                 if (proposalCount >= MAX_PROPOSALS) break;
                 proposals[proposalCount++] = new Proposal(
                         f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
                         JsonHelper.parseIntSafe(f[8], 30), f[9],
                         JsonHelper.parseIntSafe(f[10], 85), f[11], f[12], f[13],
-                        f[14], f[15], f[16], f[17]
+                        f[14], f[15], f[16], f[17],
+                        JsonHelper.parseBoolSafe(f[18], false)
                 );
             }
         } catch (IOException e) {
@@ -339,7 +346,7 @@ public class FileManager {
     public synchronized void saveUsers() throws DataPersistenceException {
         File file = resolveFile("users.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|extraField1|extraField2|emergencyContact|emergencyContactName|emergencyContactRelation|bio|skills|notificationPrefs|detectedLocation");
+            bw.write("# userId|role|fullName|email|passwordHash|accountStatus|phone|icNumber|birthdate|ageBracket|tshirtSize|interests|preferredHub|travelRadiusKm|availability|dietaryPref|allergies|dietaryNotes|synergyScore|strikeCount|totalHours|onboardingComplete|bookmarks|badgeTitle|reliabilityPercent|emergencyContact|emergencyContactName|emergencyContactRelation|detectedLocation|bio|skills|notificationPrefs|suspensionMeta");
             bw.newLine();
             for (int i = 0; i < userCount; i++) {
                 bw.write(users[i].toPipeString());
@@ -353,7 +360,7 @@ public class FileManager {
     public synchronized void saveNgos() throws DataPersistenceException {
         File file = resolveFile("ngos.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# ngoId|name|rosNumber|liaisonName|liaisonEmail|liaisonPhone|category|status|trustScore|location|mission|documents|createdAt");
+            bw.write("# ngoId|name|rosNumber|liaisonName|liaisonEmail|liaisonPhone|category|status|trustScore|location|mission|documents|createdAt|suspensionMeta");
             bw.newLine();
             for (int i = 0; i < ngoCount; i++) {
                 bw.write(ngos[i].toPipeString());
@@ -423,7 +430,7 @@ public class FileManager {
     public synchronized void saveProposals() throws DataPersistenceException {
         File file = resolveFile("proposals.txt");
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
-            bw.write("# proposalId|ngoId|ngoName|title|category|hub|venue|eventDate|quota|status|aiRiskScore|aiRiskLevel|aiFlags|safetyPermits|volunteerDuties|logisticsSummary|submittedAt|decisionNotes");
+            bw.write("# proposalId|ngoId|ngoName|title|category|hub|venue|eventDate|quota|status|aiRiskScore|aiRiskLevel|aiFlags|safetyPermits|volunteerDuties|logisticsSummary|submittedAt|decisionNotes|archived");
             bw.newLine();
             for (int i = 0; i < proposalCount; i++) {
                 bw.write(proposals[i].toPipeString());
@@ -572,6 +579,31 @@ public class FileManager {
         for (int i = 0; i < otpCount; i++) {
             if (otpNgoIds[i].equalsIgnoreCase(ngoId)) {
                 return otpCodes[i].equals(code) && now <= otpExpiresAt[i];
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Verifies AND consumes a one-time OTP: the stored code is removed on success
+     * so the same code cannot be replayed within its validity window.
+     * NGO portal verification intentionally uses verifyOtp (non-consuming) because
+     * the portal re-checks the session OTP on each privileged request; admin login
+     * consumes via this method since the resulting session supersedes the OTP.
+     */
+    public synchronized boolean consumeOtp(String ownerId, String code) {
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < otpCount; i++) {
+            if (otpNgoIds[i].equalsIgnoreCase(ownerId) && otpCodes[i].equals(code) && now <= otpExpiresAt[i]) {
+                for (int j = i; j < otpCount - 1; j++) {
+                    otpNgoIds[j] = otpNgoIds[j + 1];
+                    otpCodes[j] = otpCodes[j + 1];
+                    otpExpiresAt[j] = otpExpiresAt[j + 1];
+                }
+                otpCount--;
+                otpNgoIds[otpCount] = null;
+                otpCodes[otpCount] = null;
+                return true;
             }
         }
         return false;

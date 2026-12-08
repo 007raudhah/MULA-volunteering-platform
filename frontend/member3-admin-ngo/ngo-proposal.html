@@ -564,6 +564,7 @@
     </div>
   </footer>
 
+  <script src="../shared/qrcode.min.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/programme-content.js"></script>
@@ -631,7 +632,7 @@
           method: 'POST',
           body: { ngoId: document.getElementById('v-ngo-id').value, liaisonEmail: document.getElementById('v-email').value }
         });
-        window.__otp = res.demoOtp;
+        // OTP value is delivered by email only — never exposed in API responses (security hardening)
         window.__otpRequestedFor = { ngoId: document.getElementById('v-ngo-id').value, email: document.getElementById('v-email').value, ngoName: res.ngoName };
         verifiedEmail = document.getElementById('v-email').value;
         // Mask email like ra****@greenearth.org.my
@@ -727,16 +728,13 @@
           method: 'POST',
           body: { ngoId: req.ngoId, liaisonEmail: req.email }
         });
-        window.__otp = res.demoOtp;
+        // OTP value is delivered by email only — never exposed in API responses
         codeExpiryStart();
         boxes.forEach(b => { b.value = ''; b.classList.remove('otp-digit-filled'); });
         window.MulaAPI.showToast('A new code has been sent — the previous code is now invalid.', 'success');
       } catch (err) {
         window.MulaAPI.showToast(err.message, 'error');
       }
-    });
-    document.getElementById('autofill-btn').addEventListener('click', () => {
-      if (window.__otp) window.__otp.split('').forEach((d, i) => { if (boxes[i]) { boxes[i].value = d; boxes[i].classList.add('otp-digit-filled'); } });
     });
 
     // Test-state chips (demo affordances)
@@ -746,9 +744,6 @@
     });
     document.getElementById('test-lockout').addEventListener('click', () => showAttemptsModal());
     document.getElementById('test-resent').addEventListener('click', () => document.getElementById('resend-btn').click());
-    document.getElementById('test-success').addEventListener('click', () => {
-      if (window.__otp) window.__otp.split('').forEach((d, i) => { if (boxes[i]) { boxes[i].value = d; boxes[i].classList.add('otp-digit-filled'); } });
-    });
 
     document.getElementById('otp-verify-form').addEventListener('submit', async (e) => {
       e.preventDefault();

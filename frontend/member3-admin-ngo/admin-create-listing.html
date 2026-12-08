@@ -233,6 +233,7 @@
     </div>
   </div>
 
+  <script src="../shared/qrcode.min.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
@@ -457,6 +458,8 @@
     document.getElementById('inp-short-desc').addEventListener('input', updateCharCount);
 
     (async function init() {
+      const sessionAdmin = await window.MulaNav.requireAdminSession();
+      if (!sessionAdmin) return; // redirected to admin-login.html
       window.MulaNav.renderAdminShell('proposals', 'Create Programme Listing');
       const [proposals, ngos] = await Promise.all([
         window.MulaAPI.request('/admin/proposals'),

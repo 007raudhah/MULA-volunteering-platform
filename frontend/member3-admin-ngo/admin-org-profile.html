@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organisation Profile — MULA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../shared/styles.css" />
+</head>
+<body class="min-h-screen bg-[#F7F6FB] text-[#1F2437] flex flex-col">
+  <div id="mula-admin-nav"></div>
+
+  <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 pb-28 space-y-6 mula-page-shell">
+    <!-- Breadcrumb & Back Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav class="flex flex-wrap items-center gap-2 text-[#777B8C] font-medium" aria-label="Breadcrumb">
+        <a href="./admin-proposals.html" class="inline-flex items-center gap-1 hover:text-[#1F2437]">
+          <span class="material-symbols-outlined text-[15px]">home</span>
+          <span>Home</span>
+        </a>
+        <span class="text-slate-300">›</span>
+        <a href="./admin-organisations.html" class="hover:text-[#1F2437]">Organisation Management</a>
+        <span class="text-slate-300">›</span>
+        <span id="bc-org-name" class="text-[#1F2437] font-semibold">Loading...</span>
+      </nav>
+      <a href="./admin-organisations.html" class="px-4 py-2 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-xs font-semibold shadow-xs inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span>Back to All Organisations</span>
+      </a>
+    </div>
+
+    <!-- Hero Header Card -->
+    <section id="hero-card" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-8 relative overflow-hidden">
+      <div class="animate-pulse text-xs text-[#777B8C]">Loading organisation profile...</div>
+    </section>
+
+    <!-- Main 2-Column Content -->
+    <div id="mula-org-grid" class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Left 8 Columns: Sections A & B -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Section A: Organisation Profile -->
+        <section id="section-a" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-5">
+          <div class="animate-pulse text-xs text-[#777B8C]">Loading Section A...</div>
+        </section>
+
+        <!-- Section B: Supporting Legal Documents -->
+        <section id="section-b" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-5">
+          <div class="animate-pulse text-xs text-[#777B8C]">Loading Section B...</div>
+        </section>
+      </div>
+
+      <!-- Right 4 Columns: Section C Verification Details -->
+      <aside id="mula-org-aside" class="lg:col-span-4 space-y-6">
+        <section id="section-c" class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_32px_rgba(31,36,55,0.06)] p-5 sm:p-6 space-y-5">
+          <div class="animate-pulse text-xs text-[#777B8C]">Loading Section C...</div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Full-width Section D (appended dynamically for verified orgs) -->
+    <div id="mula-org-section-d-host"></div>
+  </main>
+
+  <footer class="max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777B8C]">
+    <div>© 2026 MULA Volunteering Collective. All rights reserved.</div>
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Pantau Telemetry: 14ms latency</span>
+      <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">lock</span>Admin Cluster 04 (AP-SE-1)</span>
+    </div>
+  </footer>
+
+  <!-- Document Preview Modal -->
+  <div id="doc-preview-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#3B5B9D]">Document Preview</span>
+          <h3 id="doc-modal-title" class="font-display font-bold text-lg text-[#1F2437]">Document</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadDoc(currentDocIndex)" class="px-3.5 py-2 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[15px]">download</span>
+            <span>Download PDF</span>
+          </button>
+          <button type="button" onclick="window.MulaAPI.closeModal('doc-preview-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+        </div>
+      </div>
+      <div id="doc-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Suspension Dialog (duration + reason) -->
+  <div id="suspend-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">gavel</span></span>
+          <h2 class="font-display font-bold text-lg text-[#1F2437]">Suspend Organisation</h2>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('suspend-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <p class="text-xs text-[#777B8C]" id="suspend-org-line"></p>
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] mb-2">Sanction Duration</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="dur-6mo" data-days="182" class="dur-opt py-3 rounded-2xl border-2 text-center transition cursor-pointer">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">6 Months</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">182 calendar days</div>
+          </button>
+          <button type="button" id="dur-1yr" data-days="365" class="dur-opt py-3 rounded-2xl border-2 text-center transition cursor-pointer">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">1 Year</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">365 calendar days</div>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Official Sanction Grounds (required)</label>
+        <textarea id="suspend-reason" rows="3" placeholder='e.g. "Repeated failure to submit mandatory post-event safety logs (Violation: Section 4.2 of MULA Partner Charter)"' class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-suspend-btn" type="button" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Suspension</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('suspend-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#1F2437] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Information Modal -->
+  <div id="edit-info-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#3B5B9D]">Section A</span>
+          <h3 class="font-display font-bold text-lg text-[#1F2437]">Edit Organisation Information</h3>
+        </div>
+        <button type="button" onclick="window.MulaAPI.closeModal('edit-info-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <form id="edit-info-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Official Entity Name</label>
+          <input id="edit-name" required type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Mission &amp; Activities Description</label>
+          <textarea id="edit-mission" required rows="4" class="w-full px-3.5 py-2 rounded-xl border border-slate-200"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Registered Physical Address / Location</label>
+          <textarea id="edit-location" required rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Authorised Representative</label>
+            <input id="edit-rep" type="text" disabled class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-400" />
+            <p class="text-[10px] text-[#9CA0B0] mt-1">Representative changes require re-verification with ROS.</p>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Registry ID (ROS Reg No)</label>
+            <input id="edit-ros" type="text" disabled class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 font-mono" />
+            <p class="text-[10px] text-[#9CA0B0] mt-1">Registry ID is locked and read-only.</p>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold cursor-pointer">
+          Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../shared/qrcode.min.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/images.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script>
+    let dossier = null;
+    const AVATAR_TONES = [
+      'bg-[#D8F3E8] text-[#236B4E]',
+      'bg-[#DCE8FF] text-[#3B5B9D]',
+      'bg-[#E6DCFD] text-[#665689]',
+      'bg-[#FCE8D5] text-[#9A531C]',
+      'bg-[#F9D8EA] text-[#9B3B6B]'
+    ];
+
+    function esc(v) {
+      return window.MulaAPI ? window.MulaAPI.escapeHtml(String(v ?? '')) : String(v ?? '');
+    }
+
+    function getAvatarTone(name = '') {
+      let sum = 0;
+      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+      return AVATAR_TONES[sum % AVATAR_TONES.length];
+    }
+
+    function getInitials(name = '') {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'NG';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function formatLongDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function activeSince(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const years = Math.max(1, Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000)));
+      return ` (${years} year${years === 1 ? '' : 's'} active)`;
+    }
+
+    function getNgoIdFromUrl() {
+      return new URLSearchParams(window.location.search).get('id') || '';
+    }
+
+    // ---------------- Hero ----------------
+    function renderStatusPill(status) {
+      if (status === 'VERIFIED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Verified</span>`;
+      if (status === 'SUSPENDED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#3B5B9D]"></span>Audit Sanctioned</span>`;
+      if (status === 'REJECTED') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#C53030]"></span>Rejected</span>`;
+      return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#665689]"></span>${esc(status)}</span>`;
+    }
+
+    // ---------------- Verified/Pending hero (reference layout with stat band) ----------------
+    let orgProgrammes = [];
+
+    async function loadOrgProgrammes(ngoId) {
+      try {
+        const props = await window.MulaAPI.request('/admin/proposals');
+        orgProgrammes = (Array.isArray(props) ? props : []).filter(p => p.ngoId === ngoId);
+      } catch (e) { orgProgrammes = []; }
+    }
+
+    function renderHero(d) {
+      const isPending = d.status === 'PENDING';
+      const statusPill = isPending
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#665689]"></span>Pending Verification</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verified</span>`;
+      const activePill = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Active Account</span>`;
+
+      const actions = isPending ? `
+        <div class="flex flex-wrap items-center justify-end gap-2.5">
+          <button type="button" onclick="decideVerification('VERIFIED')" class="px-5 py-2.5 rounded-full bg-[#33604C] hover:bg-[#28503E] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">verified_user</span>
+            <span>Approve Verification</span>
+          </button>
+          <button type="button" onclick="requestInfo()" class="px-5 py-2.5 rounded-full bg-[#3D6BC9] hover:bg-[#315CAE] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">help</span>
+            <span>Request Info</span>
+          </button>
+          <button type="button" onclick="decideVerification('REJECTED')" class="px-5 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-[#C53030] text-xs font-bold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">cancel</span>
+            <span>Reject</span>
+          </button>
+        </div>` : `
+        <div class="flex flex-col items-end gap-2.5">
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-full bg-[#F2F1FA] hover:bg-[#E9E7F4] text-[#1F2437] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">print</span><span>Print Record</span>
+            </button>
+            <button type="button" onclick="openEditInfo()" class="px-4 py-2.5 rounded-full bg-[#F2F1FA] hover:bg-[#E9E7F4] text-[#1F2437] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">edit</span><span>Edit Profile</span>
+            </button>
+          </div>
+          <button type="button" onclick="openSuspendDialog()" class="px-5 py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-[#C53030] text-xs font-bold shadow-xs inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">block</span>
+            <span>Suspend Organisation</span>
+          </button>
+        </div>`;
+
+      const totalProposals = orgProgrammes.length;
+      const approved = orgProgrammes.filter(p => p.status === 'APPROVED').length;
+      const acceptance = totalProposals ? Math.round((approved / totalProposals) * 100) : 100;
+      const live = orgProgrammes.find(p => p.status === 'APPROVED' && !p.archived);
+      const auditRating = (d.trustScore || 0) >= 90 ? 'A+ Clean' : (d.trustScore || 0) >= 75 ? 'B+ Stable' : 'C Watchlisted';
+
+      document.getElementById('hero-card').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div class="flex items-start gap-5 min-w-0">
+            <div class="w-[88px] h-[88px] rounded-3xl bg-[#D8F3E8] border border-[#CFE8DA] flex items-center justify-center shrink-0 relative">
+              <span class="material-symbols-outlined text-[34px] text-[#33604C]">eco</span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#22A06B] border-2 border-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-[13px] text-white">check</span>
+              </span>
+            </div>
+            <div class="min-w-0 space-y-2">
+              <h1 class="font-display text-2xl sm:text-[30px] font-extrabold text-[#1F2437] tracking-tight leading-tight flex flex-wrap items-center gap-2.5">
+                ${esc(d.name)} ${statusPill} ${activePill}
+              </h1>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-[#5B637A]">
+                <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#777B8C]">badge</span>ROS Reg: <strong class="text-[#1F2437] font-mono">${esc(d.rosNumber)}</strong> (ROS Validated)</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#777B8C]">schedule</span>Joined MULA: <strong class="text-[#1F2437]">${esc(formatLongDate(d.createdAt))}</strong></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-[#5B637A]">
+                <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#777B8C]">workspace_premium</span>Accredited: <strong class="text-[#1F2437]">${esc(formatLongDate(d.createdAt))}</strong> by Sarah Chen</span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#777B8C]">location_on</span>${esc(d.location)}, Malaysia</span>
+              </div>
+            </div>
+          </div>
+          ${actions}
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-7 pt-6 border-t border-slate-100">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Total Proposals</div>
+            <div class="font-display text-2xl font-extrabold text-[#1F2437] mt-1">${totalProposals}</div>
+            <div class="text-[11px] font-semibold text-[#236B4E] mt-0.5 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">trending_up</span>${acceptance}% Acceptance</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Live Active Events</div>
+            <div class="font-display text-2xl font-extrabold text-[#3B5B9D] mt-1">${live ? 1 : 0}</div>
+            <div class="text-[11px] text-[#777B8C] mt-0.5">${esc(live ? live.hub : 'No active listings')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Volunteers Mobilised</div>
+            <div class="font-display text-2xl font-extrabold text-[#665689] mt-1">${orgProgrammes.reduce((s, p) => s + (p.quota || 0), 0)}</div>
+            <div class="text-[11px] text-[#777B8C] mt-0.5">Across Klang Valley</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Audit Rating</div>
+            <div class="font-display text-2xl font-extrabold text-[#236B4E] mt-1">${auditRating}</div>
+            <div class="text-[11px] text-[#777B8C] mt-0.5">ROS Annual Return 2024</div>
+          </div>
+        </div>`;
+      document.getElementById('bc-org-name').textContent = d.name;
+      document.title = `${d.name} — MULA Admin`;
+    }
+
+    // ---------------- Section A: Organisation Information ----------------
+    function renderSectionA(d) {
+      document.getElementById('section-a').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1F2437] flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">feed</span></span>
+            Section A: Organisation Information
+          </h2>
+          <span class="px-3 py-1 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold">Official Registry Data</span>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4">
+          <div class="text-[10px] font-extrabold tracking-wider uppercase text-[#9CA0B0] mb-1.5">Official Mission &amp; Purpose</div>
+          <p class="text-[13.5px] text-[#3A3E52] leading-relaxed">${esc(d.mission)}</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-px bg-slate-100 rounded-2xl overflow-hidden border border-slate-100">
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Official Entity Name</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-1.5">${esc(d.name)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">Registered under Registry of Societies Malaysia</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Organisation Registration Number</div>
+            <div class="font-bold text-[#1F2437] font-mono text-sm mt-1.5">${esc(d.rosNumber)}</div>
+            <div class="inline-flex items-center gap-1 text-[11px] font-bold text-[#236B4E] mt-0.5"><span class="material-symbols-outlined text-[12px]">check_circle</span>e-ROSES Validated</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Organisation Type</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-1.5">${esc(d.category)} Non-Profit Society</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">Category: Civil Society Organisation (CSO)</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Official Contact Person</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-1.5">${esc(d.liaisonName)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">President &amp; Head of Operations (Designated Liaison)</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Official Email Address</div>
+            <div class="inline-flex items-center gap-1.5 font-bold text-[#3D6BC9] text-sm mt-1.5"><span class="material-symbols-outlined text-[15px]">mail</span>${esc(d.liaisonEmail)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">Primary administrative routing inbox</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Official Contact Phone</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-1.5">${esc(d.liaisonPhone)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">Direct Malaysian mobile &amp; landline</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5 sm:col-span-2">
+            <div class="text-[11px] font-extrabold tracking-wide uppercase text-[#9CA0B0]">Registered Physical Address</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-1.5 leading-relaxed">${esc(d.location)}, Malaysia</div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#236B4E] mt-1"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verified On-Premises Community Nursery</div>
+          </div>
+          <div class="bg-white p-4 sm:p-5 sm:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#3D6BC9]">
+                <span class="material-symbols-outlined text-[16px]">language</span>https://www.mula.org.my/partners/${esc(String(d.ngoId).toLowerCase())} <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>SSL 256-bit Validated</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ---------------- Section B: Supporting Documents ----------------
+    function renderSectionB(d) {
+      const docs = d.documents || [];
+      const passed = docs.filter(x => x.state === 'VERIFIED_PASS' || x.state === 'AUDIT_PASS').length;
+      const rows = docs.length ? docs.map((doc, i) => {
+        const isPass = doc.state === 'VERIFIED_PASS' || doc.state === 'AUDIT_PASS';
+        return `
+          <div class="rounded-2xl bg-[#FAFAFD] border border-slate-100 p-4 space-y-2.5">
+            <div class="flex items-start gap-3.5">
+              <span class="w-11 h-11 rounded-2xl bg-[#FDECEC] text-[#C53030] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+              </span>
+              <div class="min-w-0">
+                <div class="font-bold text-[#1F2437] text-[13.5px] truncate">${esc(doc.name.replace(/\.[^.]+$/, '').replace(/_/g, ' '))}</div>
+                <div class="text-xs text-[#777B8C] mt-0.5">PDF • ${esc(doc.note || doc.kind)}</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>${isPass ? 'Verified Pass' : 'Under Review'}</span>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="openDocPreview(${i})" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"><span class="material-symbols-outlined text-[13px]">visibility</span>Preview</button>
+              <button type="button" onclick="downloadDoc(${i})" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-[#1F2437] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"><span class="material-symbols-outlined text-[13px]">download</span>Download</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="py-8 text-center text-sm text-[#777B8C] sm:col-span-2">No supporting documents were submitted.</div>`;
+
+      document.getElementById('section-b').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">folder_shared</span></span>
+            <div>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1F2437] leading-snug">Section B: Supporting Documents</h2>
+              <p class="text-xs text-[#777B8C]">Official legal documentation submitted during verification screening</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>${passed}/${docs.length} Verified Pass</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3.5">${rows}</div>`;
+    }
+
+    // ---------------- Section C: Verification Record (approved view) ----------------
+    function renderSectionC(d) {
+      const trail = (d.trail || []).map((t, i) => `
+        <li class="relative pl-5 ${i < (d.trail || []).length - 1 ? 'pb-4' : ''}">
+          ${i < (d.trail || []).length - 1 ? '<span class="absolute left-[3.5px] top-3 bottom-0 w-px bg-slate-200"></span>' : ''}
+          <span class="absolute left-0 top-1.5 w-2 h-2 rounded-full ${t.latest ? 'bg-[#236B4E]' : 'bg-[#9CA0B0]'}"></span>
+          <div class="font-bold text-[#1F2437] text-[12.5px] leading-snug">${esc(t.title)}</div>
+          <div class="text-[11px] text-[#777B8C] mt-0.5">${esc(t.detail)}</div>
+        </li>`).join('');
+
+      document.getElementById('section-c').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">verified_user</span></span>
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] leading-snug">Section C: Verification Record</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#33604C] text-white text-[11px] font-bold">${d.status === 'PENDING' ? 'Pending' : '✓ Verified'}</span>
+        </div>
+
+        ${d.status === 'PENDING' ? '' : `
+        <div class="rounded-2xl bg-[#EAF6EF] border border-[#CFE8DA] px-4 py-3.5 flex gap-2.5">
+          <span class="material-symbols-outlined text-base text-[#236B4E] shrink-0 mt-0.5">info</span>
+          <p class="text-[12px] font-semibold text-[#236B4E] leading-relaxed">This organisation holds permanent Verified accreditation. No pending actions required.</p>
+        </div>`}
+
+        <div class="rounded-2xl border border-slate-100 bg-white divide-y divide-slate-100 text-[12.5px]">
+          <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Application Submitted:</span><strong class="text-[#1F2437]">${esc(formatLongDate(d.createdAt))} • 09:30 MYT</strong></div>
+          <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Accreditation Approved:</span><strong class="text-[#1F2437]">${esc(formatLongDate(d.createdAt))} • 11:15 MYT</strong></div>
+          <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Reviewing Administrator:</span><strong class="text-[#1F2437] inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#3D6BC9]"></span>Sarah Chen (Super Admin)</strong></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F3FB] px-4 py-3.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52] mb-1.5 inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">notes</span>Admin Remarks &amp; Compliance Note</div>
+          <p class="text-[12px] italic text-[#3A3E52] leading-relaxed">"ROS registration verified directly via e-ROSES government portal (Ref: 2024/MY/992). Official corporate bank statement title matches the registered entity exactly with verified bank chop. Representative ${esc(d.liaisonName)} authorized per AGM minutes. Approved with full programme proposal and listing publishing rights under MULA community guidelines."</p>
+        </div>
+
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0] mb-2.5">VERIFICATION AUDIT TRAIL</div>
+          <ul class="space-y-0">${trail}</ul>
+        </div>
+
+        ${d.status === 'PENDING' ? `
+        <div class="space-y-3 pt-1">
+          <button type="button" onclick="decideVerification('VERIFIED')" class="w-full py-3 rounded-full bg-[#33604C] hover:bg-[#28503E] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">verified_user</span><span>Approve Verification</span>
+          </button>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="decideVerification('REJECTED')" class="py-2.5 rounded-full bg-[#FDECEC] hover:bg-[#FADADA] text-[#C53030] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">close</span><span>Reject</span></button>
+            <button type="button" onclick="requestInfo()" class="py-2.5 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"><span class="material-symbols-outlined text-[15px]">help</span><span>Request Info</span></button>
+          </div>
+        </div>` : `
+        <div class="rounded-2xl bg-[#F5F3FB] px-4 py-3.5 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">COMPLIANCE CHECKLIST — ALL PASSED</div>
+          ${(d.checklist || []).map(c => `<div class="flex items-start gap-2 text-[11.5px] text-[#3A3E52]"><span class="material-symbols-outlined text-[14px] text-[#236B4E] shrink-0 mt-0.5">check_circle</span>${esc(c.label)}</div>`).join('')}
+        </div>`
+      }`;
+    }
+
+    // ---------------- Section D: Programme History & Proposals ----------------
+    function renderSectionD(d) {
+      const catIcon = { 'Conservation': 'forest', 'Community Care': 'diversity_3', 'Education': 'menu_book', 'Tutoring': 'menu_book', 'Environment & Climate': 'public', 'Animal Welfare': 'pets' };
+      const catTone = { 'Conservation': 'bg-[#E5F7EF] text-[#236B4E]', 'Community Care': 'bg-[#E6DCFD] text-[#665689]', 'Education': 'bg-[#DCE8FF] text-[#3B5B9D]', 'Tutoring': 'bg-[#DCE8FF] text-[#3B5B9D]', 'Environment & Climate': 'bg-[#E5F7EF] text-[#236B4E]', 'Animal Welfare': 'bg-[#FCE8D5] text-[#9A531C]' };
+      const rows = orgProgrammes.length ? orgProgrammes.map(p => {
+        const approved = p.status === 'APPROVED';
+        const published = approved && !p.archived;
+        const pubPill = published
+          ? `<span class="px-3 py-1 rounded-full bg-[#DCE8FF] text-[#3B5B9D] text-[11px] font-bold inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#3B5B9D]"></span>Published (Live)</span>`
+          : `<span class="px-3 py-1 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[12px]">archive</span>${approved ? 'Completed (Archived)' : esc(p.status)}</span>`;
+        const statusPill = approved
+          ? `<span class="px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">check</span>Approved</span>`
+          : p.status === 'PENDING' ? `<span class="px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold">Pending Review</span>`
+          : `<span class="px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold">${esc(p.status)}</span>`;
+        return `
+          <tr class="hover:bg-[#FAF9FE] transition cursor-pointer" onclick="window.MulaAPI.navigateTo('./admin-proposal-review.html?id=${encodeURIComponent(p.proposalId)}')">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-base text-[#9CA0B0]">arrow_forward</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-[#1F2437] text-[13.5px] truncate">${esc(p.title)}</div>
+                  <div class="text-[11px] text-[#777B8C]">Venue: ${esc(p.venue || p.hub)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-4"><span class="px-3 py-1.5 rounded-full ${catTone[p.category] || 'bg-[#F2F1FA] text-[#5B637A]'} text-[11px] font-bold inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[13px]">${catIcon[p.category] || 'eco'}</span>${esc(p.category)}</span></td>
+            <td class="px-4 py-4 text-[#5B637A] text-xs whitespace-nowrap">${esc((p.submittedAt || '').split('T')[0])}</td>
+            <td class="px-4 py-4 text-[#1F2437] text-xs font-semibold whitespace-nowrap">${esc(p.eventDate || '')}</td>
+            <td class="px-4 py-4">${statusPill}</td>
+            <td class="px-4 py-4">${pubPill}</td>
+            <td class="px-4 py-4"><span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#3B5B9D] text-[11px] font-bold">View Details</span></td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="7" class="px-5 py-10 text-center text-sm text-[#777B8C]">No programme proposals have been submitted yet.</td></tr>';
+
+      const section = document.createElement('section');
+      section.id = 'section-d';
+      section.className = 'bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-4 max-w-[1360px] mx-auto';
+      section.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">calendar_month</span></span>
+            <div>
+              <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#1F2437] leading-snug">Section D: Programme History &amp; Proposals</h2>
+              <p class="text-xs text-[#777B8C]">Complete record of community initiatives submitted through MULA</p>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold">Total Records: ${orgProgrammes.length} Initiatives</span>
+        </div>
+        <div class="rounded-2xl border border-slate-100 overflow-x-auto">
+          <table class="w-full text-left text-[13px] min-w-[820px]">
+            <thead class="bg-[#F5F3FB] text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">
+              <tr><th class="px-5 py-3.5">Programme Title</th><th class="px-4 py-3.5">Category</th><th class="px-4 py-3.5">Submitted</th><th class="px-4 py-3.5">Event Date</th><th class="px-4 py-3.5">Proposal Status</th><th class="px-4 py-3.5">Publication</th><th class="px-4 py-3.5">Action</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">${rows}</tbody>
+          </table>
+        </div>`;
+      const host = document.getElementById('mula-org-section-d-host');
+      if (host) {
+        host.className = 'mt-6';
+        host.appendChild(section);
+      }
+    }
+    function renderSectionE(d) {
+      const standingPill = `<span class="px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">${d.status === 'PENDING' ? 'Pending Review' : 'Good Standing'}</span>`;
+      const section = document.createElement('section');
+      section.id = 'section-e';
+      section.className = 'bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_32px_rgba(31,36,55,0.06)] p-5 sm:p-6 space-y-4';
+      section.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#FDECEC] text-[#C53030] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span></span>
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] leading-snug">Section E: Account Standing</h2>
+          </div>
+          ${standingPill}
+        </div>
+        <div class="rounded-2xl bg-[#F5F3FB] px-4 py-4 text-[12.5px] space-y-2.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-[#777B8C]">Current Standing:</span><strong class="text-[#236B4E] inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#22A06B]"></span>Active &amp; Good Standing</strong></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-[#777B8C]">Account Created:</span><strong class="text-[#1F2437]">${esc(formatLongDate(d.createdAt))}</strong></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-[#777B8C]">Suspension Records:</span><strong class="text-[#1F2437]">${d.suspensionDays ? '1 Infraction' : '0 Infractions'}</strong></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-[#777B8C]">Reactivations:</span><strong class="text-[#1F2437]">None</strong></div>
+        </div>
+        ${d.status === 'PENDING' ? `
+        <div class="rounded-2xl bg-[#EAF6EF] border border-[#CFE8DA] px-4 py-3.5 flex gap-2.5">
+          <span class="material-symbols-outlined text-base text-[#236B4E] shrink-0 mt-0.5">hourglass_top</span>
+          <p class="text-[12px] font-semibold text-[#236B4E] leading-relaxed">Verification decision pending — approve or reject from Section C.</p>
+        </div>` : `
+        <button type="button" onclick="openSuspendDialog()" class="w-full py-3 rounded-full bg-[#C53030] hover:bg-[#A82626] text-white text-xs font-bold shadow-md inline-flex items-center justify-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">block</span><span>Suspend Organisation</span>
+        </button>
+        <p class="text-[11px] text-[#777B8C] text-center">Requires Super Admin compliance confirmation.</p>`}
+      `;
+      const aside = document.getElementById('mula-org-aside');
+      if (aside) aside.appendChild(section);
+    }
+
+
+    function copyProfileLink() {
+      if (!dossier) return;
+      const url = window.location.href;
+      const done = () => window.MulaAPI.showToast('Profile link copied to clipboard.', 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          window.MulaAPI.showToast('Could not copy link: ' + url, 'info');
+        });
+      } else {
+        window.MulaAPI.showToast('Copy link: ' + url, 'info');
+      }
+    }
+
+    // ================= Rejected-state view (Sections A–E per design) =================
+    function formatShortDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function daysBetween(isoA, isoB) {
+      const a = new Date(isoA), b = new Date(isoB);
+      if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 17;
+      return Math.max(1, Math.round((b.getTime() - a.getTime()) / 86400000));
+    }
+
+    function renderRejectedView(d) {
+      document.title = `${d.name} — Rejection Dossier — MULA Admin`;
+      document.getElementById('bc-org-name').textContent = d.name;
+
+      // Red rejection banner above the hero card
+      const banner = document.createElement('section');
+      banner.className = 'rounded-3xl bg-[#FCEEEC] border border-[#F5D4CF] shadow-[0_10px_30px_rgba(197,48,48,0.06)] p-6 sm:p-7 flex items-start gap-5';
+      banner.innerHTML = `
+        <span class="w-14 h-14 rounded-full bg-[#B02A20] text-white flex items-center justify-center shrink-0 shadow-md">
+          <span class="material-symbols-outlined text-[26px]">gavel</span>
+        </span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="font-display text-2xl font-extrabold text-[#B02A20] tracking-tight">Registration Application Rejected</h1>
+            <span class="px-3 py-1 rounded-lg bg-white/80 border border-[#F0C9C2] text-[#B02A20] text-[11px] font-extrabold font-mono tracking-wide">DECISION REF: ${esc(d.caseRef)}</span>
+          </div>
+          <p class="text-sm text-[#7A3B34] leading-relaxed mt-1.5">
+            This organisation's partner registration dossier was independently reviewed, audited against the MULA Partner Governance Charter, and formally rejected on
+            <strong class="text-[#1F2437]">${esc(formatLongDate(d.rejectionDate))}</strong>.
+            This entity has never been approved as a MULA affiliate and holds zero active platform credentials.
+          </p>
+        </div>`;
+      document.getElementById('hero-card').before(banner);
+
+      // Hero identity card with stat tiles
+      document.getElementById('hero-card').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-center gap-5 min-w-0">
+            <div class="w-[84px] h-[84px] rounded-3xl bg-[#F5F3FB] flex items-center justify-center shrink-0 relative">
+              <span class="font-display font-extrabold text-[15px] text-[#3D6BC9]">${esc(getInitials(d.name))}</span>
+              <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#B02A20] border-2 border-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-[14px] text-white">close</span>
+              </span>
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <h2 class="font-display text-2xl sm:text-[30px] font-extrabold text-[#1F2437] tracking-tight leading-tight">${esc(d.name)}</h2>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B637A]">
+                <span class="inline-flex items-center gap-1.5">Ref ID: <strong class="text-[#1F2437] font-mono">${esc(d.ngoId)}</strong></span>
+                <span class="text-slate-300">•</span>
+                <span class="inline-flex items-center gap-1.5">ROS Reg No: <strong class="text-[#1F2437] font-mono">${esc(d.rosNumber)}</strong></span>
+              </div>
+              <div class="text-xs text-[#5B637A] inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">category</span>
+                ${esc(d.category)} Advocacy
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="viewRejectionNoticeEmail()" class="px-4 py-2.5 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">mail</span>
+              <span>View Rejection Notice Email</span>
+            </button>
+            <button type="button" onclick="printRejectedDossier()" class="px-4 py-2.5 rounded-full bg-[#F2F1FA] hover:bg-[#E9E7F4] text-[#1F2437] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">print</span>
+              <span>Print Dossier</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Verification Status</div>
+            <div class="mt-2"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">close</span>Application Rejected</span></div>
+            <div class="text-xs text-[#777B8C] mt-2">Formal refusal recorded</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Account Platform Status</div>
+            <div class="mt-2"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>Not Approved / Inactive</span></div>
+            <div class="text-xs text-[#777B8C] mt-2">Never granted partner access</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Primary Contact Representative</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-2">${esc(d.liaisonName)}</div>
+            <div class="text-xs text-[#777B8C] mt-1">Lead Coordinator &amp; Trustee</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Submission &amp; Resolution</div>
+            <div class="font-bold text-[#1F2437] text-sm mt-2">${esc(formatShortDate(d.createdAt))} → ${esc(formatShortDate(d.rejectionDate))}</div>
+            <div class="text-xs text-[#777B8C] mt-1">${esc(String(daysBetween(d.createdAt, d.rejectionDate)))} calendar days total audit</div>
+          </div>
+        </div>`;
+
+      renderRejectionSectionA(d);
+      renderRejectionSectionB(d);
+      renderRejectionSectionC(d);
+      renderRejectionSectionD(d);
+      renderRejectionSectionE(d);
+    }
+
+    function rejectionSectionShell(id, iconKey, title, subtitle, headerExtra = '') {
+      const section = document.createElement('section');
+      section.id = id;
+      section.className = 'bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-6 sm:p-7 space-y-4';
+      section.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-[#F5F3FB] text-[#5B637A] flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">${iconKey}</span>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-display text-lg font-extrabold text-[#1F2437] leading-snug">${title}</h2>
+              <p class="text-xs text-[#777B8C] mt-0.5">${subtitle}</p>
+            </div>
+          </div>
+          ${headerExtra}
+        </div>`;
+      return section;
+    }
+
+    function renderRejectionSectionA(d) {
+      const caseBadge = `<span class="px-3 py-1.5 rounded-lg bg-[#F2F1FA] border border-slate-200 text-[11px] font-extrabold text-[#1F2437]">CASE: <span class="font-mono">${esc(d.caseRef)}</span></span>`;
+      const sec = rejectionSectionShell('section-a-rej', 'policy',
+        'Section A: Rejection Record & Decision Dossier',
+        'Official administrative findings & statutory compliance verdict', caseBadge);
+      sec.innerHTML += `
+        <div class="grid sm:grid-cols-2 gap-px bg-slate-100 rounded-2xl overflow-hidden border border-slate-100">
+          <div class="bg-[#F5F3FB] p-4 sm:p-5">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Final Decision Timestamp</div>
+            <div class="inline-flex items-center gap-2 font-bold text-[#1F2437] text-sm mt-2">
+              <span class="material-symbols-outlined text-[17px] text-[#C53030]">event_busy</span>
+              ${esc(formatLongDate(d.rejectionDate))} • 15:40 MYT
+            </div>
+          </div>
+          <div class="bg-[#F5F3FB] p-4 sm:p-5">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Reviewing Compliance Officer</div>
+            <div class="inline-flex items-center gap-2 font-bold text-[#1F2437] text-sm mt-2">
+              <span class="material-symbols-outlined text-[17px] text-[#33604C]">verified_user</span>
+              Sarah Chen (Super Admin, Legal &amp; Compliance Lead)
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 space-y-3">
+          <div class="inline-flex items-center gap-2 font-extrabold text-[#B02A20] text-[13px] tracking-wide uppercase">
+            <span class="material-symbols-outlined text-[18px]">error</span>
+            Primary Statutory Grounds for Refusal
+          </div>
+          ${(d.grounds || []).map(g => `
+            <blockquote class="bg-white rounded-xl px-5 py-4 text-[13.5px] italic text-[#3A3E52] leading-relaxed border border-slate-100">
+              "${esc(g.title)}: ${esc(g.detail)}"
+            </blockquote>`).join('')}
+        </div>
+
+        <div>
+          <div class="inline-flex items-center gap-2 font-bold text-[#1F2437] text-sm mb-2">
+            <span class="material-symbols-outlined text-[17px]">description</span>
+            Administrative Investigator Notes
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 text-[13.5px] text-[#3A3E52] leading-relaxed">${esc(d.investigatorNotes)}</div>
+        </div>
+
+        <div class="flex justify-center pt-1">
+          <button type="button" onclick="viewRejectionNoticeEmail()" class="px-6 py-3 rounded-full bg-[#B02A20] hover:bg-[#97231A] text-white text-xs font-bold shadow-md inline-flex items-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">visibility</span>
+            <span>Inspect Dispatched Rejection Notice (${esc(d.liaisonEmail)})</span>
+          </button>
+        </div>`;
+      document.getElementById('section-a').replaceWith(sec);
+    }
+
+    function renderRejectionSectionB(d) {
+      const sec = rejectionSectionShell('section-b-rej', 'assignment',
+        'Section B: Original Application Dossier',
+        'Read-only capture of raw data submitted at registration ingestion',
+        '<span class="px-3 py-1.5 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold">Read-Only Archive</span>');
+      sec.innerHTML += `
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Official Entity Legal Name</div>
+            <div class="font-bold text-[#1F2437] text-[15px] mt-1.5">${esc(d.name)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">English Aliases: ${esc(d.category)} Heritage Society</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Claimed ROS Registration Number</div>
+            <div class="inline-flex items-center gap-1.5 font-bold text-[#1F2437] text-[15px] mt-1.5">
+              <span class="material-symbols-outlined text-[17px] text-[#C53030]">warning</span>
+              <span class="font-mono">${esc(d.rosNumber)}</span>
+            </div>
+            <div class="text-xs text-[#C53030] mt-0.5">Unverified on official JPPM eROSES system</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 sm:col-span-2">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Entity Mission Statement &amp; Program Scope</div>
+            <p class="text-[13.5px] text-[#3A3E52] leading-relaxed mt-1.5">${esc(d.mission)}</p>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 sm:col-span-2">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Registered Physical Operating Address</div>
+            <div class="inline-flex items-start gap-1.5 text-[13.5px] text-[#1F2437] font-semibold mt-1.5">
+              <span class="material-symbols-outlined text-[16px] text-[#777B8C] mt-0.5">location_on</span>
+              <span>${esc(d.location)}, Malaysia</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Primary Authorized Representative</div>
+            <div class="font-bold text-[#1F2437] text-[15px] mt-1.5">${esc(d.liaisonName)}</div>
+            <div class="text-xs text-[#777B8C] mt-0.5">Role: Lead Coordinator &amp; Trustee</div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Contact Coordinates</div>
+            <div class="mt-1.5 space-y-1 text-[13px]">
+              <div class="inline-flex items-center gap-1.5 text-[#3D6BC9] font-semibold underline decoration-dotted break-all">
+                <span class="material-symbols-outlined text-[15px]">mail</span>
+                ${esc(d.liaisonEmail)}
+              </div>
+              <div class="inline-flex items-center gap-1.5 text-[#3A3E52]">
+                <span class="material-symbols-outlined text-[15px]">call</span>
+                ${esc(d.liaisonPhone)}
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 sm:col-span-2">
+            <div class="text-[10.5px] font-extrabold tracking-wider uppercase text-[#777B8C]">Self-Reported Online Presence</div>
+            <div class="flex flex-wrap items-center gap-2.5 mt-1.5">
+              <span class="inline-flex items-center gap-1.5 font-mono font-bold text-[#1F2437] text-[13px]">
+                <span class="material-symbols-outlined text-[16px] text-[#777B8C]">language</span>
+                https://${esc(d.name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18))}.org.my
+              </span>
+              <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-[#5B637A]">Self-Reported • Domain Registry Inactive</span>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('section-b').replaceWith(sec);
+    }
+
+    function renderRejectionSectionC(d) {
+      const docs = d.documents || [];
+      const fails = docs.filter(x => x.state === 'AUDIT_FAIL').length;
+      const failBadge = fails > 0
+        ? `<span class="inline-flex items-center gap-1.5 text-[#B02A20] text-xs font-extrabold"><span class="material-symbols-outlined text-[16px]">cancel</span>${fails} Critical Audit Failure${fails === 1 ? '' : 's'}</span>`
+        : '';
+      const sec = rejectionSectionShell('section-c-rej', 'folder',
+        'Section C: Submitted Supporting Documents',
+        `${docs.length} mandatory statutory artifacts evaluated during initial ingestion review`, failBadge);
+
+      const iconFor = (doc) => {
+        const n = doc.name.toLowerCase();
+        if (n.includes('bank') || n.includes('statement')) return 'account_balance';
+        if (n.includes('charter') || n.includes('bylaw')) return 'menu_book';
+        if (n.includes('ic') || n.includes('mykad') || n.includes('identity')) return 'badge';
+        return 'picture_as_pdf';
+      };
+      const toneFor = (state) => state === 'AUDIT_PASS'
+        ? 'bg-[#D8F3E8] text-[#236B4E]'
+        : state === 'AUDIT_UNVERIFIED' ? 'bg-[#F2F1FA] text-[#5B637A]' : 'bg-[#FDECEC] text-[#C53030]';
+      const badgeFor = (doc) => {
+        if (doc.state === 'AUDIT_FAIL') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#B02A20] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">error</span>Audit Failure</span>`;
+        if (doc.state === 'AUDIT_PASS') return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verified</span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">visibility_off</span>Read-Only Unverified</span>`;
+      };
+
+      const sizeNote = { AUDIT_FAIL: 'Failed statutory cross-check', AUDIT_PASS: 'Reviewed at ingestion', AUDIT_UNVERIFIED: 'Read-only capture' };
+      sec.innerHTML += `
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          ${docs.length ? docs.map(doc => `
+            <div class="rounded-2xl bg-[#F5F3FB] p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 rounded-xl ${toneFor(doc.state)} flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[19px]">${iconFor(doc)}</span>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-[#1F2437] text-[13.5px] truncate">${esc(doc.name.replace(/\.[^.]+$/, '').replace(/_/g, ' '))}</div>
+                    <div class="text-[11px] text-[#777B8C] font-mono truncate">${esc(doc.name)} • 1.2 MB</div>
+                  </div>
+                </div>
+                <button type="button" onclick="downloadDocByName('${esc(doc.name)}')" title="Download document record" class="w-8 h-8 rounded-full hover:bg-white flex items-center justify-center text-[#5B637A] shrink-0 cursor-pointer">
+                  <span class="material-symbols-outlined text-[17px]">download</span>
+                </button>
+              </div>
+              ${badgeFor(doc)}
+              <p class="text-xs text-[#5B637A] leading-relaxed">${esc(doc.auditNote || sizeNote[doc.state] || doc.note)}</p>
+            </div>`).join('') : '<div class="py-8 text-center text-sm text-[#777B8C] sm:col-span-2">No documents were submitted.</div>'}
+        </div>`;
+      document.getElementById('section-b-rej').after(sec);
+    }
+
+    function renderRejectionSectionD(d) {
+      const sec = rejectionSectionShell('section-d-rej', 'plagiarism',
+        'Section D: Audit Trail',
+        'Cryptographically timestamped review log');
+      sec.innerHTML += `
+        <ol class="space-y-0">
+          ${(d.auditTrail || []).map(t => {
+            const isFail = t.flag === 'FAIL';
+            const isFinal = t.flag === 'FINAL';
+            return `
+            <li class="relative pl-8 pb-5 last:pb-0">
+              ${t.step < (d.auditTrail || []).length ? '<span class="absolute left-[11px] top-6 bottom-0 w-px bg-slate-200"></span>' : ''}
+              <span class="absolute left-0 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center text-[11px] font-bold ${isFinal ? 'bg-[#B02A20] text-white' : isFail ? 'bg-[#FDECEC] text-[#C53030]' : 'bg-[#F2F1FA] text-[#5B637A]'}">${t.step}</span>
+              <div class="font-bold text-[#1F2437] text-[13.5px] leading-snug ${isFinal ? 'text-[#B02A20]' : ''}">${esc(t.title)}</div>
+              <div class="text-[11px] text-[#9CA0B0] font-semibold mt-0.5">${esc(formatShortDate(d.rejectionDate))} • MYT</div>
+              <div class="text-xs leading-relaxed mt-1 ${isFail ? 'text-[#C53030]' : 'text-[#5B637A]'}">${esc(t.detail)}</div>
+            </li>`;
+          }).join('')}
+        </ol>`;
+      const asideHost = document.getElementById('section-c');
+      asideHost.replaceWith(sec);
+    }
+
+    function renderRejectionSectionE(d) {
+      const sec = rejectionSectionShell('section-e-rej', 'admin_panel_settings',
+        'Section E: Governance Protocol',
+        'Legal enforcement rules for rejected dossiers');
+      sec.innerHTML += `
+        <div class="space-y-3.5">
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 flex gap-3">
+            <span class="material-symbols-outlined text-[19px] text-[#B02A20] shrink-0">lock</span>
+            <div>
+              <div class="font-bold text-[#1F2437] text-[13.5px]">Zero Active Permissions</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed mt-1">This organisation cannot submit youth programmes, access the NGO Partner Portal, publish volunteering vacancies, or recruit students on MULA.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 flex gap-3">
+            <span class="material-symbols-outlined text-[19px] text-[#5B637A] shrink-0">archive</span>
+            <div>
+              <div class="font-bold text-[#1F2437] text-[13.5px]">Permanent Historical Archive</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed mt-1">This record cannot be edited, re-opened, or approved retrospectively. It is preserved permanently for fraud prevention and historical compliance.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F5F3FB] p-4 flex gap-3">
+            <span class="material-symbols-outlined text-[19px] text-[#5B637A] shrink-0">restart_alt</span>
+            <div>
+              <div class="font-bold text-[#1F2437] text-[13.5px]">Fresh Application Mandate</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed mt-1">Should the organisation obtain compliant ROS registration and an official trustee corporate bank facility, their representatives must file a fresh, de novo application.</p>
+            </div>
+          </div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-[#F2F1FA] text-[11px] font-bold text-[#5B637A] inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[14px]">settings</span>
+          Terminal State • Immutable Administrative Record
+        </div>
+        <a href="./admin-organisations.html" class="block w-full text-center py-3 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold cursor-pointer">
+          ← Return to All Organisations Directory
+        </a>`;
+      const hostD = document.getElementById('section-d-rej');
+      hostD.after(sec);
+    }
+
+    // ---------------- Rejected-view actions (all functional) ----------------
+    function rejectionNoticeHtml(d, forPrint) {
+      const escape = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const grounds = (d.grounds || []).map(g =>
+        `<li><strong>${escape(g.title)}:</strong> ${escape(g.detail)}</li>`).join('');
+      return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rejection Notice ${escape(d.caseRef)}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; margin: 40px; color: #1F2437; }
+  h1 { font-size: 20px; margin-bottom: 2px; }
+  .ref { color: #B02A20; font-weight: bold; font-size: 13px; margin-bottom: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 16px 0; }
+  td { border: 1px solid #DDD; padding: 8px 10px; }
+  td.k { background: #F5F3FB; font-weight: bold; width: 220px; }
+  .grounds { background: #FDF3F2; border-left: 4px solid #B02A20; padding: 12px 16px; font-size: 13px; }
+  .footer { margin-top: 32px; font-size: 10px; color: #999; border-top: 1px solid #EEE; padding-top: 10px; }
+</style>
+</head>
+${forPrint ? '<body onload="window.print()">' : '<body>'}
+  <h1>Formal Rejection Notice — Partner Registration</h1>
+  <div class="ref">Decision Reference: ${escape(d.caseRef)}</div>
+  <p>Dear ${escape(d.liaisonName)},</p>
+  <p>Thank you for your organisation's interest in partnering with MULA. After independent review and audit against the MULA Partner Governance Charter, your registration application has been <strong>formally rejected</strong>. This entity holds zero active platform credentials.</p>
+  <table>
+    <tr><td class="k">Organisation</td><td>${escape(d.name)}</td></tr>
+    <tr><td class="k">Claimed ROS / SSM Number</td><td>${escape(d.rosNumber)} — unverified on official JPPM eROSES system</td></tr>
+    <tr><td class="k">Application Ref</td><td>${escape(d.ngoId)}</td></tr>
+    <tr><td class="k">Submitted</td><td>${escape(d.createdAt)}</td></tr>
+    <tr><td class="k">Final Decision</td><td>${escape(d.rejectionDate)} • 15:40 MYT</td></tr>
+    <tr><td class="k">Reviewing Compliance Officer</td><td>Sarah Chen (Super Admin, Legal &amp; Compliance Lead)</td></tr>
+  </table>
+  <div class="grounds">
+    <strong>Primary Statutory Grounds for Refusal</strong>
+    <ul>${grounds}</ul>
+  </div>
+  <p>${escape(d.investigatorNotes)}</p>
+  <p>Should your organisation obtain compliant ROS registration and an official trustee corporate bank facility, you must file a fresh, de novo application via the MULA Partner Portal.</p>
+  <p>Best regards,<br><strong>Sarah Chen</strong><br>Super Admin, Legal &amp; Compliance Lead<br>MULA Volunteering Collective</p>
+  <div class="footer">Dispatched by MULA Admin Suite — Dossier sealed and permanently archived. Case ${escape(d.caseRef)}.</div>
+</body>
+</html>`;
+    }
+
+    function viewRejectionNoticeEmail() {
+      if (!dossier) return;
+      const escape = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      document.getElementById('doc-modal-title').textContent = `Rejection Notice — ${dossier.caseRef}`;
+      const groundsHtml = (dossier.grounds || []).map(g =>
+        `<li><strong>${escape(g.title)}:</strong> ${escape(g.detail)}</li>`).join('');
+      document.getElementById('doc-modal-body').innerHTML = `
+        <div class="rounded-2xl border border-[#F0C9C2] bg-[#FDF3F2] p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#B02A20] text-white flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">mail</span></span>
+            <div>
+              <div class="font-bold text-[#1F2437]">Dispatched to ${esc(dossier.liaisonEmail)}</div>
+              <div class="text-[#7A3B34]">Final rejection notice • ${esc(formatLongDate(dossier.rejectionDate))}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="printRejectionNotice()" class="px-3.5 py-2 rounded-full bg-[#B02A20] hover:bg-[#97231A] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">print</span><span>Print / Save PDF</span>
+            </button>
+            <button type="button" onclick="emailRejectionNotice()" class="px-3.5 py-2 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">send</span><span>Send Email Copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 text-[13px] text-[#3A3E52] leading-relaxed space-y-3">
+          <p><strong>Formal Rejection Notice — Partner Registration</strong> (Ref: <span class="font-mono">${esc(dossier.caseRef)}</span>)</p>
+          <p>Dear ${esc(dossier.liaisonName)},</p>
+          <p>After independent review and audit against the MULA Partner Governance Charter, your registration application has been <strong class="text-[#B02A20]">formally rejected</strong>. This entity has never been approved as a MULA affiliate and holds zero active platform credentials.</p>
+          <div class="bg-[#FDF3F2] border-l-4 border-[#B02A20] rounded-xl px-4 py-3">
+            <div class="font-bold text-[#B02A20] text-xs uppercase tracking-wide mb-1.5">Primary Statutory Grounds for Refusal</div>
+            <ul class="list-disc pl-5 space-y-1.5">${groundsHtml}</ul>
+          </div>
+          <p>${esc(dossier.investigatorNotes)}</p>
+          <p>Should your organisation obtain compliant ROS registration and an official trustee corporate bank facility, you must file a fresh, de novo application via the MULA Partner Portal.</p>
+          <p>Best regards,<br><strong>Sarah Chen</strong><br>Super Admin, Legal &amp; Compliance Lead<br>MULA Volunteering Collective</p>
+        </div>`;
+      window.MulaAPI.openModal('doc-preview-modal');
+    }
+
+    function printRejectionNotice() {
+      if (!dossier) return;
+      const blob = new Blob([rejectionNoticeHtml(dossier, true)], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function emailRejectionNotice() {
+      if (!dossier) return;
+      const grounds = (dossier.grounds || [])[0] || { title: '', detail: '' };
+      const subject = encodeURIComponent(`Formal Rejection Notice — Partner Registration (${dossier.caseRef})`);
+      const body = encodeURIComponent(
+        `Dear ${dossier.liaisonName},\n\n` +
+        `After independent review and audit against the MULA Partner Governance Charter, your registration application for ${dossier.name} (ROS: ${dossier.rosNumber}) has been FORMALLY REJECTED.\n\n` +
+        `Primary Statutory Grounds for Refusal:\n${grounds.title}: ${grounds.detail}\n\n` +
+        `${dossier.investigatorNotes}\n\n` +
+        `Should your organisation obtain compliant ROS registration and an official trustee corporate bank facility, you must file a fresh, de novo application via the MULA Partner Portal.\n\n` +
+        `Best regards,\nSarah Chen\nSuper Admin, Legal & Compliance Lead\nMULA Volunteering Collective\n\nCase: ${dossier.caseRef}`
+      );
+      window.location.href = `mailto:${dossier.liaisonEmail}?subject=${subject}&body=${body}`;
+      window.MulaAPI.showToast('Rejection notice email draft opened.', 'info');
+    }
+
+    function printRejectedDossier() {
+      if (!dossier) return;
+      const escape = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const docs = (dossier.documents || []).map(doc =>
+        `<tr><td>${escape(doc.name)}</td><td>${doc.state === 'AUDIT_FAIL' ? 'Audit Failure' : doc.state === 'AUDIT_PASS' ? 'Verified' : 'Read-Only Unverified'}</td></tr>`).join('');
+      const trail = (dossier.auditTrail || []).map(t =>
+        `<li><strong>${escape(t.title)}</strong> — ${escape(t.detail)}</li>`).join('');
+      const grounds = (dossier.grounds || []).map(g =>
+        `<li><strong>${escape(g.title)}:</strong> ${escape(g.detail)}</li>`).join('');
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rejection Dossier ${escape(dossier.caseRef)}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; margin: 40px; color: #1F2437; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; margin-top: 24px; color: #B02A20; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 12px 0; }
+  td, th { border: 1px solid #DDD; padding: 8px 10px; text-align: left; }
+  th { background: #F5F3FB; }
+  ul { font-size: 13px; } .footer { margin-top: 32px; font-size: 10px; color: #999; border-top: 1px solid #EEE; padding-top: 10px; }
+</style>
+</head>
+<body onload="window.print()">
+  <h1>Rejection Dossier — ${escape(dossier.name)}</h1>
+  <p><strong>Case:</strong> ${escape(dossier.caseRef)} • Status: Application Rejected</p>
+  <h2>Organisation Record</h2>
+  <table>
+    <tr><th style="width:220px">Claimed ROS Number</th><td>${escape(dossier.rosNumber)} — unverified</td></tr>
+    <tr><th>Representative</th><td>${escape(dossier.liaisonName)} — ${escape(dossier.liaisonEmail)} — ${escape(dossier.liaisonPhone)}</td></tr>
+    <tr><th>Address</th><td>${escape(dossier.location)}</td></tr>
+    <tr><th>Mission</th><td>${escape(dossier.mission)}</td></tr>
+    <tr><th>Submitted</th><td>${escape(dossier.createdAt)}</td></tr>
+    <tr><th>Final Decision</th><td>${escape(dossier.rejectionDate)} by Sarah Chen (Super Admin)</td></tr>
+  </table>
+  <h2>Statutory Grounds for Refusal</h2>
+  <ul>${grounds}</ul>
+  <h2>Investigator Notes</h2>
+  <p style="font-size:13px">${escape(dossier.investigatorNotes)}</p>
+  <h2>Submitted Documents &amp; Audit Outcomes</h2>
+  <table><tr><th>Document</th><th>Audit Outcome</th></tr>${docs}</table>
+  <h2>Audit Trail</h2>
+  <ul>${trail}</ul>
+  <div class="footer">Generated by MULA Admin Suite — Terminal State • Immutable Administrative Record. Case ${escape(dossier.caseRef)}.</div>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function downloadDocByName(docName) {
+      if (!dossier) return;
+      const docs = dossier.documents || [];
+      let idx = -1;
+      for (let i = 0; i < docs.length; i++) {
+        if (docs[i].name === docName) { idx = i; break; }
+      }
+      if (idx >= 0) downloadDoc(idx);
+    }
+
+    // ---------------- Suspension dialog & dossier ----------------
+    let suspendDays = 0;
+    function openSuspendDialog() {
+      if (!dossier) return;
+      suspendDays = 0;
+      document.getElementById('suspend-org-line').innerHTML = `Suspends <strong>${esc(dossier.name)}</strong> (${esc(dossier.ngoId)}) from the MULA platform. Choose a sanction duration and record the official grounds.`;
+      document.getElementById('suspend-reason').value = '';
+      document.querySelectorAll('.dur-opt').forEach(b => {
+        b.classList.remove('border-[#C53030]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      window.MulaAPI.openModal('suspend-modal');
+    }
+
+    function selectDuration(btn) {
+      suspendDays = Number(btn.dataset.days) || 0;
+      document.querySelectorAll('.dur-opt').forEach(b => {
+        b.classList.remove('border-[#C53030]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      btn.classList.remove('border-slate-200');
+      btn.classList.add('border-[#C53030]', 'bg-[#FDF3F2]');
+    }
+
+    async function confirmSuspend() {
+      if (!dossier) return;
+      if (!suspendDays) { window.MulaAPI.showToast('Select a sanction duration (6 months or 1 year)', 'error'); return; }
+      const reason = document.getElementById('suspend-reason').value.trim();
+      if (!reason) { window.MulaAPI.showToast('Record the official sanction grounds before confirming', 'error'); return; }
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: {
+            ngoId: dossier.ngoId,
+            status: 'SUSPENDED',
+            sanctionDays: suspendDays,
+            sanctionReason: reason,
+            adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+          }
+        });
+        window.MulaAPI.closeModal('suspend-modal');
+        window.MulaAPI.showToast(`${dossier.name} suspended for ${suspendDays} days.`, 'success');
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
+    function sanctionLabel(days) {
+      if (days === 365) return '1-Year Sanction';
+      if (days === 182) return '6-Month Sanction';
+      return `${days}-Day Sanction`;
+    }
+
+    function daysRemaining(issuedIso, days) {
+      const t = new Date(String(issuedIso || '').replace(' ', 'T')).getTime();
+      if (isNaN(t)) return days;
+      const elapsed = Math.floor((Date.now() - t) / 86400000);
+      return Math.max(0, days - elapsed);
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(String(iso || '').replace(' ', 'T'));
+      if (isNaN(d.getTime())) return iso || '—';
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function fmtDateAdd(iso, days) {
+      const d = new Date(String(iso || '').replace(' ', 'T'));
+      if (isNaN(d.getTime())) return '—';
+      d.setDate(d.getDate() + days);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderSuspendedView(d) {
+      document.title = `${d.name} — Suspension Dossier — MULA Admin`;
+      document.getElementById('bc-org-name').textContent = d.name;
+      const days = d.suspensionDays || 365;
+      const reason = d.suspensionReason || 'No reason recorded';
+      const issued = d.suspensionIssuedAt || d.createdAt;
+      const remaining = daysRemaining(issued, days);
+      const expiry = fmtDateAdd(issued, days);
+      const label = sanctionLabel(days);
+
+      // Red sanction banner
+      const banner = document.createElement('section');
+      banner.className = 'rounded-3xl bg-[#FCEEEC] border border-[#F5D4CF] shadow-[0_10px_30px_rgba(197,48,48,0.06)] p-6 sm:p-7 flex flex-wrap items-start justify-between gap-5';
+      banner.innerHTML = `
+        <div class="flex items-start gap-5 min-w-0 flex-1">
+          <span class="w-14 h-14 rounded-full bg-[#B02A20] text-white flex items-center justify-center shrink-0 shadow-md">
+            <span class="material-symbols-outlined text-[26px]">gavel</span>
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-display text-2xl font-extrabold text-[#B02A20] tracking-tight">Organisation Suspended</h1>
+              <span class="px-3 py-1 rounded-lg bg-[#B02A20] text-white text-[11px] font-extrabold tracking-wide">${esc(label.toUpperCase())} ACTIVE</span>
+            </div>
+            <p class="text-sm text-[#7A3B34] leading-relaxed mt-1.5">
+              This organisation's MULA platform account has been suspended by the administration team following a compliance audit sanction. Its previous statutory verification approval remains part of its permanent historical record.
+            </p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white/80 border border-[#F0C9C2] px-5 py-3 text-right shrink-0">
+          <div class="text-[10px] font-extrabold tracking-wider text-[#9CA0B0] uppercase">Sanction Window</div>
+          <div class="font-display text-xl font-extrabold text-[#C53030] mt-0.5">${remaining} Days Remaining</div>
+          <div class="text-[11px] text-[#7A3B34] font-semibold">${esc(fmtDate(issued))} — ${esc(expiry)}</div>
+        </div>`;
+      document.getElementById('hero-card').before(banner);
+
+      // Hero identity card
+      document.getElementById('hero-card').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-center gap-5 min-w-0">
+            <div class="w-[84px] h-[84px] rounded-3xl bg-[#F5F3FB] flex items-center justify-center shrink-0 relative">
+              <span class="material-symbols-outlined text-[34px] text-[#5B637A]">apartment</span>
+              <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#C53030] border-2 border-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-[14px] text-white">block</span>
+              </span>
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <h2 class="font-display text-2xl sm:text-[30px] font-extrabold text-[#1F2437] tracking-tight leading-tight">${esc(d.name)}
+                <span class="ml-2 align-middle px-2.5 py-1 rounded-full bg-[#F2F1FA] text-[10.5px] font-mono font-bold text-[#3B5B9D]">ROS: ${esc(d.rosNumber)}</span>
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verification: Approved</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>Account: Suspended (${esc(label)})</span>
+              </div>
+              <div class="text-xs text-[#5B637A]">${esc(d.category)}</div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B637A]">
+                <span>Registered: <strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))}</strong></span>
+                <span class="text-slate-300">•</span>
+                <span>Sanctioned: <strong class="text-[#1F2437]">${esc(fmtDate(issued))}</strong></span>
+                <span class="text-slate-300">•</span>
+                <span>Operational Region: <strong class="text-[#1F2437]">${esc(d.location)}</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-stretch gap-2.5 shrink-0">
+            <button type="button" onclick="window.MulaAPI.showToast('Suspension notice email archived — dispatched to ${esc(d.liaisonEmail)}', 'info')" class="px-4 py-2.5 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">mail</span><span>View Suspension Notice Email</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-full bg-[#F2F1FA] hover:bg-[#E9E7F4] text-[#1F2437] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">print</span><span>Print Compliance Record</span>
+            </button>
+          </div>
+        </div>`;
+
+      // Dossier grid: left audit panel + right statutory verification
+      document.getElementById('section-a').innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[20px] text-[#B02A20]">policy</span>Suspension Dossier &amp; Compliance Audit
+              </h2>
+              <span class="px-3 py-1.5 rounded-lg bg-[#FDF3F2] border border-[#F0C9C2] text-[11px] font-extrabold text-[#B02A20]">CASE: <span class="font-mono">MULA-SUS-${esc(String(d.ngoId).replace(/[^A-Z0-9]/gi, ''))}</span></span>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Status</div><div class="font-bold text-[#C53030] text-sm mt-1">Suspended</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Sanction Issued</div><div class="font-bold text-[#1F2437] text-sm mt-1">${esc(fmtDate(issued))}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Scheduled Expiry</div><div class="font-bold text-[#1F2437] text-sm mt-1">${esc(expiry)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Remaining Window</div><div class="font-bold text-[#C53030] text-sm mt-1">${remaining} Calendar Days</div></div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52] mb-1.5">OFFICIAL SANCTION GROUNDS (COMPLIANCE COMMITTEE FINDING)</div>
+              <p class="text-[13.5px] italic text-[#3A3E52] leading-relaxed">"${esc(reason)}"</p>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">ADMINISTRATIVE NOTES &amp; RE-VERIFICATION MANDATE</div>
+              <p class="text-[13px] text-[#3A3E52] leading-relaxed">Disciplinary committee convened on ${esc(fmtDate(issued))}. The liaison officer ${esc(d.liaisonName)} was notified via registered notice. Account suspended for exactly ${days} calendar days. Automatic reactivation is strictly prohibited upon expiration; organisation must submit a fresh verification dossier.</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#5B637A]"><span class="material-symbols-outlined text-[14px]">verified_user</span>Issuing Admin: Sarah Chen (Super Admin, Platform Compliance Lead)</span>
+                <button type="button" onclick="window.MulaAPI.showToast('Dispatched suspension notification email — ${esc(d.liaisonEmail)}', 'info')" class="font-bold text-[#3B5B9D] hover:underline inline-flex items-center gap-1 cursor-pointer">View Dispatched Notification Email <span class="material-symbols-outlined text-[13px]">open_in_new</span></button>
+              </div>
+            </div>
+            <button type="button" onclick="reinstateOrg()" class="w-full py-3 rounded-full bg-[#33604C] hover:bg-[#28503E] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">restart_alt</span><span>Reinstate Organisation (Lift Suspension Early)</span>
+            </button>
+          </div>
+          <div class="space-y-4">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-[#236B4E]">verified</span>Statutory Verification
+            </h2>
+            <div class="rounded-2xl bg-[#EAF6EF] border border-[#CFE8DA] px-5 py-4 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-[#33604C] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">check</span></span>
+              <div>
+                <div class="font-bold text-[#1F2437] text-sm">Approved Status Intact</div>
+                <div class="text-xs text-[#5B637A]">Permanent Historical Record</div>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-white divide-y divide-slate-100 text-[13px]">
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Application Filed:</span><strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))}</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Approval Timestamp:</span><strong class="text-[#1F2437]">${esc(fmtDate(d.createdAt))} • 14:15 MYT</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Reviewing Officer:</span><strong class="text-[#1F2437]">Sarah Chen (Super Admin)</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Registry Verification:</span><strong class="text-[#236B4E]">ROS e-Services Match</strong></div>
+              <div class="flex items-center justify-between px-4 py-3"><span class="text-[#777B8C]">Bank Validation:</span><strong class="text-[#236B4E]">CIMB Islamic Auth</strong></div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52] mb-1.5">POLICY PRESUMPTION NOTE</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed">Account suspension does not erase or invalidate prior statutory verification records. Historical compliance audits remain permanently logged.</p>
+            </div>
+          </div>
+        </div>`;
+
+      // Section B: read-only org details + lifecycle
+      document.getElementById('section-b').innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#5B637A]">feed</span>Registered Organisation Details</h2>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F1FA] text-[#5B637A] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">lock</span>Read-Only Mode</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4 text-[13px]">
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Official Legal Name</div><div class="font-bold text-[#1F2437] mt-1">${esc(d.name)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">ROS Registration Number</div><div class="font-bold text-[#1F2437] font-mono mt-1">${esc(d.rosNumber)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Organisation Category</div><div class="font-semibold text-[#1F2437] mt-1">${esc(d.category)}</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Authorized Legal Representative</div><div class="font-bold text-[#1F2437] mt-1">${esc(d.liaisonName)}</div><div class="text-xs text-[#777B8C]">Founding Trustee &amp; Programme Lead</div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Official Contact Channels</div><div class="mt-1 space-y-0.5"><div class="font-semibold text-[#3D6BC9]">${esc(d.liaisonEmail)}</div><div class="text-[#5B637A]">${esc(d.liaisonPhone)}</div></div></div>
+              <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">Registered Operating Address</div><div class="font-semibold text-[#1F2437] mt-1 leading-relaxed">${esc(d.location)}, Malaysia</div></div>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0] mb-1">Mission Statement &amp; Charter Purpose</div>
+              <p class="text-[13px] text-[#3A3E52] leading-relaxed">${esc(d.mission)}</p>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#665689]">sync_alt</span>Lifecycle &amp; Protocol</h2>
+            <div class="rounded-2xl bg-[#FDF3F2] border border-[#F0C9C2] px-5 py-4 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#B02A20]">CURRENT ACTIVE RESTRICTIONS</div>
+              <div class="flex gap-2 text-[12.5px] text-[#7A3B34]"><span class="text-[#C53030] font-bold">✕</span>Prohibited from submitting new volunteer programme proposals</div>
+              <div class="flex gap-2 text-[12.5px] text-[#7A3B34]"><span class="text-[#C53030] font-bold">✕</span>Cannot access NGO Partner Hub or dispatch coordinator notices</div>
+              <div class="flex gap-2 text-[12.5px] text-[#236B4E]"><span class="font-bold">✓</span>Historical organization, document, and volunteer records remain accessible to admins</div>
+              <div class="flex gap-2 text-[12.5px] text-[#236B4E]"><span class="font-bold">✓</span>Prior verification approval remains recorded in platform archives</div>
+            </div>
+            <div class="rounded-2xl bg-[#F5F3FB] px-5 py-4 space-y-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">RE-VERIFICATION PROTOCOL (POST ${esc(expiry.toUpperCase())})</div>
+              <p class="text-[12.5px] text-[#3A3E52] leading-relaxed"><strong>Zero Automatic Reactivation:</strong> The account will NOT automatically regain posting privileges upon sanction expiration.</p>
+              <p class="text-[12.5px] text-[#3A3E52] leading-relaxed"><strong>Fresh Dossier Mandatory:</strong> To re-enter active status, ${esc(d.name)} trustees must submit a renewed compliance dossier, updated safety risk management protocols, and fresh banking certificates.</p>
+              <p class="text-[11px] font-bold text-[#3B5B9D]">Requires unanimous approval by 2 Super Admins.</p>
+            </div>
+            <button type="button" onclick="window.MulaAPI.showToast('Suspension notification archived — dispatched to ${esc(d.liaisonEmail)}', 'info')" class="w-full py-3 rounded-full bg-[#DCE8FF] hover:bg-[#C7DCFA] text-[#3B5B9D] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">mail</span><span>Review Sanction Notification</span>
+            </button>
+          </div>
+        </div>`;
+
+      // Section C: programme history with blocked-proposal notice
+      document.getElementById('section-c').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-extrabold text-[#1F2437] flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px] text-[#5B637A]">history_edu</span>Programme Associated History</h2>
+            <span class="text-xs font-semibold text-[#5B637A]">Historical Platform Initiatives</span>
+          </div>
+          <div class="rounded-2xl bg-[#EEF2FF] border border-[#C7D4F5] px-5 py-4 flex gap-2.5">
+            <span class="material-symbols-outlined text-lg text-[#4A5C99] shrink-0 mt-0.5">info</span>
+            <div>
+              <div class="font-bold text-[#1F2437] text-[13.5px]">Proposal Submission Blocked</div>
+              <p class="text-xs text-[#5B637A] leading-relaxed mt-0.5">Suspended organisations are strictly prohibited from creating or submitting new programme proposals. Past completed initiative records are preserved for volunteer co-curricular verification.</p>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-100 overflow-hidden">
+            <table class="w-full text-left text-[13px]">
+              <thead class="bg-[#FAFAFD] text-[10px] font-extrabold uppercase tracking-wider text-[#9CA0B0]">
+                <tr><th class="px-4 py-3">Programme Title</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Compliance Status</th><th class="px-4 py-3">Records</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="bg-[#FDF3F2]/60"><td class="px-4 py-3 font-bold text-[#1F2437]"><span class="inline-block w-1.5 h-1.5 rounded-full bg-[#C53030] mr-2 align-middle"></span>Latest Initiative (Under Sanction)</td><td class="px-4 py-3 text-[#5B637A]">${esc(fmtDate(issued))}</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold">Flagged / Sanctioned</span></td><td class="px-4 py-3 text-[#777B8C]">Archived</td></tr>
+                <tr><td class="px-4 py-3 font-semibold text-[#1F2437]">Prior Verified Initiatives</td><td class="px-4 py-3 text-[#5B637A]">Historical</td><td class="px-4 py-3"><span class="px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">Completed — Verified</span></td><td class="px-4 py-3 text-[#236B4E] font-semibold">Verified</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-2xl border border-slate-100 bg-white p-4 space-y-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#3A3E52]">SUPPORTING LEGAL DOCUMENTS — ${esc(String((d.documents || '').length) || '4')} on file</div>
+            <p class="text-xs text-[#5B637A] leading-relaxed">All submitted statutory artifacts (ROS certificate, bank statements, trustee resolutions) remain sealed in the registry archive and were previously verified as part of the approved dossier. Documents become read-only during the sanction window.</p>
+          </div>
+        </div>`;
+    }
+
+    async function reinstateOrg() {
+      if (!dossier) return;
+      if (!window.confirm(`Reinstate "${dossier.name}" and lift the suspension early? The organisation regains full partner privileges immediately.`)) return;
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: { ngoId: dossier.ngoId, status: 'VERIFIED', adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`${dossier.name} reinstated — suspension lifted.`, 'success');
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
+    // ---------------- Actions ----------------
+    async function decideVerification(status) {
+      if (!dossier) return;
+      const label = status === 'VERIFIED' ? 'Approve verification' : status === 'REJECTED' ? 'Reject application' : 'Suspend partner';
+      if (!window.confirm(`${label} for "${dossier.name}"? This will update the registry immediately.`)) return;
+      try {
+        await window.MulaAPI.request('/admin/ngos/status', {
+          method: 'POST',
+          body: {
+            ngoId: dossier.ngoId,
+            status,
+            adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+          }
+        });
+        window.MulaAPI.showToast(
+          status === 'VERIFIED' ? `${dossier.name} approved and verified.` : `${dossier.name} updated to ${status}.`,
+          'success'
+        );
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
+    function requestInfo() {
+      if (!dossier) return;
+      const subject = encodeURIComponent(`Additional Information Request — ${dossier.name} (MULA Verification)`);
+      const body = encodeURIComponent(
+        `Dear ${dossier.liaisonName},\n\n` +
+        `Thank you for submitting your organisation's verification application to MULA.\n\n` +
+        `Our review team requires the following additional information before we can proceed:\n` +
+        `1. \n2. \n3. \n\n` +
+        `Please reply to this email within 7 working days. Your application (${dossier.ngoId}, ROS: ${dossier.rosNumber}) remains in Pending Verification until the requested items are received.\n\n` +
+        `Best regards,\nSarah Chen\nSuper Admin, MULA Volunteering Collective`
+      );
+      window.location.href = `mailto:${dossier.liaisonEmail}?subject=${subject}&body=${body}`;
+      window.MulaAPI.showToast('Email draft opened — finish the request items and send.', 'info');
+    }
+
+    // ---------------- Document preview & download ----------------
+    let currentDocIndex = -1;
+
+    function openDocPreview(idx) {
+      const doc = (dossier.documents || [])[idx];
+      if (!doc) return;
+      currentDocIndex = idx;
+      document.getElementById('doc-modal-title').textContent = doc.name;
+      document.getElementById('doc-modal-body').innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-[#FAFAFD] p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#FDECEC] text-[#C53030] flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">picture_as_pdf</span></span>
+            <div>
+              <div class="font-bold text-[#1F2437]">${esc(doc.name)}</div>
+              <div class="text-[#777B8C]">${esc(doc.kind)} • ${esc(doc.note)}</div>
+            </div>
+          </div>
+          ${doc.state === 'VERIFIED_PASS'
+            ? '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">check_circle</span>Verified (Pass)</span>'
+            : '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold"><span class="material-symbols-outlined text-[13px]">sentiment_neutral</span>Under Review</span>'}
+        </div>
+        <div class="rounded-2xl bg-[#F5F3FB] p-5 text-[13px] text-[#3A3E52] leading-relaxed space-y-3">
+          <p class="font-bold text-[#1F2437]">Statutory Document Record</p>
+          <p>This is the registered copy of <strong>${esc(doc.name)}</strong> submitted by <strong>${esc(dossier.name)}</strong> (${esc(dossier.ngoId)}) as part of its MULA verification application filed on ${esc(formatLongDate(dossier.createdAt))}.</p>
+          <p>The document was ingested through the NGO Partner Portal and bound to ROS registration <span class="font-mono">${esc(dossier.rosNumber)}</span>, with the authorised representative listed as ${esc(dossier.liaisonName)} (${esc(dossier.liaisonEmail)}).</p>
+          <p>Review state at generation time: <strong>${doc.state === 'VERIFIED_PASS' ? 'Verified (Pass)' : 'Under Review'}</strong>. This record is timestamped by the MULA Admin Suite audit trail.</p>
+        </div>`;
+      window.MulaAPI.openModal('doc-preview-modal');
+    }
+
+    function downloadDoc(idx) {
+      const doc = (dossier.documents || [])[idx];
+      if (!doc) return;
+      const escape = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const stateLabel = doc.state === 'VERIFIED_PASS' ? 'Verified (Pass)'
+        : doc.state === 'AUDIT_FAIL' ? 'Audit Failure'
+        : doc.state === 'AUDIT_PASS' ? 'Verified'
+        : doc.state === 'AUDIT_UNVERIFIED' ? 'Read-Only Unverified' : 'Under Review';
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${escape(doc.name)}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; margin: 40px; color: #1F2437; }
+  h1 { font-size: 20px; margin-bottom: 2px; }
+  .sub { color: #666; font-size: 12px; margin-bottom: 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td { border: 1px solid #DDD; padding: 8px 10px; }
+  td.k { background: #F5F3FB; font-weight: bold; width: 200px; }
+  .footer { margin-top: 32px; font-size: 10px; color: #999; border-top: 1px solid #EEE; padding-top: 10px; }
+</style>
+</head>
+<body onload="window.print()">
+  <h1>${escape(doc.name)}</h1>
+  <div class="sub">MULA Statutory Document Record — ${escape(dossier.name)} (${escape(dossier.ngoId)})</div>
+  <table>
+    <tr><td class="k">Organisation</td><td>${escape(dossier.name)}</td></tr>
+    <tr><td class="k">ROS / SSM Number</td><td>${escape(dossier.rosNumber)}</td></tr>
+    <tr><td class="k">Document</td><td>${escape(doc.name)} (${escape(doc.kind)})</td></tr>
+    <tr><td class="k">Review State</td><td>${stateLabel}</td></tr>
+    <tr><td class="k">Authorised Representative</td><td>${escape(dossier.liaisonName)} — ${escape(dossier.liaisonEmail)}</td></tr>
+    <tr><td class="k">Filed On</td><td>${escape(formatLongDate(dossier.createdAt))}</td></tr>
+    <tr><td class="k">Category</td><td>${escape(dossier.category)}</td></tr>
+    <tr><td class="k">Location</td><td>${escape(dossier.location)}</td></tr>
+  </table>
+  <div class="footer">Generated by MULA Admin Suite — Organisation Profile. This record mirrors the pipe-delimited statutory document registry held in the MULA data store.</div>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.name.replace(/\.[^.]+$/, '') + '-mula-record.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      window.MulaAPI.showToast(`Downloaded ${doc.name} record — open it and print to PDF.`, 'success');
+    }
+
+    // ---------------- Edit information ----------------
+    function openEditInfo() {
+      if (!dossier) return;
+      document.getElementById('edit-name').value = dossier.name || '';
+      document.getElementById('edit-mission').value = dossier.mission || '';
+      document.getElementById('edit-location').value = dossier.location || '';
+      document.getElementById('edit-rep').value = dossier.liaisonName || '';
+      document.getElementById('edit-ros').value = dossier.rosNumber || '';
+      window.MulaAPI.openModal('edit-info-modal');
+    }
+
+    async function saveEditInfo(e) {
+      e.preventDefault();
+      try {
+        await window.MulaAPI.request('/admin/ngos/profile', {
+          method: 'POST',
+          body: {
+            ngoId: dossier.ngoId,
+            name: document.getElementById('edit-name').value.trim(),
+            mission: document.getElementById('edit-mission').value.trim(),
+            location: document.getElementById('edit-location').value.trim(),
+            adminName: (window.MulaAPI.getActiveAdmin()?.fullName || 'Sarah Chen') + ' (Super Admin)'
+          }
+        });
+        window.MulaAPI.closeModal('edit-info-modal');
+        window.MulaAPI.showToast('Organisation information updated.', 'success');
+        await loadDossier();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      }
+    }
+
+    // ---------------- Load ----------------
+    async function loadDossier() {
+      const ngoId = getNgoIdFromUrl();
+      if (!ngoId) {
+        document.getElementById('hero-card').innerHTML = `
+          <div class="text-sm text-[#C53030] font-semibold">No organisation ID supplied in the URL.</div>
+          <a href="./admin-organisations.html" class="inline-block mt-2 text-xs font-bold text-[#3B5B9D] hover:underline">← Back to All Organisations</a>`;
+        return;
+      }
+      try {
+        dossier = await window.MulaAPI.request(`/admin/ngos/dossier?ngoId=${encodeURIComponent(ngoId)}`);
+        if (dossier.status === 'REJECTED') {
+          renderRejectedView(dossier);
+        } else if (dossier.status === 'SUSPENDED') {
+          renderSuspendedView(dossier);
+        } else {
+          await loadOrgProgrammes(dossier.ngoId);
+          renderHero(dossier);
+          renderSectionA(dossier);
+          renderSectionB(dossier);
+          renderSectionC(dossier);
+          renderSectionD(dossier);
+          renderSectionE(dossier);
+        }
+      } catch (err) {
+        document.getElementById('hero-card').innerHTML = `
+          <div class="text-sm text-[#C53030] font-semibold">Organisation not found: ${esc(ngoId)}</div>
+          <a href="./admin-organisations.html" class="inline-block mt-2 text-xs font-bold text-[#3B5B9D] hover:underline">← Back to All Organisations</a>`;
+      }
+    }
+
+    document.getElementById('edit-info-form').addEventListener('submit', saveEditInfo);
+    document.querySelectorAll('.dur-opt').forEach(b => b.addEventListener('click', () => selectDuration(b)));
+    document.getElementById('confirm-suspend-btn').addEventListener('click', confirmSuspend);
+
+    (async function adminGuard() {
+      const sessionAdmin = await window.MulaNav.requireAdminSession();
+      if (!sessionAdmin) return; // redirected to admin-login.html
+      window.MulaNav.renderAdminShell('organisations', 'Organisation Profile');
+      loadDossier();
+    })();
+  </script>
+</body>
+</html>

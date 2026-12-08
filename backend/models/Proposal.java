@@ -22,12 +22,23 @@ public class Proposal {
     private String logisticsSummary;
     private String submittedAt;
     private String decisionNotes;
+    private boolean archived;
 
     public Proposal(String proposalId, String ngoId, String ngoName, String title,
                     String category, String hub, String venue, String eventDate, int quota,
                     String status, int aiRiskScore, String aiRiskLevel, String aiFlags,
                     String safetyPermits, String volunteerDuties, String logisticsSummary,
                     String submittedAt, String decisionNotes) {
+        this(proposalId, ngoId, ngoName, title, category, hub, venue, eventDate, quota,
+                status, aiRiskScore, aiRiskLevel, aiFlags, safetyPermits, volunteerDuties,
+                logisticsSummary, submittedAt, decisionNotes, false);
+    }
+
+    public Proposal(String proposalId, String ngoId, String ngoName, String title,
+                    String category, String hub, String venue, String eventDate, int quota,
+                    String status, int aiRiskScore, String aiRiskLevel, String aiFlags,
+                    String safetyPermits, String volunteerDuties, String logisticsSummary,
+                    String submittedAt, String decisionNotes, boolean archived) {
         this.proposalId = proposalId;
         this.ngoId = ngoId;
         this.ngoName = ngoName;
@@ -46,6 +57,7 @@ public class Proposal {
         this.logisticsSummary = logisticsSummary;
         this.submittedAt = submittedAt;
         this.decisionNotes = decisionNotes;
+        this.archived = archived;
     }
 
     public String toPipeString() {
@@ -67,7 +79,8 @@ public class Proposal {
                 JsonHelper.sanitizePipe(volunteerDuties),
                 JsonHelper.sanitizePipe(logisticsSummary),
                 JsonHelper.sanitizePipe(submittedAt),
-                JsonHelper.sanitizePipe(decisionNotes)
+                JsonHelper.sanitizePipe(decisionNotes),
+                String.valueOf(archived)
         );
     }
 
@@ -91,6 +104,7 @@ public class Proposal {
                 + "\"eventDate\":" + JsonHelper.jsonStr(eventDate) + ","
                 + "\"quota\":" + quota + ","
                 + "\"status\":" + JsonHelper.jsonStr(status) + ","
+                + "\"archived\":" + archived + ","
                 + "\"aiRiskScore\":" + aiRiskScore + ","
                 + "\"aiRiskLevel\":" + JsonHelper.jsonStr(aiRiskLevel) + ","
                 + "\"aiFlags\":" + flagsJson.toString() + ","
@@ -122,4 +136,7 @@ public class Proposal {
     public String getSubmittedAt() { return submittedAt; }
     public String getDecisionNotes() { return decisionNotes; }
     public void setDecisionNotes(String decisionNotes) { this.decisionNotes = decisionNotes; }
+
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
 }

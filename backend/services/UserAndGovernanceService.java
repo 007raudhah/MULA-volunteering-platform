@@ -634,15 +634,16 @@ public class UserAndGovernanceService {
         return "Young Professional (25+)";
     }
 
-    // Compile-time polymorphism #1: legacy 8-parameter settings update
+    // Compile-time polymorphism #1: legacy 8-parameter settings update (origin/main — used by profile causes editor)
     public synchronized Volunteer updateSettings(String userId, String fullName, String phone, String preferredHub,
-                                               String tshirtSize, String dietaryPref, String allergies, String dietaryNotes)
-            throws IncompleteProfileException, DataPersistenceException {
-        return updateSettings(userId, fullName, phone, preferredHub, 0, tshirtSize, "", "",
+                                               String tshirtSize, String dietaryPref, String allergies, String dietaryNotes,
+                                               String interests)
+            throws DataPersistenceException, IncompleteProfileException {
+        return updateSettings(userId, fullName, phone, preferredHub, 0, tshirtSize, interests, "",
                 dietaryPref, allergies, dietaryNotes, "", "", "", "");
     }
 
-    // Compile-time polymorphism #2: extended settings/profile update for Stitch Profile & Settings pages
+    // Compile-time polymorphism #2: extended settings/profile update for Stitch Profile & Settings pages (member2)
     public synchronized Volunteer updateSettings(String userId, String fullName, String phone, String preferredHub,
                                                int travelRadiusKm, String tshirtSize, String interests, String availability,
                                                String dietaryPref, String allergies, String dietaryNotes,
@@ -679,7 +680,6 @@ public class UserAndGovernanceService {
         if (bio != null && !bio.trim().isEmpty()) v.setBio(bio.trim());
         if (skills != null && !skills.trim().isEmpty()) v.setSkills(skills.trim());
         if (notificationPrefs != null && !notificationPrefs.trim().isEmpty()) v.setNotificationPrefs(notificationPrefs.trim());
-
         fm.saveUsers();
         fm.addAuditLog(v.getFullName(), "SETTINGS_UPDATED", v.getUserId(), "Updated profile & preferences");
         return v;

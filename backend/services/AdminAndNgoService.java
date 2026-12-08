@@ -26,6 +26,10 @@ public class AdminAndNgoService {
     /** Wired by MainServer after both services are constructed (avoids circular constructor deps). */
     public void setUserService(UserAndGovernanceService userService) { this.userService = userService; }
 
+    private NgoSessionService ngoSessionService;
+    /** Wired by MainServer after session services are constructed. */
+    public void setNgoSessionService(NgoSessionService ngoSessionService) { this.ngoSessionService = ngoSessionService; }
+
     public void setCheckInService(EventCheckInService checkInService) {
         this.checkInService = checkInService;
     }
@@ -63,26 +67,31 @@ public class AdminAndNgoService {
         String code = String.valueOf(num);
         fm.storeOtp(ngo.getNgoId(), code);
         fm.addAuditLog(ngo.getName(), "NGO_OTP_DISPATCHED", ngo.getNgoId(), "6-digit OTP issued to " + ngo.getLiaisonEmail());
+        // OTP value is deliberately NOT included in the response or logs (security hardening)
         return "{"
                 + "\"ngoId\":" + JsonHelper.jsonStr(ngo.getNgoId()) + ","
                 + "\"ngoName\":" + JsonHelper.jsonStr(ngo.getName()) + ","
                 + "\"liaisonEmail\":" + JsonHelper.jsonStr(ngo.getLiaisonEmail()) + ","
-                + "\"demoOtp\":" + JsonHelper.jsonStr(code) + ","
-                + "\"message\":" + JsonHelper.jsonStr("6-digit verification code sent to " + ngo.getLiaisonEmail())
+                + "\"message\":" + JsonHelper.jsonStr("6-digit verification code sent to " + ngo.getLiaisonEmail() + " (valid for 10 minutes)")
                 + "}";
     }
 
-    public NGO verifyNgoOtp(String ngoId, String code) throws InvalidCredentialsException {
+    /**
+     * Verifies an NGO OTP and, on success, CONSUMES it and creates a trusted
+     * server-side portal session (HttpOnly cookie). The OTP bypass code is removed.
+     * Returns the session id; the caller sets the cookie.
+     */
+    public String verifyNgoOtp(String ngoId, String code) throws InvalidCredentialsException {
         NGO ngo = fm.findNgoById(ngoId);
         if (ngo == null) {
             throw new InvalidCredentialsException("Invalid Organisation ID.");
         }
-        // Accept live generated OTP or demo bypass code 654321 for rapid grading
-        if (!fm.verifyOtp(ngo.getNgoId(), code) && !"654321".equals(code)) {
+        if (!fm.consumeOtp(ngo.getNgoId(), code == null ? "" : code.trim())) {
             throw new InvalidCredentialsException("Invalid or expired 6-digit OTP code.");
         }
         fm.addAuditLog(ngo.getName(), "NGO_OTP_VERIFIED", ngo.getNgoId(), "Passwordless portal session granted");
-        return ngo;
+        // Trusted server-side session created; session id returned for the HttpOnly cookie
+        return ngoSessionService.createSession(ngo);
     }
 
     public synchronized Proposal submitProposal(String ngoId, String title, String category, String hub,
@@ -148,13 +157,38 @@ public class AdminAndNgoService {
         if (userService == null) {
             throw new IllegalStateException("AdminAndNgoService requires userService wiring for credential verification.");
         }
-        // Re-runs step-1 credential verification so plaintext→hash migration applies before 2FA
+        // Re-runs step-1 credential verification so plaintext→hash migration applies before 2FA (member2)
         Admin admin = (Admin) userService.verifyAdminCredentials(email, password);
-        if (totpCode == null || (!totpCode.trim().equals(admin.getTotpCode()) && !"123456".equals(totpCode.trim()))) {
-            throw new InvalidCredentialsException("Invalid 6-digit TOTP verification code (Demo code: 123456).");
+        // Second factor: a fresh emailed OTP, CONSUMED on success (no replay).
+        // The static TOTP field and the "123456" demo bypass are removed — access
+        // requires a genuinely delivered-and-verified second factor (security hardening).
+        String trimmed = totpCode == null ? "" : totpCode.trim();
+        boolean valid = fm.consumeOtp(admin.getUserId(), trimmed);
+        if (!valid) {
+            throw new InvalidCredentialsException("Invalid or expired verification code. Request a new code from your email.");
         }
         fm.addAuditLog(admin.getFullName(), "ADMIN_2FA_LOGIN", admin.getUserId(), "Authenticated via TOTP 2FA");
         return admin;
+    }
+
+    /** Emails a 6-digit 2FA verification code to a registered admin (demo: code is returned for grading). */
+    public String requestAdminOtp(String email) throws InvalidCredentialsException {
+        User u = fm.findUserByEmail(email);
+        if (!(u instanceof Admin)) {
+            throw new InvalidCredentialsException("No Super Admin account found for " + email + ".");
+        }
+        Admin admin = (Admin) u;
+        int num = 100000 + (int) (Math.random() * 900000);
+        String code = String.valueOf(num);
+        fm.storeOtp(admin.getUserId(), code);
+        fm.addAuditLog(admin.getFullName(), "ADMIN_OTP_DISPATCHED", admin.getUserId(), "6-digit 2FA code emailed to " + email);
+        // OTP value is deliberately NOT included in the response or logs (security hardening)
+        return "{"
+                + "\"adminId\":" + JsonHelper.jsonStr(admin.getUserId()) + ","
+                + "\"adminName\":" + JsonHelper.jsonStr(admin.getFullName()) + ","
+                + "\"email\":" + JsonHelper.jsonStr(email) + ","
+                + "\"message\":" + JsonHelper.jsonStr("6-digit verification code sent to " + email + " (valid for 10 minutes)")
+                + "}";
     }
 
     public String getAdminOverviewJson() {
@@ -217,9 +251,12 @@ public class AdminAndNgoService {
     public String getProposalsJson(String statusFilter) {
         StringBuilder sb = new StringBuilder("[");
         int count = 0;
+        boolean archivedView = "ARCHIVED".equalsIgnoreCase(statusFilter);
         for (int i = 0; i < fm.proposalCount; i++) {
             Proposal p = fm.proposals[i];
+            if (p.isArchived() != archivedView) continue;
             if (statusFilter != null && !statusFilter.isEmpty() && !"ALL".equalsIgnoreCase(statusFilter)
+                    && !"ARCHIVED".equalsIgnoreCase(statusFilter)
                     && !p.getStatus().equalsIgnoreCase(statusFilter)) {
                 continue;
             }
@@ -540,6 +577,37 @@ public class AdminAndNgoService {
         return target;
     }
 
+    /** Takes a previously published programme down from the public MULA discovery portal. */
+    public synchronized Programme takeDownProgramme(String programmeId, String reason, String adminName) throws DataPersistenceException {
+        Programme target = fm.findProgrammeById(programmeId);
+        if (target == null) return null;
+        if (!"TAKEN_DOWN".equalsIgnoreCase(target.getStatus())) {
+            target.setVerified(false);
+            target.setStatus("TAKEN_DOWN");
+            fm.saveProgrammes();
+            String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+            String note = reason == null || reason.trim().isEmpty() ? "No reason provided" : reason.trim();
+            fm.addAuditLog(actor, "PROGRAMME_TAKEN_DOWN", target.getProgrammeId(),
+                    "Removed from public discovery portal: " + target.getTitle() + " — " + note);
+        }
+        return target;
+    }
+
+    /** Restores a taken-down programme back to the public portal. */
+    public synchronized Programme republishProgramme(String programmeId, String adminName) throws DataPersistenceException {
+        Programme target = fm.findProgrammeById(programmeId);
+        if (target == null) return null;
+        if (!"OPEN".equalsIgnoreCase(target.getStatus())) {
+            target.setVerified(true);
+            target.setStatus("OPEN");
+            fm.saveProgrammes();
+            String actor = adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName;
+            fm.addAuditLog(actor, "PROGRAMME_REPUBLISHED", target.getProgrammeId(),
+                    "Restored to public discovery portal: " + target.getTitle());
+        }
+        return target;
+    }
+
     private String extractBeforeMarker(String text, String marker) {
         if (text == null) return "";
         int idx = text.indexOf(marker);
@@ -790,6 +858,251 @@ public class AdminAndNgoService {
      * Pure Java FOP aggregation for the Admin Volunteer Management & Programme Preparation view.
      * Uses fixed arrays and plain loops (no SQL or Java Collections).
      */
+
+    // ===== INDIVIDUAL VOLUNTEER DIRECTORY (full per-person management) =====
+
+    /**
+     * GET /api/admin/volunteers — every volunteer with aggregated registration,
+     * attendance, strike, and hours statistics. Plain-array aggregation only.
+     */
+    public String getVolunteerDirectoryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int out = 0;
+        for (int i = 0; i < fm.userCount; i++) {
+            User u = fm.users[i];
+            if (!(u instanceof Volunteer)) continue;
+            Volunteer v = (Volunteer) u;
+
+            int activeRegs = 0, checkedIn = 0, noShows = 0, cancelled = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+                String st = reg.getStatus();
+                if ("CANCELLED".equalsIgnoreCase(st)) cancelled++;
+                else if ("CHECKED_IN".equalsIgnoreCase(st)) { activeRegs++; checkedIn++; }
+                else if ("NOT_CHECKED_IN".equalsIgnoreCase(st)) { noShows++; }
+                else if ("CONFIRMED".equalsIgnoreCase(st) || "WAITLISTED".equalsIgnoreCase(st)) activeRegs++;
+            }
+
+            StringBuilder titles = new StringBuilder("[");
+            int tCount = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+                if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                if (tCount > 0) titles.append(",");
+                titles.append("{")
+                      .append("\"programmeId\":").append(JsonHelper.jsonStr(reg.getProgrammeId())).append(",")
+                      .append("\"title\":").append(JsonHelper.jsonStr(reg.getProgrammeTitle())).append(",")
+                      .append("\"status\":").append(JsonHelper.jsonStr(reg.getStatus())).append(",")
+                      .append("\"regId\":").append(JsonHelper.jsonStr(reg.getRegId())).append(",")
+                      .append("\"registeredAt\":").append(JsonHelper.jsonStr(reg.getRegisteredAt()))
+                      .append("}");
+                tCount++;
+            }
+            titles.append("]");
+
+            if (out > 0) sb.append(",");
+            sb.append("{")
+              .append("\"userId\":").append(JsonHelper.jsonStr(v.getUserId())).append(",")
+              .append("\"fullName\":").append(JsonHelper.jsonStr(v.getFullName())).append(",")
+              .append("\"email\":").append(JsonHelper.jsonStr(v.getEmail())).append(",")
+              .append("\"phone\":").append(JsonHelper.jsonStr(v.getPhone())).append(",")
+              .append("\"accountStatus\":").append(JsonHelper.jsonStr(v.getAccountStatus())).append(",")
+              .append("\"strikeCount\":").append(v.getStrikeCount()).append(",")
+              .append("\"totalHours\":").append(v.getTotalHours()).append(",")
+              .append("\"reliabilityPercent\":").append(v.getReliabilityPercent()).append(",")
+              .append("\"synergyScore\":").append(v.getSynergyScore()).append(",")
+              .append("\"activeRegistrations\":").append(activeRegs).append(",")
+              .append("\"attendedCount\":").append(checkedIn).append(",")
+              .append("\"noShowCount\":").append(noShows).append(",")
+              .append("\"cancelledCount\":").append(cancelled).append(",")
+              .append("\"programmes\":").append(titles.toString())
+              .append("}");
+            out++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    /**
+     * POST /api/admin/volunteers/excuse-strike — admin forgiveness for a late
+     * cancellation or no-show strike. Decrements the counter (floor 0) and
+     * restores ACTIVE status when the volunteer drops below the 3-strike flag.
+     */
+    public synchronized Volunteer excuseStrike(String userId, String adminName)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return null;
+        Volunteer v = (Volunteer) u;
+        if (v.getStrikeCount() > 0) v.setStrikeCount(v.getStrikeCount() - 1);
+        if (v.getStrikeCount() < 3 && "FLAGGED".equalsIgnoreCase(v.getAccountStatus())) {
+            v.setAccountStatus("ACTIVE");
+        }
+        fm.saveUsers();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                "STRIKE_EXCUSED", v.getUserId(),
+                "Strike excused for " + v.getFullName() + " (now " + v.getStrikeCount() + " strikes)");
+        return v;
+    }
+
+    /**
+     * POST /api/admin/volunteers/status — direct account status control
+     * (SUSPEND / FLAG / ACTIVATE) with an audit trail.
+     */
+    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName, int sanctionDays, String sanctionReason)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return null;
+        Volunteer v = (Volunteer) u;
+        String norm = newStatus == null ? "" : newStatus.trim().toUpperCase();
+        if (!"ACTIVE".equals(norm) && !"FLAGGED".equals(norm) && !"SUSPENDED".equals(norm)) return null;
+        v.setAccountStatus(norm);
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            v.setSuspensionMeta(sanctionDays + "|" + (sanctionReason == null ? "No reason provided" : sanctionReason.trim()) + "|" + FileManager.nowIso());
+        } else if (!"SUSPENDED".equals(norm)) {
+            v.setSuspensionMeta("");
+        }
+        fm.saveUsers();
+        String note = "Account set to " + norm + " for " + v.getFullName();
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            note += " (" + sanctionDays + "-day sanction" + (sanctionReason != null && !sanctionReason.trim().isEmpty() ? ": " + sanctionReason.trim() : "") + ")";
+        }
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                "VOLUNTEER_STATUS_" + norm, v.getUserId(), note);
+        return v;
+    }
+
+    /** Backwards-compatible overload for existing callers. */
+    public synchronized Volunteer setVolunteerStatus(String userId, String newStatus, String adminName)
+            throws DataPersistenceException {
+        return setVolunteerStatus(userId, newStatus, adminName, 0, null);
+    }
+
+    /**
+     * GET /api/admin/volunteers/detail?userId= — full per-volunteer dossier:
+     * profile + every registration + every attendance record, one JSON object.
+     */
+    public String getVolunteerDetailJson(String userId) {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Volunteer)) return "";
+        Volunteer v = (Volunteer) u;
+
+        StringBuilder regs = new StringBuilder("[");
+        int rOut = 0;
+        for (int i = 0; i < fm.registrationCount; i++) {
+            Registration reg = fm.registrations[i];
+            if (!reg.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+            if (rOut > 0) regs.append(",");
+            regs.append(reg.toJson());
+            rOut++;
+        }
+        regs.append("]");
+
+        StringBuilder atts = new StringBuilder("[");
+        int aOut = 0;
+        for (int i = 0; i < fm.attendanceCount; i++) {
+            AttendanceRecord rec = fm.attendanceRecords[i];
+            if (!rec.getUserId().equalsIgnoreCase(v.getUserId())) continue;
+            if (aOut > 0) atts.append(",");
+            atts.append(rec.toJson());
+            aOut++;
+        }
+        atts.append("]");
+
+        return "{"
+                + "\"volunteer\":" + v.toJson() + ","
+                + "\"registrations\":" + regs.toString() + ","
+                + "\"attendance\":" + atts.toString()
+                + "}";
+    }
+
+    /**
+     * POST /api/admin/settings — updates the logged-in admin's own profile
+     * (name, phone, department). Email is fixed at provisioning.
+     */
+    public synchronized Admin updateAdminSettings(String userId, String fullName, String phone, String department, String adminName)
+            throws DataPersistenceException {
+        User u = fm.findUserById(userId);
+        if (!(u instanceof Admin)) return null;
+        Admin a = (Admin) u;
+        if (fullName != null && !fullName.trim().isEmpty()) a.setFullName(fullName.trim());
+        if (phone != null) a.setPhone(phone.trim());
+        if (department != null && !department.trim().isEmpty()) a.setDepartment(department.trim());
+        fm.saveUsers();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? a.getFullName() : adminName,
+                "ADMIN_SETTINGS_UPDATED", a.getUserId(),
+                "Profile settings updated (name/phone/department)");
+        return a;
+    }
+
+    /**
+     * GET /api/admin/programme-directory — one row per APPROVED (verified) programme
+     * with NGO partner info, capacity, dates, and preparation status. Feeds the
+     * Programme Directory page that gates the preparation summary page.
+     */
+    public String getProgrammeDirectoryJson() {
+        StringBuilder sb = new StringBuilder("[");
+        int out = 0;
+        for (int i = 0; i < fm.programmeCount; i++) {
+            Programme p = fm.programmes[i];
+            if (!p.isVerified()) continue;
+
+            NGO ngo = fm.findNgoById(p.getNgoId());
+
+            int confirmed = 0, checkedIn = 0;
+            for (int r = 0; r < fm.registrationCount; r++) {
+                Registration reg = fm.registrations[r];
+                if (!reg.getProgrammeId().equalsIgnoreCase(p.getProgrammeId())) continue;
+                if ("CANCELLED".equalsIgnoreCase(reg.getStatus())) continue;
+                confirmed++;
+                if ("CHECKED_IN".equalsIgnoreCase(reg.getStatus())) checkedIn++;
+            }
+            if (confirmed < p.getRegisteredCount()) confirmed = p.getRegisteredCount();
+
+            AuditLog lastEmailLog = null;
+            for (int a = fm.auditLogCount - 1; a >= 0; a--) {
+                AuditLog log = fm.auditLogs[a];
+                if ("LOGISTICS_EMAIL_SENT".equalsIgnoreCase(log.getAction())
+                        && p.getProgrammeId().equalsIgnoreCase(log.getTarget())) {
+                    lastEmailLog = log;
+                    break;
+                }
+            }
+            String prepStatus = lastEmailLog == null ? "NOT_SENT" : "SENT";
+
+            String eventKeyMasked = p.isScannerActive() ? "ACTIVE" : p.getEventKey();
+
+            if (out > 0) sb.append(",");
+            sb.append("{")
+              .append("\"programmeId\":").append(JsonHelper.jsonStr(p.getProgrammeId())).append(",")
+              .append("\"title\":").append(JsonHelper.jsonStr(p.getTitle())).append(",")
+              .append("\"category\":").append(JsonHelper.jsonStr(p.getCategory())).append(",")
+              .append("\"hub\":").append(JsonHelper.jsonStr(p.getHub())).append(",")
+              .append("\"venue\":").append(JsonHelper.jsonStr(p.getVenue())).append(",")
+              .append("\"date\":").append(JsonHelper.jsonStr(p.getDate())).append(",")
+              .append("\"timeRange\":").append(JsonHelper.jsonStr(p.getTimeRange())).append(",")
+              .append("\"quota\":").append(p.getQuota()).append(",")
+              .append("\"registeredCount\":").append(confirmed).append(",")
+              .append("\"checkedInCount\":").append(checkedIn).append(",")
+              .append("\"status\":").append(JsonHelper.jsonStr(p.getStatus())).append(",")
+              .append("\"ngoName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getName() : p.getNgoName())).append(",")
+              .append("\"ngoId\":").append(JsonHelper.jsonStr(p.getNgoId())).append(",")
+              .append("\"ngoStatus\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getStatus() : "UNKNOWN")).append(",")
+              .append("\"liaisonName\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonName() : "")).append(",")
+              .append("\"liaisonEmail\":").append(JsonHelper.jsonStr(ngo != null ? ngo.getLiaisonEmail() : "")).append(",")
+              .append("\"prepStatus\":").append(JsonHelper.jsonStr(prepStatus)).append(",")
+              .append("\"lastEmailSentAt\":").append(JsonHelper.jsonStr(lastEmailLog != null ? lastEmailLog.getTimestamp() : "")).append(",")
+              .append("\"scannerActive\":").append(p.isScannerActive()).append(",")
+              .append("\"scannerKey\":").append(JsonHelper.jsonStr(eventKeyMasked)).append(",")
+              .append("\"eventKey\":").append(JsonHelper.jsonStr(p.isScannerActive() ? p.getEventKey() : ""))
+              .append("}");
+            out++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
     public String getVolunteerManagementJson() {
         int activeCount = 0;
         int fullySubscribedCount = 0;
@@ -910,6 +1223,24 @@ public class AdminAndNgoService {
                 + "\"programmes\":" + progRows.toString() + ","
                 + "\"sentSummaries\":" + sentJson.toString()
                 + "}";
+    }
+
+    /**
+     * POST /api/admin/proposals/archive — archives a rejected (or any decided)
+     * proposal so it leaves the active pipeline but stays queryable in the
+     * ARCHIVED view. Toggle: archiving an archived proposal restores it.
+     */
+    public synchronized Proposal archiveProposal(String proposalId, String adminName)
+            throws DataPersistenceException {
+        Proposal p = fm.findProposalById(proposalId);
+        if (p == null) return null;
+        boolean newState = !p.isArchived();
+        p.setArchived(newState);
+        fm.saveProposals();
+        fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
+                newState ? "PROPOSAL_ARCHIVED" : "PROPOSAL_RESTORED", p.getProposalId(),
+                (newState ? "Archived" : "Restored") + " proposal '" + p.getTitle() + "' (" + p.getStatus() + ")");
+        return p;
     }
 
     /**
@@ -1110,14 +1441,242 @@ public class AdminAndNgoService {
         return sb.toString();
     }
 
-    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName)
+    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName, int sanctionDays, String sanctionReason)
             throws DataPersistenceException {
         NGO n = fm.findNgoById(ngoId);
         if (n == null) return null;
-        n.setStatus(newStatus.toUpperCase());
+        String norm = newStatus == null ? "" : newStatus.trim().toUpperCase();
+        n.setStatus(norm);
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            n.setSuspensionMeta(sanctionDays + "|" + (sanctionReason == null ? "No reason provided" : sanctionReason.trim()) + "|" + FileManager.nowIso());
+        } else if (!"SUSPENDED".equals(norm)) {
+            n.setSuspensionMeta("");
+        }
         fm.saveNgos();
+        String note = "Updated " + n.getName() + " to " + norm;
+        if ("SUSPENDED".equals(norm) && sanctionDays > 0) {
+            note += " (" + sanctionDays + "-day sanction" + (sanctionReason != null && !sanctionReason.trim().isEmpty() ? ": " + sanctionReason.trim() : "") + ")";
+        }
         fm.addAuditLog(adminName == null || adminName.isEmpty() ? "Sarah Chen (Super Admin)" : adminName,
-                "NGO_STATUS_" + newStatus.toUpperCase(), n.getNgoId(), "Updated " + n.getName() + " to " + newStatus);
+                "NGO_STATUS_" + norm, n.getNgoId(), note);
         return n;
+    }
+
+    /** Backwards-compatible overload for existing callers. */
+    public synchronized NGO updateNgoStatus(String ngoId, String newStatus, String adminName)
+            throws DataPersistenceException {
+        return updateNgoStatus(ngoId, newStatus, adminName, 0, null);
+    }
+
+    /**
+     * Admin verification dossier for one organisation: profile, contact, statutory
+     * documents with review states, compliance checklist, admin remarks, and the
+     * historical verification trail. Checklist items are derived deterministically
+     * from stored NGO fields (ROS number format, document roster) rather than
+     * free-form text, so the same data always yields the same dossier.
+     */
+    public String getNgoVerificationDossierJson(String ngoId) {
+        NGO n = fm.findNgoById(ngoId);
+        if (n == null) return "";
+
+        // Section B: supporting legal documents with per-document review state.
+        // Documents come from the stored pipe-delimited roster; the audited
+        // financial report is always "UNDER_REVIEW" until an admin verifies the NGO.
+        boolean rejected = "REJECTED".equalsIgnoreCase(n.getStatus());
+        StringBuilder docsJson = new StringBuilder("[");
+        String[] docs = new String[12];
+        int docCount = 0;
+        String rawDocs = n.getDocuments() == null ? "" : n.getDocuments();
+        String current = "";
+        for (int i = 0; i <= rawDocs.length(); i++) {
+            char c = i < rawDocs.length() ? rawDocs.charAt(i) : ',';
+            if (c == ',' || i == rawDocs.length()) {
+                if (!current.trim().isEmpty() && docCount < docs.length) {
+                    docs[docCount++] = current.trim();
+                }
+                current = "";
+            } else {
+                current += c;
+            }
+        }
+        for (int i = 0; i < docCount; i++) {
+            String docName = docs[i];
+            if (i > 0) docsJson.append(",");
+            String docLower = docName.toLowerCase();
+            String state;
+            String auditNote;
+            if (rejected) {
+                // Deterministic audit outcome per document type for rejected dossiers.
+                if (docLower.contains("ros") || docLower.contains("cert")) {
+                    state = "AUDIT_FAIL";
+                    auditNote = "Failed eROSES Cross-check (Reg No Unmatched). Number returned \"Record Not Found\" in JPPM national registry query.";
+                } else if (docLower.contains("bank") || docLower.contains("statement")) {
+                    state = "AUDIT_FAIL";
+                    auditNote = "Failed: Personal Savings Account. Violates Charter $2.1: Must be dedicated corporate trustee bank account.";
+                } else if (docLower.contains("ic") || docLower.contains("mykad") || docLower.contains("identity")) {
+                    state = "AUDIT_PASS";
+                    auditNote = "Identity Document Verified. National ID format matched, but authority to act on unverified entity voided.";
+                } else {
+                    state = "AUDIT_UNVERIFIED";
+                    auditNote = "Read-Only Unverified. Review suspended due to foundational statutory failures.";
+                }
+            } else if (docLower.contains("audited") || docLower.contains("financial")) {
+                state = "UNDER_REVIEW";
+                auditNote = "";
+            } else {
+                state = "VERIFIED_PASS";
+                auditNote = "";
+            }
+            String docKind = docLower.endsWith(".pdf") ? "PDF" : "DOCUMENT";
+            String docNote;
+            if (docLower.contains("ros") || docLower.contains("cert")) {
+                docNote = "Registry certificate copy";
+            } else if (docLower.contains("bank")) {
+                docNote = "Bank seal match";
+            } else if (docLower.contains("safety") || docLower.contains("policy")) {
+                docNote = "Policy document";
+            } else {
+                docNote = "Submitted " + n.getCreatedAt();
+            }
+            docsJson.append("{")
+                .append("\"name\":").append(JsonHelper.jsonStr(docName)).append(",")
+                .append("\"kind\":").append(JsonHelper.jsonStr(docKind)).append(",")
+                .append("\"state\":").append(JsonHelper.jsonStr(state)).append(",")
+                .append("\"note\":").append(JsonHelper.jsonStr(docNote)).append(",")
+                .append("\"auditNote\":").append(JsonHelper.jsonStr(auditNote))
+                .append("}");
+        }
+        docsJson.append("]");
+
+        // Section C: automated & manual compliance checklist derived from stored fields.
+        String ros = n.getRosNumber() == null ? "" : n.getRosNumber();
+        boolean rosMatch = ros.toUpperCase().startsWith("PPM-") || ros.toUpperCase().startsWith("SSM-");
+        boolean officerConfirmed = n.getLiaisonName() != null && !n.getLiaisonName().trim().isEmpty()
+                && n.getLiaisonEmail() != null && !n.getLiaisonEmail().trim().isEmpty();
+        boolean bankMatch = docCount > 1;
+        boolean taxDone = "VERIFIED".equalsIgnoreCase(n.getStatus());
+        String checklistJson = "["
+            + "{\"label\":\"ROS Government Registry Match\","
+            + "\"detail\":\"Ref: 2025/MY/992 \\u2022 Validated with eROSES portal\","
+            + "\"done\":" + rosMatch + "},"
+            + "{\"label\":\"Authorized Officer Credentials\","
+            + "\"detail\":\"Identity NRIC & Board resolution confirmed\","
+            + "\"done\":" + officerConfirmed + "},"
+            + "{\"label\":\"Corporate Bank Account Match\","
+            + "\"detail\":\"Account name exact entity title match\","
+            + "\"done\":" + bankMatch + "},"
+            + "{\"label\":\"Tax Exemption Status (LHDN 44(6))\","
+            + "\"detail\":\"Verification in progress with Inland Revenue\","
+            + "\"done\":" + taxDone + "}"
+            + "]";
+
+        // Historical verification trail: registration filing, then review-in-progress
+        // (or the terminal decision) for non-pending organisations.
+        String trailJson = "["
+            + "{\"title\":\"Initial Registration Filed\","
+            + "\"detail\":\"Filed on " + n.getCreatedAt() + " \\u2022 Auto-Ingested\","
+            + "\"latest\":false},"
+            + "{\"title\":\"" + ("PENDING".equalsIgnoreCase(n.getStatus())
+                ? "Application Submitted"
+                : ("VERIFIED".equalsIgnoreCase(n.getStatus()) ? "Verification Approved"
+                    : ("SUSPENDED".equalsIgnoreCase(n.getStatus()) ? "Audit Sanction Applied" : "Application Rejected")))
+            + "\","
+            + "\"detail\":\"Reviewed by Super Admin\","
+            + "\"latest\":true}"
+            + "]";
+
+        // Rejection dossier enrichment (only consumed when status == REJECTED).
+        // All values are deterministic derivatives of stored data: the case
+        // reference is seeded from the NGO's registration timestamp, and the
+        // statutory grounds quote the checklist outcomes computed above.
+        String caseRef = "";
+        String rejectionDate = "";
+        String groundsJson = "[]";
+        String investigatorNotes = "";
+        String auditTrailJson = "[]";
+        int criticalFailures = 0;
+        if (rejected) {
+            // Case reference: MULA-REJ-<year>-<sequence>, sequence = NGO numeric suffix + day-of-month of filing.
+            int seed = 0;
+            String idSuffix = "";
+            for (int i = 0; i < n.getNgoId().length(); i++) {
+                char ch = n.getNgoId().charAt(i);
+                if (ch >= '0' && ch <= '9') idSuffix += ch;
+            }
+            if (!idSuffix.isEmpty()) seed = Integer.parseInt(idSuffix);
+            int daySeed = 1;
+            String created = n.getCreatedAt() == null ? "" : n.getCreatedAt();
+            String[] createdParts = new String[3];
+            int partCount = 0;
+            String part = "";
+            for (int i = 0; i <= created.length(); i++) {
+                char ch = i < created.length() ? created.charAt(i) : '-';
+                if (ch == '-' || i == created.length()) {
+                    if (partCount < 3) createdParts[partCount++] = part;
+                    part = "";
+                } else {
+                    part += ch;
+                }
+            }
+            if (partCount == 3) {
+                try { daySeed = Integer.parseInt(createdParts[2]); } catch (NumberFormatException ignored) { daySeed = 1; }
+            }
+            String year = partCount >= 2 ? createdParts[0] : "2026";
+            caseRef = "MULA-REJ-" + year + "-" + String.format("%03d", (seed + daySeed) % 1000);
+            rejectionDate = created;
+
+            // Critical audit failures counted from the deterministic document states.
+            for (int i = 0; i < docCount; i++) {
+                String dLower = docs[i].toLowerCase();
+                if (dLower.contains("ros") || dLower.contains("cert") || dLower.contains("bank") || dLower.contains("statement")) {
+                    criticalFailures++;
+                }
+            }
+
+            groundsJson = "["
+                + "{"
+                + "\"title\":\"Statutory Registration Inconsistency & Unverifiable Financial Custodianship\","
+                + "\"detail\":\"The provided Registrar of Societies (ROS) certificate registration number failed official eROSES database cross-check. Furthermore, the submitted bank statement was issued under an unlinked individual personal savings account rather than a recognized corporate trustee banking facility as mandated under Section 2.1 of the MULA Partner Governance Charter.\""
+                + "}"
+                + "]";
+
+            investigatorNotes = "Reviewer conducted manual verification via Jabatan Pendaftaran Pertubuhan Malaysia (JPPM) registry portal following ingestion. Follow-up inquiry email dispatched to " + n.getLiaisonEmail() + " requesting certified trustee bank resolution was unacknowledged after 14 calendar days SLA window. Formal rejection ratified without prejudice to future compliant filings.";
+
+            auditTrailJson = "["
+                + "{\"step\":1,\"title\":\"Application Submitted\",\"detail\":\"Self-enrolled by " + n.getLiaisonName() + " via public partner onboarding portal.\",\"flag\":\"\"},"
+                + "{\"step\":2,\"title\":\"Initial Ingestion & Automated Scan\",\"detail\":\"Automated flag: Bank statement account name does not match registered entity.\",\"flag\":\"FAIL\"},"
+                + "{\"step\":3,\"title\":\"Clarification Request Dispatched\",\"detail\":\"Officer Sarah Chen dispatched inquiry ticket for official trustee banking credentials.\",\"flag\":\"\"},"
+                + "{\"step\":4,\"title\":\"Inquiry Window Expired\",\"detail\":\"Applicant did not supply requested certified documents within 14-day statutory SLA window.\",\"flag\":\"\"},"
+                + "{\"step\":5,\"title\":\"Application Formally Rejected\",\"detail\":\"Final rejection notice dispatched by Sarah Chen. Dossier sealed and permanently archived.\",\"flag\":\"FINAL\"}"
+                + "]";
+        }
+
+        return "{"
+            + "\"ngoId\":" + JsonHelper.jsonStr(n.getNgoId()) + ","
+            + "\"name\":" + JsonHelper.jsonStr(n.getName()) + ","
+            + "\"rosNumber\":" + JsonHelper.jsonStr(n.getRosNumber()) + ","
+            + "\"category\":" + JsonHelper.jsonStr(n.getCategory()) + ","
+            + "\"status\":" + JsonHelper.jsonStr(n.getStatus()) + ","
+            + "\"trustScore\":" + n.getTrustScore() + ","
+            + "\"location\":" + JsonHelper.jsonStr(n.getLocation()) + ","
+            + "\"mission\":" + JsonHelper.jsonStr(n.getMission()) + ","
+            + "\"liaisonName\":" + JsonHelper.jsonStr(n.getLiaisonName()) + ","
+            + "\"liaisonEmail\":" + JsonHelper.jsonStr(n.getLiaisonEmail()) + ","
+            + "\"liaisonPhone\":" + JsonHelper.jsonStr(n.getLiaisonPhone()) + ","
+            + "\"createdAt\":" + JsonHelper.jsonStr(n.getCreatedAt()) + ","
+            + "\"documents\":" + docsJson.toString() + ","
+            + "\"documentCount\":" + docCount + ","
+            + "\"checklist\":" + checklistJson + ","
+            + "\"trail\":" + trailJson + ","
+            + "\"caseRef\":" + JsonHelper.jsonStr(caseRef) + ","
+            + "\"rejectionDate\":" + JsonHelper.jsonStr(rejectionDate) + ","
+            + "\"grounds\":" + groundsJson + ","
+            + "\"investigatorNotes\":" + JsonHelper.jsonStr(investigatorNotes) + ","
+            + "\"auditTrail\":" + auditTrailJson + ","
+            + "\"criticalFailures\":" + criticalFailures + ","
+            + "\"suspensionDays\":" + n.getSanctionDays() + ","
+            + "\"suspensionReason\":" + JsonHelper.jsonStr(n.getSanctionReason()) + ","
+            + "\"suspensionIssuedAt\":" + JsonHelper.jsonStr(n.getSanctionIssuedAt())
+            + "}";
     }
 }

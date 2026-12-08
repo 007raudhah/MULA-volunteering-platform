@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Volunteer Management — MULA Admin</title>
+  <title>Volunteer Directory — MULA Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
@@ -11,446 +11,363 @@
   <div id="mula-admin-nav"></div>
 
   <main class="flex-1 max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 mula-page-shell">
-    <!-- Breadcrumb & Hero Header -->
     <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
       <div class="space-y-1.5">
         <nav class="flex items-center gap-2 text-xs text-[#777B8C] font-medium" aria-label="Breadcrumb">
           <span>Operations</span>
           <span class="text-slate-300">›</span>
-          <span class="text-[#1F2437] font-semibold">Volunteer Management</span>
+          <a href="./admin-volunteer-management.html" class="text-[#1F2437] font-semibold">Volunteer Management</a>
+          <span class="text-slate-300">›</span>
+          <span class="text-[#1F2437] font-semibold">Volunteer Directory</span>
         </nav>
-        <h1 id="mula-admin-page-title" class="font-display text-3xl sm:text-[34px] font-extrabold text-[#1F2437] tracking-tight">Volunteer Management</h1>
+        <h1 id="mula-admin-page-title" class="font-display text-3xl sm:text-[34px] font-extrabold text-[#1F2437] tracking-tight">Volunteer Directory</h1>
         <p class="text-sm text-[#6B7085]">
-          Manage confirmed volunteers and programme preparation information for organising NGOs.
+          Individual volunteer management — profiles, attendance history, strikes, and account actions.
         </p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-[#4A4E62] shadow-xs">
-          <span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>
-          <span>Live Sync Active</span>
-          <span class="text-[#9CA0B0]">•</span>
-          <span id="sync-time-label" class="text-[#777B8C]">just now</span>
-        </div>
-        <button type="button" onclick="window.MulaAPI.openModal('sent-summaries-modal')" class="px-5 py-2.5 rounded-full bg-[#3B5978] hover:bg-[#2E4762] text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer">
-          <span class="material-symbols-outlined text-[16px]">mail</span>
-          <span>View All Sent Summaries →</span>
-        </button>
+      <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-[#4A4E62] shadow-xs shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#22A06B]"></span>
+        <span>Live from users.txt • registrations.txt • attendance.txt</span>
       </div>
     </header>
 
-    <!-- 3 KPI Summary Cards -->
-    <section id="kpi-row" class="grid grid-cols-1 md:grid-cols-3 gap-5"></section>
+    <!-- KPI Row -->
+    <section id="kpi-row" class="grid grid-cols-2 md:grid-cols-4 gap-4"></section>
 
-    <!-- Main Programme Preparation Card -->
+    <!-- Directory Table -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] overflow-hidden">
-      <!-- Card Header -->
-      <div class="px-6 pt-6 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-lg font-extrabold text-[#1F2437]">Programme Preparation</h2>
-          <p class="text-xs text-[#6B7085] mt-0.5">Review volunteer requirements and prepare information for organising NGOs.</p>
-        </div>
-        <button id="full-only-btn" type="button" onclick="toggleFullOnly()" class="self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-[#F7F6FC] hover:bg-[#EFE9FE] text-[11px] font-semibold text-[#4A4E62] cursor-pointer transition">
-          <span id="full-only-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span>Fully Subscribed Only (Capacity Reached)</span>
-        </button>
-      </div>
-
-      <!-- Search, Segmented Tabs & Dropdowns -->
-      <div class="px-6 pb-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="px-6 pt-6 pb-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div class="relative flex-1 min-w-[240px]">
           <span class="material-symbols-outlined text-[18px] text-[#777B8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-          <input id="search-input" type="text" placeholder="Search by programme title, organising NGO..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAFAFD] border border-slate-200 text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:bg-white focus:border-[#3B5978]" />
+          <input id="search-input" type="text" placeholder="Search by name, email, or volunteer ID..."
+                 oninput="renderTable()"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAFAFD] border border-slate-200 text-xs text-[#1F2437] placeholder:text-[#9CA0B0] focus:bg-white focus:border-[#3B5978]" />
         </div>
-
         <div id="status-tabs" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#F5F5FA] border border-slate-200/60"></div>
-
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <select id="sort-select" class="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
-            <option value="date">Sort: Event Date</option>
-            <option value="title">Sort: Programme Title</option>
-            <option value="status">Sort: Action Required First</option>
-          </select>
-          <select id="ngo-select" class="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
-            <option value="ALL">All NGOs</option>
-          </select>
-        </div>
       </div>
 
-      <!-- Data Table -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[920px]">
+        <table class="w-full text-left border-collapse min-w-[960px]">
           <thead>
             <tr class="bg-[#F5F6FB] border-y border-slate-100 text-[11px] font-bold text-[#4A4E62]">
-              <th class="py-3.5 px-6">Programme Title</th>
-              <th class="py-3.5 px-4">Organising NGO</th>
-              <th class="py-3.5 px-4">Event Date</th>
-              <th class="py-3.5 px-4">Preparation Status</th>
-              <th class="py-3.5 px-4">Last Email Sent</th>
+              <th class="py-3.5 px-6">Volunteer</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-4 text-center">Strikes</th>
+              <th class="py-3.5 px-4 text-center">Upcoming / Active</th>
+              <th class="py-3.5 px-4 text-center">Attended</th>
+              <th class="py-3.5 px-4 text-center">No-Shows</th>
+              <th class="py-3.5 px-4 text-center">Hours</th>
+              <th class="py-3.5 px-4 text-center">Reliability</th>
               <th class="py-3.5 px-6 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="prep-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          <tbody id="vol-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
         </table>
       </div>
-
-      <!-- Table Pagination Footer -->
-      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-[#777B8C]">
-        <div id="pagination-summary">Showing 0 of 0 confirmed programmes</div>
-        <div id="pagination-controls" class="flex items-center gap-1.5"></div>
-      </div>
-    </section>
-
-    <!-- Direct NGO Sync Policy Banner -->
-    <section class="rounded-2xl bg-[#EEF2FA] border border-[#DCE4F4] px-5 py-4 flex items-start gap-3 text-xs">
-      <span class="w-7 h-7 rounded-lg bg-[#25283B] text-[#AFC8FF] flex items-center justify-center shrink-0 mt-0.5">
-        <span class="material-symbols-outlined text-[16px]">verified_user</span>
-      </span>
-      <div>
-        <div class="font-bold text-[#1F2437]">Direct NGO Sync Policy</div>
-        <p class="text-[#5B637A] mt-0.5 leading-relaxed">
-          Volunteers listed are strictly those who have confirmed attendance and completed prerequisite health disclosures. Emergency contacts are hashed for data protection.
-        </p>
+      <div class="px-6 py-4 border-t border-slate-100 text-xs text-[#777B8C]">
+        <span id="dir-summary">Showing 0 volunteers</span>
       </div>
     </section>
   </main>
 
-  <!-- Sent Summaries History Modal -->
-  <div id="sent-summaries-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
-    <div class="mula-modal-dialog bg-white squircle max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[10px] font-bold">Dispatch Audit Trail</span>
-          <h3 class="font-display font-bold text-lg text-[#1F2437] mt-1">All Sent Preparation Summaries</h3>
+  <!-- Volunteer Suspension Dialog (3 weeks / 3 months + reason) -->
+  <div id="vol-suspend-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">block</span></span>
+          <h2 class="font-display font-bold text-lg text-[#1F2437]">Suspend Volunteer</h2>
         </div>
-        <button type="button" onclick="window.MulaAPI.closeModal('sent-summaries-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">
-          <span class="material-symbols-outlined text-sm">close</span>
-        </button>
+        <button type="button" onclick="window.MulaAPI.closeModal('vol-suspend-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
       </div>
-      <div id="sent-summaries-list" class="space-y-2.5 text-xs"></div>
+      <p class="text-xs text-[#777B8C]" id="vol-suspend-org-line"></p>
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] mb-2">Suspension Duration</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" class="vol-dur-opt py-3 rounded-2xl border-2 border-slate-200 text-center transition cursor-pointer" data-days="21" onclick="selectVolDuration(this)">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">3 Weeks</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">21 calendar days</div>
+          </button>
+          <button type="button" class="vol-dur-opt py-3 rounded-2xl border-2 border-slate-200 text-center transition cursor-pointer" data-days="90" onclick="selectVolDuration(this)">
+            <div class="font-display font-extrabold text-sm text-[#1F2437]">3 Months</div>
+            <div class="text-[10px] text-[#777B8C] font-semibold">90 calendar days</div>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Reason for Suspension (required)</label>
+        <textarea id="vol-suspend-reason" rows="3" placeholder='e.g. "Repeated no-show at confirmed drives without cancellation (3 strikes)"' class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="confirmVolSuspend()" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Suspension</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('vol-suspend-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#1F2437] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Volunteer Detail Drawer -->
+  <div id="vol-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div id="vol-detail-root" class="p-6 sm:p-8 space-y-5"></div>
     </div>
   </div>
 
   <script src="../shared/api.js"></script>
   <script src="../shared/nav.js"></script>
   <script>
-    let allRows = [];
-    let sentSummaries = [];
-    let stats = {};
-    let filterTab = 'ALL';
-    let filterNgo = 'ALL';
-    let searchQuery = '';
-    let sortMode = 'date';
-    let fullOnly = false;
-    let currentPage = 1;
-    const pageSize = 5;
+    const esc = (v) => window.MulaAPI.escapeHtml(String(v ?? ''));
+    let allVols = [];
+    let statusFilter = 'ALL';
 
-    function esc(v) {
-      return window.MulaAPI ? window.MulaAPI.escapeHtml(String(v ?? '')) : String(v ?? '');
-    }
+    const STATUS_STYLES = {
+      ACTIVE:   ['bg-[#E5F7EF] text-[#236B4E]', 'ACTIVE'],
+      FLAGGED:  ['bg-[#FDECEC] text-[#A8384B]', 'FLAGGED'],
+      SUSPENDED:['bg-[#F3E8FF] text-[#665689]', 'SUSPENDED']
+    };
 
-    function getCategoryPillClass(cat = '') {
-      const c = cat.toLowerCase();
-      if (c.includes('conserv') || c.includes('environ') || c.includes('forest')) return 'bg-[#E5F7EF] text-[#236B4E]';
-      if (c.includes('comm') || c.includes('food') || c.includes('social')) return 'bg-[#EFE9FE] text-[#665689]';
-      if (c.includes('animal')) return 'bg-[#E5F7EF] text-[#236B4E]';
-      if (c.includes('tutor') || c.includes('edu')) return 'bg-[#EBF2FF] text-[#3B5B9D]';
-      return 'bg-slate-100 text-[#4A4E62]';
-    }
-
-    function formatShortDate(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    function formatDateTime(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-        + ', ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    function strikePill(n) {
+      if (n <= 0) return '<span class="px-2.5 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">0</span>';
+      if (n < 3) return `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">${n} ⚠</span>`;
+      return `<span class="px-2.5 py-1 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold">${n} ⛔</span>`;
     }
 
     function renderKpis() {
-      const active = stats.activeProgrammes ?? allRows.length;
-      const sent = stats.summariesSent ?? 0;
-      const req = stats.requiringPreparation ?? 0;
-      const pct = stats.dispatchedPct ?? 0;
-      const fullCount = stats.fullySubscribed ?? 0;
-
+      const total = allVols.length;
+      const flagged = allVols.filter(v => v.strikeCount >= 3 || v.accountStatus !== 'ACTIVE').length;
+      const active = allVols.filter(v => v.accountStatus === 'ACTIVE').length;
+      const upcoming = allVols.reduce((a, v) => a + (v.activeRegistrations || 0), 0);
+      const hours = allVols.reduce((a, v) => a + (v.totalHours || 0), 0);
       document.getElementById('kpi-row').innerHTML = `
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">ACTIVE PROGRAMMES</span>
-            <span class="w-9 h-9 rounded-full bg-[#EBF2FF] text-[#3B5B9D] flex items-center justify-center">
-              <span class="material-symbols-outlined text-[18px]">event_available</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="font-display text-4xl font-extrabold text-[#1F2437]">${active}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#EBF2FF] text-[#3B5B9D] text-[11px] font-bold">2026 Cycle</span>
-          </div>
-          <div class="text-xs text-[#6B7085]">${fullCount} fully subscribed (100% capacity)</div>
-          <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full bg-[#3B5978]" style="width: 100%"></div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">SUMMARIES SENT</span>
-            <span class="w-9 h-9 rounded-full bg-[#F2F3F7] text-[#3B5978] flex items-center justify-center">
-              <span class="material-symbols-outlined text-[18px]">mark_email_read</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="font-display text-4xl font-extrabold text-[#1F2437]">${sent}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">${pct}% dispatched</span>
-          </div>
-          <div class="text-xs text-[#6B7085]">${pct}% dispatched &amp; acknowledged by NGOs</div>
-          <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full bg-[#2E7D5B]" style="width: ${Math.min(100, Math.max(4, pct))}%"></div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_6px_20px_rgba(31,36,55,0.03)] space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold tracking-wider uppercase text-[#777B8C]">REQUIRING PREPARATION</span>
-            <span class="w-9 h-9 rounded-full bg-[#FDECEC] text-[#C53030] flex items-center justify-center">
-              <span class="material-symbols-outlined text-[18px]">notifications_active</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <span class="font-display text-4xl font-extrabold text-[#1F2437]">${req}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold">${req > 0 ? 'Action Required' : 'All Caught Up'}</span>
-          </div>
-          <div class="text-xs text-[#6B7085]">Unnotified NGOs or pending updates</div>
-          <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full bg-[#DC2626]" style="width: ${active > 0 ? Math.round((req * 100) / active) : 0}%"></div>
-          </div>
-        </div>
-      `;
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Total Volunteers</div><div class="font-display text-2xl font-extrabold mt-1">${total}</div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Active Standing</div><div class="font-display text-2xl font-extrabold mt-1 text-[#236B4E]">${active}</div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Flagged / Suspended</div><div class="font-display text-2xl font-extrabold mt-1 text-[#A8384B]">${flagged}</div></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs"><div class="text-[11px] font-bold text-[#777B8C] uppercase tracking-wide">Active Sign-ups • Hours</div><div class="font-display text-2xl font-extrabold mt-1">${upcoming} <span class="text-sm text-[#777B8C]">/ ${hours}h</span></div></div>`;
     }
 
     function renderTabs() {
-      const baseRows = fullOnly ? allRows.filter(r => r.isFull) : allRows;
-      const allCnt = baseRows.length;
-      const actionReqCnt = baseRows.filter(r => r.prepStatus === 'NOT_SENT' || r.prepStatus === 'UPDATE_REQUIRED').length;
-      const sentCnt = baseRows.filter(r => r.prepStatus === 'SENT').length;
-      const updCnt = baseRows.filter(r => r.prepStatus === 'UPDATE_REQUIRED').length;
-
-      const tabs = [
-        { key: 'ALL', label: `All (${allCnt})` },
-        { key: 'ACTION_REQUIRED', label: `Action Required (${actionReqCnt})` },
-        { key: 'SENT', label: `Sent (${sentCnt})` },
-        { key: 'UPDATE_REQUIRED', label: `Update Required (${updCnt})` }
-      ];
-
-      document.getElementById('status-tabs').innerHTML = tabs.map(t => {
-        const active = filterTab === t.key;
-        return `<button type="button" onclick="setFilterTab('${t.key}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${active ? 'bg-[#3B5978] text-white shadow-xs' : 'text-[#4A4E62] hover:text-[#1F2437]'}">${t.label}</button>`;
+      const tabs = [['ALL','All'], ['ACTIVE','Active'], ['FLAGGED','Flagged'], ['SUSPENDED','Suspended'], ['STRIKES','Has Strikes']];
+      document.getElementById('status-tabs').innerHTML = tabs.map(([k, label]) => {
+        const active = statusFilter === k;
+        return `<button onclick="statusFilter='${k}';renderTabs();renderTable()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${active ? 'bg-[#1F2437] text-white' : 'bg-white text-[#4A4E62] hover:bg-slate-50'}">${label}</button>`;
       }).join('');
     }
 
-    function toggleFullOnly() {
-      fullOnly = !fullOnly;
-      const btn = document.getElementById('full-only-btn');
-      const dot = document.getElementById('full-only-dot');
-      if (fullOnly) {
-        btn.className = 'self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#236B4E]/30 bg-[#E5F7EF] text-[11px] font-bold text-[#236B4E] cursor-pointer transition';
-        dot.className = 'w-2 h-2 rounded-full bg-[#22A06B]';
-      } else {
-        btn.className = 'self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-[#F7F6FC] hover:bg-[#EFE9FE] text-[11px] font-semibold text-[#4A4E62] cursor-pointer transition';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-      }
-      currentPage = 1;
-      renderTabs();
-      renderTable();
-    }
-
-    function setFilterTab(key) {
-      filterTab = key;
-      currentPage = 1;
-      renderTabs();
-      renderTable();
-    }
-
-    function getFilteredRows() {
-      const q = searchQuery.trim().toLowerCase();
-      let rows = allRows.filter(r => {
-        if (fullOnly && !r.isFull) return false;
-        if (filterTab === 'ACTION_REQUIRED' && r.prepStatus !== 'NOT_SENT' && r.prepStatus !== 'UPDATE_REQUIRED') return false;
-        if (filterTab === 'SENT' && r.prepStatus !== 'SENT') return false;
-        if (filterTab === 'UPDATE_REQUIRED' && r.prepStatus !== 'UPDATE_REQUIRED') return false;
-        if (filterNgo !== 'ALL' && r.ngoName !== filterNgo) return false;
-        if (q) {
-          const hay = `${r.programmeId} ${r.title} ${r.ngoName} ${r.category} ${r.hub}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+    function filtered() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      return allVols.filter(v => {
+        if (statusFilter === 'ACTIVE' && v.accountStatus !== 'ACTIVE') return false;
+        if ((statusFilter === 'FLAGGED' || statusFilter === 'SUSPENDED') && v.accountStatus !== statusFilter) return false;
+        if (statusFilter === 'STRIKES' && v.strikeCount <= 0) return false;
+        if (q && !`${v.fullName} ${v.email} ${v.userId}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
-      const statusRank = { NOT_SENT: 0, UPDATE_REQUIRED: 1, SENT: 2 };
-      rows = rows.slice().sort((a, b) => {
-        if (sortMode === 'title') return (a.title || '').localeCompare(b.title || '');
-        if (sortMode === 'status') return (statusRank[a.prepStatus] ?? 9) - (statusRank[b.prepStatus] ?? 9);
-        return (a.eventDate || '').localeCompare(b.eventDate || '');
-      });
-      return rows;
-    }
-
-    function renderPrepBadge(r) {
-      if (r.prepStatus === 'UPDATE_REQUIRED') {
-        return `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9FE] text-[#665689] text-[11px] font-bold">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#665689]"></span>Update Required
-          </span>
-          <div class="text-[11px] text-[#777B8C] mt-1">${esc(r.prepNote)}</div>`;
-      }
-      if (r.prepStatus === 'NOT_SENT') {
-        return `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEC] text-[#C53030] text-[11px] font-bold">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#C53030]"></span>Not Sent
-          </span>
-          <div class="text-[11px] text-[#777B8C] mt-1">${esc(r.prepNote)}</div>`;
-      }
-      return `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold">
-          <span class="material-symbols-outlined text-[13px]">check_circle</span>Sent
-        </span>`;
-    }
-
-    function renderLastEmailCell(r) {
-      if (!r.lastEmailSentAt) {
-        return `
-          <div class="font-semibold text-[#B45309]">Never</div>
-          <div class="text-[11px] text-[#777B8C] mt-0.5">Pending initial dispatch</div>`;
-      }
-      return `
-        <div class="font-medium text-[#1F2437]">${esc(formatDateTime(r.lastEmailSentAt))}</div>
-        <div class="text-[11px] text-[#777B8C] mt-0.5">by ${esc(r.lastEmailActor || 'Sarah Chen')}</div>`;
     }
 
     function renderTable() {
-      const filtered = getFilteredRows();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-      const startIdx = (currentPage - 1) * pageSize;
-      const pageRows = filtered.slice(startIdx, startIdx + pageSize);
-
-      const tbody = document.getElementById('prep-table-body');
-      if (!pageRows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-12 px-6 text-center text-sm text-[#777B8C]">No programmes match the current filter.</td></tr>`;
-      } else {
-        tbody.innerHTML = pageRows.map(r => {
-          const isPrimaryBtn = r.prepStatus === 'NOT_SENT';
-          const btnClass = isPrimaryBtn
-            ? 'bg-[#3B5978] hover:bg-[#2E4762] text-white'
-            : 'bg-[#B9CCF8] hover:bg-[#A6BEF7] text-[#1F2437]';
-          return `
-            <tr class="hover:bg-[#FAF9FE] transition">
-              <td class="py-4 px-6 align-middle">
-                <div class="font-bold text-[13px] text-[#1F2437] leading-snug max-w-[270px]">${esc(r.title)}</div>
-                <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${getCategoryPillClass(r.category)}">${esc(r.category)}</span>
-                  <span class="text-[11px] font-mono text-[#777B8C]">ID: ${esc(r.programmeId)}</span>
-                </div>
-              </td>
-              <td class="py-4 px-4 align-middle">
-                <div class="inline-flex items-center gap-1.5 font-semibold text-[#1F2437]">
-                  <span>${esc(r.ngoName)}</span>
-                  <span class="material-symbols-outlined text-[15px] ${r.ngoVerified ? 'text-[#3B5B9D]' : 'text-amber-500'}">verified</span>
-                </div>
-                <div class="text-[11px] text-[#777B8C] mt-0.5">${r.confirmedCount} / ${r.quota} confirmed</div>
-              </td>
-              <td class="py-4 px-4 align-middle font-semibold text-[#1F2437] whitespace-nowrap">
-                ${esc(formatShortDate(r.eventDate))}
-              </td>
-              <td class="py-4 px-4 align-middle">
-                ${renderPrepBadge(r)}
-              </td>
-              <td class="py-4 px-4 align-middle">
-                ${renderLastEmailCell(r)}
-              </td>
-              <td class="py-4 px-6 align-middle text-right whitespace-nowrap">
-                <a href="./admin-logistics.html?programmeId=${encodeURIComponent(r.programmeId)}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[11.5px] font-bold transition ${btnClass}">
-                  <span>View Preparation</span>
-                  <span>→</span>
-                </a>
-              </td>
-            </tr>`;
-        }).join('');
-      }
-
-      const from = filtered.length ? startIdx + 1 : 0;
-      const to = startIdx + pageRows.length;
-      document.getElementById('pagination-summary').textContent =
-        `Showing ${from} - ${to} of ${filtered.length} confirmed programmes`;
-
-      const pagEl = document.getElementById('pagination-controls');
-      let pHtml = `<button type="button" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>`;
-      for (let i = 1; i <= totalPages; i++) {
-        pHtml += `<button type="button" onclick="goPage(${i})" class="w-8 h-8 rounded-full text-xs font-bold cursor-pointer ${i === currentPage ? 'bg-[#3B5978] text-white' : 'border border-slate-200 text-[#4A4E62] hover:bg-slate-50'}">${i}</button>`;
-      }
-      pHtml += `<button type="button" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-[#4A4E62] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>`;
-      pagEl.innerHTML = pHtml;
+      const rows = filtered();
+      document.getElementById('dir-summary').textContent = `Showing ${rows.length} of ${allVols.length} volunteers`;
+      document.getElementById('vol-table-body').innerHTML = rows.map(v => {
+        const [cls] = STATUS_STYLES[v.accountStatus] || ['bg-slate-100 text-[#4A4E62]'];
+        return `
+        <tr class="hover:bg-[#FAF9FE] transition">
+          <td class="py-4 px-6 cursor-pointer" data-vol="${esc(v.userId)}">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-[#EEF2FA] flex items-center justify-center font-display font-bold text-[11px] text-[#3B5978] shrink-0">${esc(v.fullName.split(' ').map(w => w[0]).slice(0,2).join(''))}</div>
+              <div>
+                <div class="font-semibold text-[13.5px] text-[#1F2437]">${esc(v.fullName)}</div>
+                <div class="text-[11px] text-[#777B8C] font-mono">${esc(v.userId)} • ${esc(v.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-4"><span class="px-3 py-1 rounded-full text-[11px] font-semibold ${cls}">${esc(v.accountStatus)}</span></td>
+          <td class="py-4 px-4 text-center">${strikePill(v.strikeCount)}</td>
+          <td class="py-4 px-4 text-center font-semibold">${v.activeRegistrations || 0}</td>
+          <td class="py-4 px-4 text-center font-semibold text-[#236B4E]">${v.attendedCount || 0}</td>
+          <td class="py-4 px-4 text-center font-semibold ${v.noShowCount ? 'text-[#A8384B]' : ''}">${v.noShowCount || 0}</td>
+          <td class="py-4 px-4 text-center font-semibold">${v.totalHours || 0}h</td>
+          <td class="py-4 px-4 text-center font-semibold">${v.reliabilityPercent}%</td>
+          <td class="py-4 px-6 text-right"><button data-vol="${esc(v.userId)}" class="px-4 py-1.5 rounded-full bg-[#1F2437] text-white text-[11px] font-bold hover:bg-[#2E344D] cursor-pointer">Manage</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="9" class="py-12 text-center text-sm text-[#777B8C]">No volunteers match this filter.</td></tr>';
     }
 
-    function goPage(p) {
-      currentPage = Math.max(1, p);
-      renderTable();
-    }
-
-    function renderSentSummariesModal() {
-      const el = document.getElementById('sent-summaries-list');
-      if (!sentSummaries.length) {
-        el.innerHTML = '<div class="p-6 text-center text-[#777B8C] bg-[#FAFAFD] rounded-2xl">No preparation summaries dispatched yet. Click <strong>View Preparation →</strong> on any programme to send the first summary.</div>';
+    async function openDetail(userId) {
+      let d;
+      try {
+        d = await window.MulaAPI.request(`/admin/volunteers/detail?userId=${encodeURIComponent(userId)}`);
+      } catch (e) {
+        window.MulaAPI.showToast('Could not load volunteer dossier: ' + e.message, 'error');
         return;
       }
-      el.innerHTML = sentSummaries.map(s => `
-        <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-200/70 flex items-start justify-between gap-3">
+      const v = d.volunteer;
+      const [cls] = STATUS_STYLES[v.accountStatus] || ['bg-slate-100 text-[#4A4E62]'];
+      const regs = (d.registrations || []).map(r => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#FAFAFD] border border-slate-100">
           <div>
-            <div class="font-bold text-[#1F2437]">${esc(s.target)} • ${esc(s.details)}</div>
-            <div class="text-[11px] text-[#777B8C] mt-0.5">Dispatched by ${esc(s.actor)} • ${esc(formatDateTime(s.timestamp))}</div>
+            <div class="font-semibold text-[12.5px]">${esc(r.programmeTitle)}</div>
+            <div class="text-[11px] text-[#777B8C] font-mono">${esc(r.regId)} • ${esc(r.registeredAt || '')}</div>
           </div>
-          <a href="./admin-logistics.html?programmeId=${encodeURIComponent(s.target)}" class="px-3 py-1 rounded-full bg-[#EFE9FE] text-[#1F2437] text-[11px] font-bold shrink-0">Open →</a>
-        </div>`).join('');
+          <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold ${
+            r.status === 'CHECKED_IN' ? 'bg-[#BCEBD8] text-[#234e41]' :
+            r.status === 'CANCELLED' ? 'bg-[#FDECEC] text-[#A8384B]' :
+            r.status === 'NOT_CHECKED_IN' ? 'bg-[#FDECEC] text-[#A8384B]' :
+            'bg-[#DCE8FF] text-[#3B5978]'}">${esc(r.status)}</span>
+        </div>`).join('') || '<p class="text-xs text-[#777B8C]">No registrations yet.</p>';
+
+      const atts = (d.attendance || []).map(a => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 ${a.scanState === 'VALID_CHECK_IN' ? 'bg-[#F4FBF8]' : 'bg-[#FDF7F8]'}">
+          <div class="text-[11px] font-mono text-[#4A4E62]">${esc(a.attendanceId)} • ${esc(a.programmeId)}</div>
+          <div class="text-[11px]"><span class="font-bold ${a.scanState === 'VALID_CHECK_IN' ? 'text-[#236B4E]' : 'text-[#A8384B]'}">${esc(a.scanState)}</span> <span class="text-[#777B8C]">${esc(a.scannedAt || '')}</span></div>
+        </div>`).join('') || '<p class="text-xs text-[#777B8C]">No attendance records.</p>';
+
+      document.getElementById('vol-detail-root').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-[#EEF2FA] flex items-center justify-center font-display font-extrabold text-lg text-[#3B5978]">${esc(v.fullName.split(' ').map(w => w[0]).slice(0,2).join(''))}</div>
+            <div>
+              <h2 class="font-display text-xl font-extrabold">${esc(v.fullName)}</h2>
+              <div class="text-xs text-[#777B8C] font-mono">${esc(v.userId)} • ${esc(v.email)} • ${esc(v.phone || '—')}</div>
+            </div>
+          </div>
+          <button onclick="window.MulaAPI.closeModal('vol-modal')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined">close</span></button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100 text-center"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Status</div><div class="mt-1"><span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold ${cls}">${esc(v.accountStatus)}</span></div></div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100 text-center"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Strikes</div><div class="font-display text-xl font-extrabold mt-0.5 ${v.strikeCount >= 3 ? 'text-[#A8384B]' : ''}">${v.strikeCount}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100 text-center"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Hours</div><div class="font-display text-xl font-extrabold mt-0.5">${v.totalHours}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFAFD] border border-slate-100 text-center"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Reliability</div><div class="font-display text-xl font-extrabold mt-0.5">${v.reliabilityPercent}%</div></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button data-act="excuse" data-uid="${esc(v.userId)}" ${v.strikeCount <= 0 ? 'disabled' : ''} class="px-4 py-2 rounded-full bg-[#E5F7EF] text-[#236B4E] text-xs font-bold hover:bg-[#BCEBD8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">healing</span>Excuse One Strike
+          </button>
+          ${v.accountStatus !== 'SUSPENDED'
+            ? `<button data-act="suspend" data-uid="${esc(v.userId)}" data-name="${esc(v.fullName)}" class="px-4 py-2 rounded-full bg-[#FDECEC] text-[#A8384B] text-xs font-bold hover:bg-[#FBD5D9] cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">block</span>Suspend Account</button>`
+            : `<button data-act="activate" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-[#E5F7EF] text-[#236B4E] text-xs font-bold hover:bg-[#BCEBD8] cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">check_circle</span>Reactivate Account</button>`}
+          ${v.accountStatus === 'FLAGGED'
+            ? `<button data-act="activate" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-[#DCE8FF] text-[#3B5978] text-xs font-bold hover:bg-[#AFC8FF]/60 cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">flag</span>Clear Flag</button>`
+            : `<button data-act="flag" data-uid="${esc(v.userId)}" class="px-4 py-2 rounded-full bg-amber-100 text-amber-800 text-xs font-bold hover:bg-amber-200 cursor-pointer inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-base">flag</span>Flag Account</button>`}
+        </div>
+
+        <div>
+          <h3 class="font-display font-bold text-sm mb-2">Registration History (${(d.registrations || []).length})</h3>
+          <div class="space-y-2">${regs}</div>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-sm mb-2">Attendance Records (${(d.attendance || []).length})</h3>
+          <div class="space-y-1.5">${atts}</div>
+        </div>`;
+
+      window.MulaAPI.openModal('vol-modal');
     }
 
-    document.getElementById('search-input').addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      currentPage = 1;
-      renderTable();
-    });
-    document.getElementById('sort-select').addEventListener('change', (e) => {
-      sortMode = e.target.value;
-      currentPage = 1;
-      renderTable();
-    });
-    document.getElementById('ngo-select').addEventListener('change', (e) => {
-      filterNgo = e.target.value;
-      currentPage = 1;
-      renderTable();
-    });
+    async function excuseStrike(userId) {
+      if (!confirm('Excuse one strike for this volunteer? Their record and standing will be updated.')) return;
+      try {
+        await window.MulaAPI.request('/admin/volunteers/excuse-strike', {
+          method: 'POST',
+          body: { userId, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast('Strike excused and audit-logged.', 'success');
+        window.MulaAPI.closeModal('vol-modal');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
 
-    (async function init() {
-      window.MulaNav.renderAdminShell('governance', 'Volunteer Management');
-      const data = await window.MulaAPI.request('/admin/volunteer-management');
-      stats = data.stats || {};
-      allRows = Array.isArray(data.programmes) ? data.programmes : [];
-      sentSummaries = Array.isArray(data.sentSummaries) ? data.sentSummaries : [];
+    async function setStatus(userId, status) {
+      const verb = status === 'SUSPENDED' ? 'suspend' : (status === 'FLAGGED' ? 'flag' : 'activate');
+      if (!confirm(`Confirm: ${verb} this volunteer account?`)) return;
+      try {
+        await window.MulaAPI.request('/admin/volunteers/status', {
+          method: 'POST',
+          body: { userId, status, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`Account set to ${status}.`, 'success');
+        window.MulaAPI.closeModal('vol-modal');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
 
-      const ngos = Array.from(new Set(allRows.map(r => r.ngoName).filter(Boolean))).sort();
-      const ngoSel = document.getElementById('ngo-select');
-      ngoSel.innerHTML = '<option value="ALL">All NGOs</option>'
-        + ngos.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    // ===== Suspension dialog: 3-week / 3-month options + mandatory reason =====
+    let suspendUid = '';
+    let suspendDays = 0;
+    function openVolSuspend(userId, fullName) {
+      suspendUid = userId;
+      suspendDays = 0;
+      document.getElementById('vol-suspend-org-line').innerHTML =
+        `Suspends <strong>${window.MulaAPI.escapeHtml(fullName)}</strong> (${window.MulaAPI.escapeHtml(userId)}). Choose a sanction duration and record the reason — both are recorded in the audit log.`;
+      document.getElementById('vol-suspend-reason').value = '';
+      document.querySelectorAll('.vol-dur-opt').forEach(b => {
+        b.classList.remove('border-[#A8384B]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      window.MulaAPI.openModal('vol-suspend-modal');
+    }
 
+    function selectVolDuration(btn) {
+      suspendDays = Number(btn.dataset.days) || 0;
+      document.querySelectorAll('.vol-dur-opt').forEach(b => {
+        b.classList.remove('border-[#A8384B]', 'bg-[#FDF3F2]');
+        b.classList.add('border-slate-200');
+      });
+      btn.classList.remove('border-slate-200');
+      btn.classList.add('border-[#A8384B]', 'bg-[#FDF3F2]');
+    }
+
+    async function confirmVolSuspend() {
+      if (!suspendUid) return;
+      if (!suspendDays) { window.MulaAPI.showToast('Select a suspension duration (3 weeks or 3 months)', 'error'); return; }
+      const reason = document.getElementById('vol-suspend-reason').value.trim();
+      if (!reason) { window.MulaAPI.showToast('Record the reason for suspension before confirming', 'error'); return; }
+      try {
+        await window.MulaAPI.request('/admin/volunteers/status', {
+          method: 'POST',
+          body: { userId: suspendUid, status: 'SUSPENDED', sanctionDays: suspendDays, sanctionReason: reason, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast(`Account suspended for ${suspendDays} days.`, 'success');
+        window.MulaAPI.closeModal('vol-suspend-modal');
+        window.MulaAPI.closeModal('vol-modal');
+        await load();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
+
+    async function load() {
+      allVols = await window.MulaAPI.request('/admin/volunteers');
+      if (!Array.isArray(allVols)) allVols = [];
       renderKpis();
       renderTabs();
       renderTable();
-      renderSentSummariesModal();
+    }
+
+    // Event delegation: survives table re-renders and any synthetic-click quirks
+    document.addEventListener('click', (e) => {
+      const volEl = e.target.closest('[data-vol]');
+      if (volEl && !volEl.disabled) { openDetail(volEl.getAttribute('data-vol')); return; }
+      const actEl = e.target.closest('[data-act]');
+      if (actEl && !actEl.disabled) {
+        const act = actEl.getAttribute('data-act');
+        const uid = actEl.getAttribute('data-uid');
+        if (act === 'excuse') excuseStrike(uid);
+        else if (act === 'suspend') openVolSuspend(uid, actEl.getAttribute('data-name') || '');
+        else if (act === 'activate') setStatus(uid, 'ACTIVE');
+        else if (act === 'flag') setStatus(uid, 'FLAGGED');
+        else if (act === 'unflag') setStatus(uid, 'ACTIVE');
+      }
+    });
+
+    (async function init() {
+      const sessionAdmin = await window.MulaNav.requireAdminSession();
+      if (!sessionAdmin) return; // redirected to admin-login.html
+      window.MulaNav.renderAdminShell('governance', 'Volunteer Directory');
+      await load();
     })();
   </script>
 </body>

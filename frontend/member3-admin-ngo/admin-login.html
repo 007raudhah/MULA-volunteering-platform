@@ -7,54 +7,358 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../shared/styles.css" />
 </head>
-<body class="min-h-screen bg-[#181A27] text-white flex items-center justify-center p-4">
-  <div class="mula-page-shell glass-card-navy squircle max-w-md w-full p-8 space-y-6 border border-white/15">
-    <div class="flex items-center justify-between">
-      <span class="px-3 py-1 rounded-full bg-[#AFC8FF]/20 text-[#AFC8FF] text-xs font-bold">MULA Command Security</span>
-      <a href="../member1-discovery/index.html" class="text-xs text-white/60 hover:text-white">← Public Site</a>
-    </div>
-    <div>
-      <h1 class="font-display text-2xl font-extrabold">Super Admin Sign In & TOTP 2FA</h1>
-      <p class="text-xs text-white/65 mt-1">Advisory Copilot & Governance Access requires 6-digit Two-Factor Verification.</p>
-    </div>
+<body class="min-h-screen bg-[#FAFAFD] text-[#171A2D] relative overflow-x-hidden">
+  <div class="fixed -top-32 -left-32 w-[500px] h-[500px] rounded-full bg-[#AFC8FF]/25 blur-[120px] pointer-events-none"></div>
+  <div class="fixed bottom-0 -right-32 w-[450px] h-[450px] rounded-full bg-[#D0BDF8]/25 blur-[120px] pointer-events-none"></div>
 
-    <form id="admin-login-form" class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-white/80 mb-1">Admin Email</label>
-        <input id="adm-email" type="email" value="sarah.chen@mula.org.my" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white" />
+  <!-- Top bar -->
+  <header class="relative z-10 max-w-[1600px] mx-auto px-6 py-5 flex items-center justify-between">
+    <span class="flex items-center gap-2.5">
+      <span class="w-9 h-9 rounded-lg bg-[#25283B] text-white flex items-center justify-center"><span class="material-symbols-outlined text-lg">shield_person</span></span>
+      <span class="font-display font-extrabold text-lg tracking-tight">MULA <span class="text-[#455E8E] text-sm font-bold align-middle">ADMIN</span></span>
+    </span>
+    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white shadow-sm text-xs font-bold text-[#25283B]">
+      <span class="material-symbols-outlined text-[15px]">lock</span> 256-bit Encrypted Portal
+    </span>
+  </header>
+
+  <main class="relative z-10 max-w-[1500px] mx-auto px-6 pb-10">
+
+    <!-- Step 1: Admin Login (Stitch: admin_login_page) -->
+    <section id="step-login" class="mt-6">
+      <div class="rounded-[2rem] bg-white/80 backdrop-blur-xl shadow-[0_24px_48px_-16px_rgba(37,40,59,0.12)] overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        <!-- Left brand panel -->
+        <div class="p-10 lg:p-12 bg-gradient-to-br from-[#ececff]/80 via-[#f4f2ff]/60 to-white flex flex-col justify-between gap-8">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="flex items-center gap-2">
+                <span class="w-9 h-9 rounded-full bg-[#25283B] text-white flex items-center justify-center"><span class="material-symbols-outlined text-lg">hub</span></span>
+                <span class="font-display font-extrabold text-lg tracking-tight">MULA <span class="text-[#455E8E] text-xs font-bold">PLATFORM</span></span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white shadow-sm text-[11px] font-bold text-[#25283B]"><span class="w-1.5 h-1.5 rounded-full bg-[#3B6758]"></span> ADMIN PORTAL</span>
+            </div>
+            <h1 class="font-display text-4xl lg:text-5xl font-extrabold text-[#171A2D] pt-2">Welcome Back.</h1>
+            <p class="text-sm text-[#44474F] leading-relaxed max-w-md">Manage volunteering programmes, registrations, regional partner nodes, and the youth MULA community from one secure unified console.</p>
+          </div>
+          <div class="rounded-2xl bg-white shadow-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 text-sm font-bold text-[#171A2D]"><span class="material-symbols-outlined text-[18px] text-[#455E8E]">monitoring</span> Network Infrastructure Health</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-[11px] font-bold">99.98% Live Uptime</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="rounded-xl bg-[#FAFAFD] p-3"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Published</div><div class="font-display text-xl font-extrabold">48</div><div class="text-[10px] text-[#3B6758] font-semibold">+6 this wk</div></div>
+              <div class="rounded-xl bg-[#FAFAFD] p-3"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Volunteers</div><div class="font-display text-xl font-extrabold">3,842</div><div class="text-[10px] text-[#3B6758] font-semibold">+284 active</div></div>
+              <div class="rounded-xl bg-[#FAFAFD] p-3"><div class="text-[10px] font-bold text-[#777B8C] uppercase">Sync Quota</div><div class="font-display text-xl font-extrabold">v4.8</div><div class="text-[10px] text-[#3B6758] font-semibold">Optimal</div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold text-[#44474F]"><span>Regional Event Capacity Utilisation</span><span>84.2%</span></div>
+              <div class="mt-1.5 h-2 rounded-full bg-slate-100"><div class="h-full rounded-full bg-gradient-to-r from-[#AFC8FF] to-[#3B6758]" style="width:84.2%"></div></div>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden relative bg-[#25283B] h-36 flex items-end">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#455E8E]/70 to-[#665689]/40"></div>
+            <div class="relative p-4 flex items-center justify-between w-full">
+              <span class="inline-flex items-center gap-2 text-white text-xs font-bold"><span class="material-symbols-outlined text-base">groups</span> Youth Outreach Ops · Nationwide Cohort</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/90 text-[#25283B] text-[10px] font-extrabold">KL Hub 01</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-sm text-[11px] font-bold"><span class="material-symbols-outlined text-[14px] text-[#3B6758]">vpn_key</span> SSO &amp; MFA Enforced</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-sm text-[11px] font-bold"><span class="material-symbols-outlined text-[14px] text-[#455E8E]">verified_user</span> Zero-Trust Audit Tier</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-sm text-[11px] font-bold"><span class="material-symbols-outlined text-[14px] text-[#665689]">memory</span> Java Quota Engine v4.8</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#777B8C]">
+            <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">lock_person</span> Secure Admin Channel</span>
+            <span>Production Cluster vZ.4</span>
+          </div>
+        </div>
+
+        <!-- Right login form -->
+        <div class="p-10 lg:p-12 flex flex-col justify-center bg-white/95">
+          <div class="space-y-1.5 mb-6">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase text-[#3B6758]"><span class="material-symbols-outlined text-[15px]">admin_panel_settings</span> Administrator Access</span>
+            <h2 class="font-display text-3xl font-extrabold text-[#171A2D]">Sign in to MULA</h2>
+            <p class="text-sm text-[#44474F]">Enter your authorized administrative credentials to access command privileges.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#ececff]/70 text-[11px] text-[#3a5383] flex items-start gap-2 mb-6">
+            <span class="material-symbols-outlined text-[16px]">info</span>
+            <span><b>Restricted administrative system.</b> Authorized personnel only. Every interaction and login attempt is logged, timestamped, and audited under MULA CyberSec Directive 2026.</span>
+          </div>
+
+          <form id="admin-login-form" class="space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-sm font-bold text-[#171A2D]" for="admin-email">Email Address <span class="text-red-600">*</span></label>
+                <span class="text-[11px] text-[#777B8C]">Domain: @mula.org.my</span>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg">mail</span>
+                <input id="admin-email" type="email" required placeholder="zahir.admin@mula.org.my" class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-[#171A2D] placeholder:text-[#9E9FA7] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+              </div>
+              <p class="text-[11px] text-[#777B8C] mt-1.5 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">fingerprint</span> Use your verified identity federated login.</p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-sm font-bold text-[#171A2D]" for="admin-password">Master Password <span class="text-red-600">*</span></label>
+                <span class="text-[11px] font-bold text-[#455E8E] hover:underline cursor-pointer">Forgot Password?</span>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777B8C] text-lg">lock</span>
+                <input id="admin-password" type="password" required placeholder="••••••••••••••" class="w-full pl-11 pr-12 py-3 rounded-xl border border-slate-200 bg-white text-sm text-[#171A2D] placeholder:text-[#9E9FA7] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+                <button type="button" id="toggle-pass" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#777B8C] hover:text-[#25283B] cursor-pointer" aria-label="Show password">
+                  <span class="material-symbols-outlined text-lg">visibility</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between mt-1.5 text-[11px] text-[#777B8C]">
+                <span>Minimum 14 chars with hardware token support</span>
+                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px] text-[#3B6758]">verified</span> FIPS 140-2</span>
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="trust-device" type="checkbox" checked class="w-4 h-4 accent-[#25283B] cursor-pointer" />
+              <span class="text-xs font-semibold text-[#171A2D]">Remember this workstation for 12 hours</span>
+            </label>
+            <p id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+            <button type="submit" id="btn-submit" class="w-full py-3.5 rounded-full bg-[#25283B] hover:bg-[#171A2D] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              <span id="btn-spinner" class="material-symbols-outlined text-lg hidden animate-spin">progress_activity</span>
+              <span class="material-symbols-outlined text-lg">login</span><span id="btn-submit-text">Sign In to Admin Portal</span>
+            </button>
+            <div class="text-center space-y-1.5 pt-2">
+              <p class="text-xs text-[#777B8C]">No public self-registration available.</p>
+              <p class="text-xs text-[#44474F]">Need administrator provisioning? Contact <a href="#" class="font-bold text-[#455E8E] hover:underline">MULA Systems Operations</a>.</p>
+              <p class="text-[11px] text-[#777B8C] pt-2">Privacy Policy&nbsp;&nbsp;•&nbsp;&nbsp;Terms of Service&nbsp;&nbsp;•&nbsp;&nbsp;Security Architecture</p>
+              <p class="text-[11px] text-[#777B8C]">© 2026 MULA Volunteer Platform. All rights reserved. • KL Sentral Hub</p>
+            </div>
+          </form>
+        </div>
       </div>
-      <div>
-        <label class="block text-xs font-bold text-white/80 mb-1">Password</label>
-        <input id="adm-pass" type="password" value="AdminMula2026!" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white" />
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 px-2 text-[11px] font-semibold text-[#44474F]">
+        <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#3B6758]"></span> Emergency Operational Protocol: For urgent access revocation or lost YubiKey credentials, dial <b>+60 3-8000-MULA (EXT 404)</b>.</span>
+        <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#3B6758]">security</span> Hardware Security Module (HSM) Online</span>
       </div>
-      <div>
-        <label class="block text-xs font-bold text-white/80 mb-1">6-Digit Authenticator TOTP Code (Demo: <code>123456</code>)</label>
-        <input id="adm-totp" type="text" maxlength="6" value="123456" required class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-[#BCEBD8]/40 text-center font-mono text-lg tracking-[0.4em] text-[#BCEBD8]" />
+    </section>
+
+    <!-- Step 2: 2FA Verification (Stitch: admin_two_factor_verification_2fa) -->
+    <section id="step-2fa" class="mt-6 hidden">
+      <div class="rounded-[2rem] bg-white/80 backdrop-blur-xl shadow-[0_24px_48px_-16px_rgba(37,40,59,0.12)] overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        <!-- Left identity panel -->
+        <div class="p-10 lg:p-12 bg-gradient-to-br from-[#ececff]/80 to-white space-y-6">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#d8e2ff] text-[#2d4675] text-[11px] font-extrabold uppercase tracking-wide"><span class="material-symbols-outlined text-[15px]">badge</span> Identity Verification</span>
+            <span class="text-[11px] font-bold text-[#777B8C]">Phase 2 / 2</span>
+          </div>
+          <div class="rounded-2xl bg-white shadow-sm p-5 flex items-center gap-4">
+            <span class="w-14 h-14 rounded-full bg-gradient-to-br from-[#AFC8FF] to-[#CBB8F2] text-[#25283B] flex items-center justify-center font-display text-xl font-extrabold" id="tfa-initials">SC</span>
+            <div>
+              <div class="font-display text-lg font-extrabold" id="tfa-name">—</div>
+              <div class="text-xs text-[#777B8C]" id="tfa-email">—</div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#BCEBD8]/60 text-[#234e41] text-[10px] font-bold"><span class="material-symbols-outlined text-[12px]">verified</span> <span id="tfa-role">Super Admin</span></span>
+                <span class="px-2 py-0.5 rounded-full bg-[#ececff] text-[#3a5383] text-[10px] font-bold">Role: Infrastructure Tier-1</span>
+              </div>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100 rounded-2xl bg-white shadow-sm overflow-hidden text-xs">
+            <div class="flex items-center justify-between px-4 py-3"><span class="inline-flex items-center gap-2 text-[#777B8C] font-semibold"><span class="material-symbols-outlined text-[16px]">badge</span> Session ID</span><span class="font-mono font-bold" id="tfa-session-id">#ADM-88219-KL</span></div>
+            <div class="flex items-center justify-between px-4 py-3"><span class="inline-flex items-center gap-2 text-[#777B8C] font-semibold"><span class="material-symbols-outlined text-[16px]">place</span> IP &amp; Geolocation</span><span class="font-mono font-bold">202.186.44.10 (Kuala Lumpur, MY)</span></div>
+            <div class="flex items-center justify-between px-4 py-3"><span class="inline-flex items-center gap-2 text-[#777B8C] font-semibold"><span class="material-symbols-outlined text-[16px]">computer</span> Authenticated Device</span><span class="font-bold">Web Workstation (Browser)</span></div>
+            <div class="flex items-center justify-between px-4 py-3"><span class="inline-flex items-center gap-2 text-[#777B8C] font-semibold"><span class="material-symbols-outlined text-[16px]">memory</span> Hardware Cryptography</span><span class="font-bold text-[#3B6758]">FIPS 140-2 Level 3 HSM</span></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#ececff]/70 text-[11px] text-[#3a5383] leading-relaxed">Multi-Factor Authentication isolates privileged volunteer rosters, grant funding disbursements, and NGO partner credentials against unauthorized access.</div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#777B8C] pt-2">
+            <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#3B6758]">verified_user</span> Zero-Trust Architecture</span>
+            <span>MULA Corp v4.12</span>
+          </div>
+        </div>
+
+        <!-- Right OTP panel -->
+        <div class="p-10 lg:p-12 flex flex-col justify-center bg-white/95">
+          <div class="space-y-1.5 mb-5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase text-[#455E8E]"><span class="material-symbols-outlined text-[15px]">lock</span> MFA Challenge • Step 02</span>
+            <h2 class="font-display text-3xl font-extrabold text-[#171A2D]">Verify Your Identity</h2>
+            <p class="text-sm text-[#44474F]">Enter the 6-digit verification code generated by your authenticator app (Google Authenticator, Microsoft Authenticator, or 1Password).</p>
+          </div>
+          <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-[#ececff]/70 mb-5">
+            <span class="inline-flex items-center gap-2 text-xs font-bold text-[#2d4675]"><span class="material-symbols-outlined text-[16px]">timer</span> Code expires in <span id="otp-timer" class="tabular-nums">10:00</span></span>
+            <span class="text-[11px] text-[#777B8C] font-semibold">10-minute validity window</span>
+          </div>
+          <p class="text-xs font-bold text-[#171A2D] mb-2">Authenticator Security Code</p>
+          <div class="grid grid-cols-6 gap-2.5">
+            <input id="otp-0" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <input id="otp-1" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <input id="otp-2" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <input id="otp-3" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <input id="otp-4" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+            <input id="otp-5" maxlength="1" inputmode="numeric" class="otp-box w-full h-16 rounded-xl bg-[#f4f2ff] border border-slate-200 text-center text-2xl font-extrabold text-[#171A2D] focus:outline-none focus:ring-4 focus:ring-[#AFC8FF]/40" />
+          </div>
+          <p class="text-[11px] text-[#777B8C] mt-2">Codes auto-populate when copied from clipboard (Cmd + V / Ctrl + V).</p>
+          <label class="flex items-start gap-2.5 mt-5 cursor-pointer">
+            <input id="trust-device" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#25283B] cursor-pointer" />
+            <span class="text-xs text-[#44474F] leading-relaxed"><b>Trust this administrative device for 30 days.</b><br/>Automatic re-verification required if network IP or location changes drastically.</span>
+          </label>
+          <p id="tfa-error" class="hidden mt-4 text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+          <button type="button" id="btn-submit-mfa" class="mt-5 w-full py-3.5 rounded-full bg-[#25283B] hover:bg-[#171A2D] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            <span id="mfa-spinner" class="material-symbols-outlined text-lg hidden animate-spin">progress_activity</span>
+            Verify &amp; Enter Admin Console <span class="material-symbols-outlined text-lg">arrow_forward</span>
+          </button>
+          <button type="button" id="cancel-tfa" class="mt-3 text-xs font-bold text-[#777B8C] hover:text-[#25283B] hover:underline cursor-pointer">← Cancel &amp; Return to Login</button>
+          <div class="mt-8 p-4 rounded-xl bg-[#FAFAFD] border border-slate-100 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-2 font-extrabold text-[#171A2D]"><span class="material-symbols-outlined text-[16px]">alt_route</span> ALTERNATIVE SECURITY VECTORS</span>
+            <span class="font-bold text-[#455E8E]">View (3)</span>
+          </div>
+          <div class="flex items-center justify-between mt-3 text-xs text-[#777B8C]">
+            <span>Lost all credentials?</span>
+            <span class="inline-flex items-center gap-1 font-bold text-[#455E8E]"><span class="material-symbols-outlined text-[14px]">support_agent</span> Emergency Override Protocol</span>
+          </div>
+        </div>
       </div>
-      <button type="submit" class="w-full py-3 rounded-full bg-[#AFC8FF] text-[#25283B] font-extrabold text-sm hover:opacity-95 transition cursor-pointer">
-        Verify 2FA & Enter Command Suite
-      </button>
-    </form>
-  </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 max-w-[1500px] mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-semibold text-[#777B8C]">
+    <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-[#3B6758]">verified_user</span> MULA Operations Infrastructure • Internal Authentication Tier</span>
+    <span class="flex gap-4"><span>Security Policy</span><span>IT Support</span><span>© 2025 MULA Organization</span></span>
+  </footer>
 
   <script src="../shared/api.js"></script>
   <script>
+    const stepLogin = document.getElementById('step-login');
+    const stepTfa = document.getElementById('step-2fa');
+    let pendingAdmin = null;
+
+    // Show/hide password
+    document.getElementById('toggle-pass').addEventListener('click', () => {
+      const input = document.getElementById('admin-password');
+      const btn = document.getElementById('toggle-pass').querySelector('.material-symbols-outlined');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'visibility_off' : 'visibility';
+    });
+
+    // Already has a valid session? Skip straight to the console (page refresh safety)
+    (async function checkExistingSession() {
+      try {
+        const admin = await window.MulaAPI.request('/admin/session');
+        if (admin && admin.userId) {
+          window.MulaAPI.setActiveAdmin(admin);
+          window.MulaAPI.navigateTo('./admin-proposals.html');
+        }
+      } catch { /* no valid session — stay on login */ }
+    })();
+
+    // Step 1 submit → verify credentials (step-1 backend), then show Step 2
     document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const err = document.getElementById('login-error');
+      const btn = document.getElementById('btn-submit');
+      const txt = document.getElementById('btn-submit-text');
+      err.classList.add('hidden');
+      btn.disabled = true;
+      txt.textContent = 'Authenticating…';
+      document.getElementById('btn-spinner').classList.remove('hidden');
+      try {
+        const res = await window.MulaAPI.request('/admin/login-step1', {
+          method: 'POST',
+          body: { email: document.getElementById('admin-email').value.trim(),
+                  password: document.getElementById('admin-password').value }
+        });
+        pendingAdmin = res.admin;
+        // Populate the identity panel (display-only info already returned for step 1)
+        document.getElementById('tfa-name').textContent = pendingAdmin.fullName || 'Admin';
+        document.getElementById('tfa-email').textContent = pendingAdmin.email || '';
+        document.getElementById('tfa-initials').textContent = (pendingAdmin.fullName || 'A').split(' ').map(s => s[0]).slice(0, 2).join('');
+        stepLogin.classList.add('hidden');
+        stepTfa.classList.remove('hidden');
+        startOtpTimer();
+        document.getElementById('otp-0').focus();
+      } catch (ex) {
+        err.textContent = ex.message || 'Invalid credentials.';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        txt.textContent = 'Sign In to Admin Portal';
+        document.getElementById('btn-spinner').classList.add('hidden');
+      }
+    });
+
+    // Step 2: OTP boxes
+    const boxes = Array.from(document.querySelectorAll('.otp-box'));
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/[^0-9]/g, '');
+        if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && i > 0) boxes[i - 1].focus();
+      });
+      box.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const digits = (e.clipboardData.getData('text') || '').replace(/[^0-9]/g, '').slice(0, 6);
+        digits.split('').forEach((d, idx) => { if (boxes[idx]) boxes[idx].value = d; });
+        if (digits.length === 6) boxes[5].focus();
+      });
+    });
+
+    let tfaTimer = null;
+    function startOtpTimer() {
+      clearInterval(tfaTimer);
+      let remaining = 10 * 60;
+      const lbl = document.getElementById('otp-timer');
+      tfaTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) { clearInterval(tfaTimer); lbl.textContent = 'expired'; return; }
+        lbl.textContent = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    document.getElementById('cancel-tfa').addEventListener('click', () => {
+      clearInterval(tfaTimer);
+      pendingAdmin = null;
+      stepTfa.classList.add('hidden');
+      stepLogin.classList.remove('hidden');
+    });
+
+    // Step 2 submit → server verifies both factors and issues the HttpOnly session cookie
+    document.getElementById('btn-submit-mfa').addEventListener('click', async () => {
+      const code = boxes.map(b => b.value).join('');
+      const err = document.getElementById('tfa-error');
+      const btn = document.getElementById('btn-submit-mfa');
+      err.classList.add('hidden');
+      if (code.length !== 6) {
+        err.textContent = 'Enter all six digits of your verification code.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!pendingAdmin) {
+        err.textContent = 'Session expired — please sign in again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      document.getElementById('mfa-spinner').classList.remove('hidden');
       try {
         const admin = await window.MulaAPI.request('/admin/login', {
           method: 'POST',
           body: {
-            email: document.getElementById('adm-email').value,
-            password: document.getElementById('adm-pass').value,
-            totpCode: document.getElementById('adm-totp').value
+            email: pendingAdmin.email,
+            password: document.getElementById('admin-password').value,
+            totpCode: code,
+            trustDevice: document.getElementById('trust-device').checked
           }
         });
+        // Session cookie is set by the server (HttpOnly). Cache display info only.
         window.MulaAPI.setActiveAdmin(admin);
-        window.MulaAPI.showToast('2FA Verified! Opening Programme Proposals...', 'success');
+        clearInterval(tfaTimer);
+        window.MulaAPI.showToast('2FA verified — entering Admin Console…', 'success');
         setTimeout(() => { window.MulaAPI.navigateTo('./admin-proposals.html'); }, 450);
-      } catch (err) {
-        window.MulaAPI.showToast(err.message, 'error');
+      } catch (ex) {
+        err.textContent = ex.message || 'Invalid or expired verification code.';
+        err.classList.remove('hidden');
+        boxes.forEach(b => b.value = '');
+        boxes[0].focus();
+      } finally {
+        btn.disabled = false;
+        document.getElementById('mfa-spinner').classList.add('hidden');
       }
     });
   </script>

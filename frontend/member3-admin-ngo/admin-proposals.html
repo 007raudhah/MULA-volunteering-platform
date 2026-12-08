@@ -80,7 +80,8 @@
     <!-- Main Table Card -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] overflow-hidden">
       <!-- Status Filter Tabs -->
-      <div id="table-tabs" class="px-5 pt-5 pb-3 flex flex-wrap items-center gap-2"></div>
+      <div id="saved-cat-bar" class="px-5 pt-4 flex flex-wrap items-center gap-1.5"></div>
+      <div id="table-tabs" class="px-5 pt-2 pb-3 flex flex-wrap items-center gap-2"></div>
 
       <!-- Search & Dropdown Filters -->
       <div class="px-5 pb-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
@@ -95,6 +96,7 @@
             <option value="REVISION_REQUESTED">Revision Requested</option>
             <option value="APPROVED">Approved</option>
             <option value="REJECTED">Rejected</option>
+            <option value="ARCHIVED">Archived</option>
           </select>
           <select id="category-select" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-[#1F2437] cursor-pointer">
             <option value="ALL">All Categories</option>
@@ -163,6 +165,28 @@
     </div>
   </div>
 
+  <!-- Take Down Confirmation Modal -->
+  <div id="takedown-modal" class="mula-modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-[#1F2437]/60 backdrop-blur-sm">
+    <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">warning</span></span>
+          <h2 id="td-title" class="font-display font-bold text-lg text-[#25283B]">Take Down Programme</h2>
+        </div>
+        <button id="close-td" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm">close</span></button>
+      </div>
+      <p id="td-desc" class="text-xs text-[#777B8C] leading-relaxed"></p>
+      <div id="td-reason-wrap">
+        <label class="text-[10px] font-extrabold uppercase tracking-widest text-[#777B8C] block mb-1">Reason for take-down (recorded in audit log)</label>
+        <textarea id="td-reason" rows="3" placeholder="e.g. Safety permit expired; organiser requested removal" class="w-full p-3 rounded-xl border border-slate-200 text-xs"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-td-btn" type="button" class="flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700">Confirm Take Down</button>
+        <button type="button" onclick="window.MulaAPI.closeModal('takedown-modal')" class="px-5 py-3 rounded-full bg-white border border-slate-200 text-sm font-bold text-[#25283B] cursor-pointer hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Intake Settings Modal -->
   <div id="intake-modal" class="mula-modal fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-[#1F2437]/55 backdrop-blur-sm">
     <div class="mula-modal-dialog bg-white squircle max-w-lg w-full p-6 space-y-4 shadow-2xl">
@@ -191,6 +215,7 @@
     </div>
   </div>
 
+  <script src="../shared/qrcode.min.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/images.js"></script>
   <script src="../shared/nav.js"></script>
@@ -355,7 +380,7 @@
             <span class="text-[11px] font-bold tracking-wider uppercase text-[#777B8C]">REJECTED</span>
             <span class="w-8 h-8 rounded-xl bg-[#FDECEC] text-[#A8384B] flex items-center justify-center"><span class="material-symbols-outlined text-[17px]">block</span></span>
           </div>
-          <div class="font-display text-3xl font-extrabold text-[#1F2437] mt-3">${rejected.length}</div>
+          <div class="font-display text-3xl font-extrabold text-[#1F2437] mt-3">${rejected.filter(p => !p.archived).length}</div>
           <div class="text-[11px] text-[#777B8C] mt-1">Declined with formal feedback</div>
         </div>
       `;
@@ -365,8 +390,21 @@
         { key: 'PENDING', label: 'Pending Review', count: pending.length },
         { key: 'REVISION_REQUESTED', label: 'Revision Requested', count: revision.length },
         { key: 'APPROVED', label: 'Approved', count: approved.length },
-        { key: 'REJECTED', label: 'Rejected', count: rejected.length }
+        { key: 'REJECTED', label: 'Rejected', count: rejected.filter(p => !p.archived).length },
+        { key: 'ARCHIVED', label: 'Archived', count: allProposals.filter(p => p.archived).length }
       ];
+      // Saved-by-category quick bar (one-tap category filters with counts)
+      const cats = {};
+      allProposals.filter(p => !p.archived).forEach(p => { cats[p.category] = (cats[p.category] || 0) + 1; });
+      const catBar = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([cat, n]) => {
+        const active = filterCategory === cat;
+        return `<button type="button" onclick="setCategoryFilter('${window.MulaAPI.escapeHtml(cat)}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${active ? 'bg-[#665689] text-white' : 'bg-white border border-slate-200 text-[#4A4E62] hover:bg-[#F5F3FB]'}">
+          <span class="material-symbols-outlined text-[13px]">${active ? 'bookmark' : 'bookmark_border'}</span>${window.MulaAPI.escapeHtml(cat)} (${n})
+        </button>`;
+      }).join('');
+      const catBarEl = document.getElementById('saved-cat-bar');
+      if (catBarEl) catBarEl.innerHTML = catBar;
+
       document.getElementById('table-tabs').innerHTML = tabs.map(t => {
         const active = filterStatus === t.key && !onlyFlagged;
         return `<button type="button" onclick="setStatusFilter('${t.key}')" class="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition cursor-pointer ${active ? 'bg-[#1F2437] text-white' : 'bg-[#F5F5FA] text-[#4A4E62] hover:bg-[#ECEAF6]'}">
@@ -378,9 +416,13 @@
 
     function getFilteredProposals() {
       const q = searchQuery.trim().toLowerCase();
+      const archivedView = filterStatus === 'ARCHIVED';
       let list = allProposals.filter(p => {
+        // Archived proposals are hidden everywhere except the ARCHIVED tab
+        if (archivedView && !p.archived) return false;
+        if (!archivedView && p.archived) return false;
         if (onlyFlagged && !hasRealAiFlag(p)) return false;
-        if (!onlyFlagged && filterStatus !== 'ALL' && p.status !== filterStatus) return false;
+        if (!archivedView && !onlyFlagged && filterStatus !== 'ALL' && p.status !== filterStatus) return false;
         if (filterCategory !== 'ALL' && p.category !== filterCategory) return false;
         if (q) {
           const hay = `${p.proposalId} ${p.title} ${p.ngoName} ${p.category} ${p.hub} ${p.venue}`.toLowerCase();
@@ -420,7 +462,7 @@
               <td class="py-4 px-5 align-middle">
                 <div class="font-semibold text-[13.5px] text-[#1F2437] leading-snug max-w-[260px]">${window.MulaAPI.escapeHtml(p.title)}</div>
                 <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${catClass}">${window.MulaAPI.escapeHtml(p.category)}</span>
+                  <button type="button" onclick="event.stopPropagation(); setCategoryFilter('${window.MulaAPI.escapeHtml(p.category)}')" title="Save filter: show only ${window.MulaAPI.escapeHtml(p.category)} proposals" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${catClass} hover:ring-2 hover:ring-[#CBB8F2] transition cursor-pointer">${window.MulaAPI.escapeHtml(p.category)}</button>
                   <span class="text-[11px] font-mono text-[#777B8C]">#${window.MulaAPI.escapeHtml(p.proposalId)}</span>
                 </div>
               </td>
@@ -449,9 +491,16 @@
               </td>
               <td class="py-4 px-4 align-middle whitespace-nowrap">
                 ${getStatusBadge(p.status)}
+                ${p.archived ? '<span class="inline-flex items-center gap-1 ml-1.5 px-2.5 py-0.5 rounded-full bg-slate-200 text-[#4A4E62] text-[10.5px] font-bold"><span class="material-symbols-outlined text-[12px]">archive</span>Archived</span>' : ''}
               </td>
               <td class="py-4 px-5 align-middle">
-                ${getCopilotPill(p)}
+                <div class="inline-flex items-center gap-1.5">
+                  ${getCopilotPill(p)}
+                  ${p.status === 'REJECTED' || p.archived
+                    ? `<button type="button" onclick="event.stopPropagation(); toggleArchive('${window.MulaAPI.escapeHtml(p.proposalId)}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer ${p.archived ? 'bg-[#EEF2FA] text-[#3B5978] hover:bg-[#DCE8FF]' : 'bg-slate-100 text-[#4A4E62] hover:bg-slate-200'}">
+                        <span class="material-symbols-outlined text-[13px]">${p.archived ? 'unarchive' : 'archive'}</span>${p.archived ? 'Restore' : 'Archive'}
+                      </button>` : ''}
+                </div>
               </td>
             </tr>`;
         }).join('');
@@ -477,6 +526,30 @@
     function goToPage(page) {
       currentPage = Math.max(1, page);
       isPublishedView ? renderPublishedTable() : renderProposalsTable();
+    }
+
+    async function toggleArchive(proposalId) {
+      try {
+        await window.MulaAPI.request('/admin/proposals/archive', {
+          method: 'POST',
+          body: { proposalId, adminName: 'Sarah Chen (Super Admin)' }
+        });
+        window.MulaAPI.showToast('Archive updated.', 'success');
+        await loadProposals();
+      } catch (e) {
+        window.MulaAPI.showToast(e.message, 'error');
+      }
+    }
+
+    function setCategoryFilter(category) {
+      // One-tap saved filter by category (the "save by category" shortcut)
+      filterCategory = filterCategory === category ? 'ALL' : category;
+      const sel = document.getElementById('category-select');
+      if (sel) sel.value = filterCategory;
+      currentPage = 1;
+      renderProposalsKpis();
+      renderProposalsTable();
+      window.MulaAPI.showToast(filterCategory === 'ALL' ? 'Category filter cleared.' : `Saved filter: ${filterCategory}`, 'info');
     }
 
     function setStatusFilter(status) {
@@ -633,11 +706,15 @@
     }
 
     async function loadProposals() {
-      const [proposals, ngos] = await Promise.all([
+      const [proposals, archived, ngos] = await Promise.all([
         window.MulaAPI.request('/admin/proposals'),
+        window.MulaAPI.request('/admin/proposals?status=ARCHIVED').catch(() => []),
         window.MulaAPI.request('/admin/ngos').catch(() => [])
       ]);
-      allProposals = Array.isArray(proposals) ? proposals : [];
+      // Merge: active pipeline + archived proposals (for the ARCHIVED tab)
+      const archivedList = Array.isArray(archived) ? archived : [];
+      allProposals = (Array.isArray(proposals) ? proposals : [])
+        .concat(archivedList.map(a => (a.archived = true, a)));
       ngoMap = {};
       (ngos || []).forEach(n => { ngoMap[n.ngoId] = n; });
       populateCategoryOptions(allProposals);
@@ -667,7 +744,7 @@
       const pageRows = filtered.slice(startIdx, startIdx + pageSize);
 
       document.getElementById('table-body').innerHTML = pageRows.map(pr => `
-        <tr onclick="window.MulaAPI.navigateTo('./admin-logistics.html')" class="hover:bg-[#FAF9FE] transition cursor-pointer">
+        <tr class="hover:bg-[#FAF9FE] transition">
           <td class="py-4 px-5">
             <div class="font-semibold text-[13.5px] text-[#1F2437]">${window.MulaAPI.escapeHtml(pr.title)}</div>
             <div class="flex items-center gap-2 mt-1.5">
@@ -698,7 +775,15 @@
           <td class="py-4 px-5 whitespace-nowrap font-semibold text-[#1F2437]">
             ${pr.registeredCount} / ${pr.quota} volunteers
           </td>
-        </tr>`).join('') || '<tr><td colspan="6" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
+          <td class="py-4 px-5 whitespace-nowrap">
+            <div class="flex items-center justify-end gap-2">
+              <a href="../member1-discovery/programme-details.html?id=${encodeURIComponent(pr.programmeId)}" target="_blank" rel="noopener" title="View this programme as a volunteer sees it" class="px-3 py-1.5 rounded-full bg-[#EEF2FA] text-[#3B5978] text-[11px] font-bold hover:bg-[#DCE8FF] transition inline-flex items-center gap-1"><span class="material-symbols-outlined text-xs align-middle">visibility</span>View Programme</a>
+              ${pr.status === 'TAKEN_DOWN'
+                ? `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#E5F7EF] text-[#236B4E] text-[11px] font-bold hover:bg-[#BCEBD8] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="republish"><span class="material-symbols-outlined text-xs align-middle mr-1">publish</span>Republish</button>`
+                : `<button class="takedown-toggle px-3 py-1.5 rounded-full bg-[#FDECEC] text-[#A8384B] text-[11px] font-bold hover:bg-[#FBD5D9] transition" data-prog-id="${window.MulaAPI.escapeHtml(pr.programmeId)}" data-prog-title="${window.MulaAPI.escapeHtml(pr.title)}" data-mode="takedown"><span class="material-symbols-outlined text-xs align-middle mr-1">delete_sweep</span>Take Down</button>`}
+            </div>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" class="py-12 text-center text-sm text-[#777B8C]">No published programmes found.</td></tr>';
 
       document.getElementById('pagination-summary').textContent = `Showing ${pageRows.length} of ${filtered.length} published programmes`;
       renderPagination(totalPages);
@@ -716,15 +801,17 @@
         <th class="py-3.5 px-4">Date &amp; Time</th>
         <th class="py-3.5 px-4">Hub &amp; Venue</th>
         <th class="py-3.5 px-4">Status</th>
-        <th class="py-3.5 px-5">Capacity</th>`;
+        <th class="py-3.5 px-5">Capacity</th>
+        <th class="py-3.5 px-5">Actions</th>`;
       document.getElementById('status-select').innerHTML = `
         <option value="ALL">All Statuses</option>
         <option value="OPEN">Open</option>
-        <option value="FULL">Full</option>`;
+        <option value="FULL">Full</option>
+        <option value="TAKEN_DOWN">Taken Down</option>`;
       document.getElementById('table-tabs').innerHTML = '';
 
       const progs = await window.MulaAPI.request('/programmes');
-      allProgrammes = Array.isArray(progs) ? progs.filter(p => p.isVerified) : [];
+      allProgrammes = Array.isArray(progs) ? progs.filter(p => p.isVerified || p.status === 'TAKEN_DOWN') : [];
       populateCategoryOptions(allProgrammes);
       const openCnt = allProgrammes.filter(p => p.status === 'OPEN').length;
       const fullCnt = allProgrammes.filter(p => p.status === 'FULL').length;
@@ -738,6 +825,64 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5"><div class="text-[11px] font-bold uppercase text-[#777B8C]">PORTAL STATUS</div><div class="font-display text-xl font-extrabold text-[#236B4E] mt-3">Live</div></div>`;
       renderPublishedTable();
     }
+
+    // ===== Take Down / Republish published programmes =====
+    let pendingTd = null;
+    document.getElementById('table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('.takedown-toggle');
+      if (!btn) return;
+      // Capture-phase handler: stop the row's inline onclick navigation before it fires
+      e.stopPropagation();
+      e.preventDefault();
+      const { progId, progTitle, mode } = btn.dataset;
+      pendingTd = { progId, mode };
+      const titleEl = document.getElementById('td-title');
+      const descEl = document.getElementById('td-desc');
+      const reasonWrap = document.getElementById('td-reason-wrap');
+      const confirmBtn = document.getElementById('confirm-td-btn');
+      document.getElementById('td-reason').value = '';
+      if (mode === 'republish') {
+        titleEl.textContent = 'Republish Programme';
+        descEl.innerHTML = `Restore <strong>${window.MulaAPI.escapeHtml(progTitle)}</strong> (${window.MulaAPI.escapeHtml(progId)}) to the public MULA Discovery Portal? Volunteers will be able to find and register for it again.`;
+        reasonWrap.classList.add('hidden');
+        confirmBtn.textContent = 'Confirm Republish';
+        confirmBtn.className = 'flex-1 py-3 rounded-full bg-[#236B4E] text-white text-sm font-bold cursor-pointer hover:opacity-95';
+      } else {
+        titleEl.textContent = 'Take Down Programme';
+        descEl.innerHTML = `<strong>${window.MulaAPI.escapeHtml(progTitle)}</strong> (${window.MulaAPI.escapeHtml(progId)}) will be removed from the public MULA Discovery Portal immediately. Existing volunteer registrations are kept for record but no new signups can occur.`;
+        reasonWrap.classList.remove('hidden');
+        confirmBtn.textContent = 'Confirm Take Down';
+        confirmBtn.className = 'flex-1 py-3 rounded-full bg-red-600 text-white text-sm font-bold cursor-pointer hover:bg-red-700';
+      }
+      window.MulaAPI.openModal('takedown-modal');
+    }, true);
+    document.getElementById('close-td').addEventListener('click', () => window.MulaAPI.closeModal('takedown-modal'));
+    document.getElementById('confirm-td-btn').addEventListener('click', async () => {
+      if (!pendingTd) return;
+      const btn = document.getElementById('confirm-td-btn');
+      btn.disabled = true;
+      try {
+        if (pendingTd.mode === 'republish') {
+          await window.MulaAPI.request('/admin/listings/republish', {
+            method: 'POST',
+            body: { programmeId: pendingTd.progId, adminName: 'Sarah Chen (Super Admin)' }
+          });
+          window.MulaAPI.showToast('Programme republished to the Discovery Portal', 'success');
+        } else {
+          await window.MulaAPI.request('/admin/listings/takedown', {
+            method: 'POST',
+            body: { programmeId: pendingTd.progId, reason: document.getElementById('td-reason').value, adminName: 'Sarah Chen (Super Admin)' }
+          });
+          window.MulaAPI.showToast('Programme taken down from the Discovery Portal', 'success');
+        }
+        window.MulaAPI.closeModal('takedown-modal');
+        await loadPublishedView();
+      } catch (err) {
+        window.MulaAPI.showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
@@ -763,6 +908,8 @@
     });
 
     (async function init() {
+      const sessionAdmin = await window.MulaNav.requireAdminSession();
+      if (!sessionAdmin) return; // redirected to admin-login.html
       window.MulaNav.renderAdminShell(
         isPublishedView ? 'published' : 'proposals',
         isPublishedView ? 'Published Programmes' : 'Programme Proposals'

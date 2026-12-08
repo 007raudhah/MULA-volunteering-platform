@@ -341,6 +341,9 @@
               <a href="${base}/member2-account/suspended.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition bg-red-50 text-red-700 font-bold">
                 <span class="material-symbols-outlined text-[20px]">gavel</span><span>Suspension &amp; Appeal</span>
               </a>` : ''}
+              <a href="${base}/member3-admin-ngo/admin-login.html" class="drawer-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition text-[#25283B] hover:bg-slate-100">
+                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Admin Console</span>
+              </a>
             </nav>
 
             <div class="mt-5 p-3.5 rounded-2xl bg-[#BCEBD8]/60 border border-[#3B6758]/20 flex items-start gap-3">
@@ -808,7 +811,9 @@ function renderNotifList() {
       }
     });
 
-    document.getElementById('mula-admin-logout')?.addEventListener('click', () => {
+    document.getElementById('mula-admin-logout')?.addEventListener('click', async () => {
+      // Invalidate the server-side session (cookie cleared by the backend), then local state
+      try { await window.MulaAPI.request('/admin/logout', { method: 'POST', body: '{}' }); } catch { /* already invalid */ }
       window.MulaAPI.setActiveAdmin(null);
       window.MulaAPI.navigateTo(`${base}/member3-admin-ngo/admin-login.html`);
     });
@@ -877,6 +882,31 @@ function renderNotifList() {
     return true;
   }
 
+  /**
+   * Admin session pre-check for protected admin pages. Calls GET /api/admin/session
+   * (authoritative server-side session via HttpOnly cookie) and redirects to
+   * admin-login.html when no valid session exists — before protected content renders.
+   * Returns the verified Admin object, or null after triggering the redirect.
+   */
+  async function requireAdminSession() {
+    try {
+      const admin = await window.MulaAPI.request('/admin/session');
+      if (admin && admin.userId) {
+        // Keep the display cache in sync with the trusted server session
+        window.MulaAPI.setActiveAdmin(admin);
+        return admin;
+      }
+    } catch (err) {
+      if (err && typeof err.message === 'string' && err.message.indexOf('redirect') === -1) {
+        // fallthrough to redirect below
+      }
+    }
+    window.MulaAPI.setActiveAdmin(null);
+    const base = getBasePath();
+    window.MulaAPI.navigateTo(`${base}/member3-admin-ngo/admin-login.html`);
+    return null;
+  }
+
   window.MulaNav = {
     MULA_LOGO_LIGHT,
     MULA_LOGO_DARK,
@@ -884,6 +914,7 @@ function renderNotifList() {
     renderVolunteerShell,
     renderAdminShell,
     redirectIfAuthenticated,
+    requireAdminSession,
     setPendingProgramme,
     getPendingProgramme,
     clearPendingProgramme
