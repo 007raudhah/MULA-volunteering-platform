@@ -639,7 +639,7 @@ public class MainServer {
         public void handle(HttpExchange exchange) throws IOException {
             String reqPath = exchange.getRequestURI().getPath();
             if ("/".equals(reqPath) || reqPath.isEmpty()) {
-                reqPath = "/member1-discovery/index.html";
+                reqPath = "/index.html";
             }
             if (reqPath.startsWith("/frontend/")) {
                 reqPath = reqPath.substring("/frontend".length());

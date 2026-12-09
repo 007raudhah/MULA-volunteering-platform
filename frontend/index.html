@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULA — Entry Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .portal-card { transition: transform .25s ease, box-shadow .25s ease; }
+    .portal-card:hover { transform: translateY(-6px); box-shadow: 0 20px 45px rgba(31,36,55,.14); }
+    .portal-card:hover .portal-arrow { transform: translateX(4px); }
+    .portal-arrow { transition: transform .25s ease; }
+  </style>
+</head>
+<body class="min-h-screen relative overflow-x-hidden bg-[#FAFAFD] text-[#1F2437]">
+  <div class="fixed -top-24 -left-24 w-96 h-96 rounded-full pointer-events-none opacity-50" style="background: radial-gradient(circle, #AFC8FF55 0%, transparent 70%);"></div>
+  <div class="fixed top-40 -right-24 w-96 h-96 rounded-full pointer-events-none opacity-50" style="background: radial-gradient(circle, #BCEBD855 0%, transparent 70%);"></div>
+  <div class="fixed bottom-0 left-1/3 w-96 h-96 rounded-full pointer-events-none opacity-40" style="background: radial-gradient(circle, #CBB8F255 0%, transparent 70%);"></div>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-12">
+
+    <!-- Header -->
+    <header class="text-center space-y-4">
+      <div class="inline-flex items-center gap-2.5">
+        <span class="w-11 h-11 rounded-2xl bg-[#25283B] flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined text-2xl text-[#BCEBD8]">volunteer_activism</span>
+        </span>
+        <span class="font-display font-extrabold text-3xl tracking-tight text-[#25283B]">MULA</span>
+        <span class="px-2.5 py-1 rounded-full bg-[#DED2FB] text-[#665689] text-[10px] font-extrabold tracking-wider uppercase">AI Volunteer Ecosystem</span>
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-[#25283B] tracking-tight">Choose Your Portal</h1>
+      <p class="text-sm text-[#777B8C] max-w-xl mx-auto leading-relaxed">
+        One platform, three doors. Pick where you're headed — everything runs on the same Java backend at <code class="px-1.5 py-0.5 rounded bg-[#F4F2FF] font-mono text-xs">localhost:8080</code>
+      </p>
+    </header>
+
+    <!-- Portal cards -->
+    <section class="grid md:grid-cols-3 gap-6">
+
+      <!-- Volunteer Portal -->
+      <a href="./member1-discovery/index.html" class="portal-card block rounded-3xl bg-white border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.06)] p-6 space-y-4">
+        <span class="w-12 h-12 rounded-2xl bg-[#DCE8FF] text-[#3B5B9D] flex items-center justify-center"><span class="material-symbols-outlined text-2xl">explore</span></span>
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-[#1F2437]">Volunteer Portal</h2>
+          <p class="text-xs text-[#777B8C] mt-1.5 leading-relaxed">Discover verified programmes, chat with RAFIQ AI, register in one click, and check in with your QR pass.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Explore</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">RAFIQ AI</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">My Passes</span>
+        </div>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-[#3B5B9D]">Enter portal <span class="material-symbols-outlined text-sm portal-arrow">arrow_forward</span></span>
+      </a>
+
+      <!-- Volunteer Account -->
+      <a href="./member2-account/auth.html" class="portal-card block rounded-3xl bg-white border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.06)] p-6 space-y-4">
+        <span class="w-12 h-12 rounded-2xl bg-[#E4F3EA] text-[#236B4E] flex items-center justify-center"><span class="material-symbols-outlined text-2xl">person</span></span>
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-[#1F2437]">Volunteer Account</h2>
+          <p class="text-xs text-[#777B8C] mt-1.5 leading-relaxed">Log in or sign up, complete onboarding, manage your profile, causes, skills and privacy settings.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Log In</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Profile</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Settings</span>
+        </div>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-[#236B4E]">Enter portal <span class="material-symbols-outlined text-sm portal-arrow">arrow_forward</span></span>
+      </a>
+
+      <!-- Admin & NGO -->
+      <a href="./member3-admin-ngo/admin-login.html" class="portal-card block rounded-3xl bg-white border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.06)] p-6 space-y-4">
+        <span class="w-12 h-12 rounded-2xl bg-[#FDECEC] text-[#C53030] flex items-center justify-center"><span class="material-symbols-outlined text-2xl">admin_panel_settings</span></span>
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-[#1F2437]">Admin &amp; NGO Portal</h2>
+          <p class="text-xs text-[#777B8C] mt-1.5 leading-relaxed">Super Admin command suite (2FA) and the NGO partner hub — register, verify via OTP, submit proposals.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">2FA Login</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Partner Hub</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#F4F2FF] text-[#665689]">Proposals</span>
+        </div>
+        <span class="inline-flex items-center gap-1 text-xs font-bold text-[#C53030]">Enter portal <span class="material-symbols-outlined text-sm portal-arrow">arrow_forward</span></span>
+      </a>
+    </section>
+
+    <!-- Quick links strip -->
+    <section class="rounded-3xl bg-white border border-slate-200/80 shadow-[0_10px_30px_rgba(31,36,55,0.04)] p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs text-[#777B8C]">
+        <span class="material-symbols-outlined text-base text-[#236B4E]">event_available</span>
+        Running an event today? Jump straight to the check-in scanner:
+      </div>
+      <a href="./checkin.html" class="px-4 py-2.5 rounded-full bg-[#25283B] text-white text-xs font-bold inline-flex items-center gap-2 hover:opacity-90 transition">
+        <span class="material-symbols-outlined text-base">qr_code_scanner</span>Event-Day Scanner
+      </a>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#9CA0B0] space-y-1 pb-4">
+      <div class="font-display font-extrabold text-[#25283B] text-sm">MULA</div>
+      <div>© 2026 AI Volunteer Ecosystem • Pure Java backend • Universiti Malaya HEPA Partner</div>
+    </footer>
+  </main>
+</body>
+</html>
