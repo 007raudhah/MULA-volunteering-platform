@@ -120,6 +120,17 @@
       const next = authParams.get('next');
       // 1. Explicit ?next= override (same-origin relative path only)
       if (next && /^\/?[A-Za-z0-9\-._~/?=&%]+\.(html|php)[A-Za-z0-9\-._~/?=&%]*$/.test(next) && !next.includes('//') && !next.includes('auth.html')) {
+        // Relative paths (e.g. ./programme-details.html) were authored on the page the user
+        // came from — resolve them against the referrer so they land in the right directory.
+        if (next.startsWith('./') && document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            if (refUrl.origin === window.location.origin) {
+              const resolved = new URL(next, refUrl);
+              return resolved.pathname + resolved.search + resolved.hash;
+            }
+          } catch (e) { /* fall through to raw next */ }
+        }
         return next;
       }
       // 2. Return to the page the user was on when they pressed Log In (same-origin referrer)
