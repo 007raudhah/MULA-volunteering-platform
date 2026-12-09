@@ -474,6 +474,7 @@ public class DiscoveryAndRafiqService {
         String systemPrompt = adminMode ? buildAdminSystemPrompt() : buildRafiqSystemPrompt();
 
         String lastToolName = "";
+        String[] focusedProgrammeId = new String[] { "" }; // programme the agent acted on, if any
         StringBuilder conversationContext = new StringBuilder();
         String finalText = "";
 
@@ -491,7 +492,7 @@ public class DiscoveryAndRafiqService {
                 try {
                     resultJson = adminMode
                             ? dispatchAdminTool(turn.functionName, turn.functionArgsJson)
-                            : dispatchTool(turn.functionName, turn.functionArgsJson, vol, safeUserId);
+                            : dispatchTool(turn.functionName, turn.functionArgsJson, vol, safeUserId, focusedProgrammeId);
                 } catch (Exception e) {
                     System.out.println("[RAFIQ] Tool " + turn.functionName + " failed: " + e.getMessage());
                     resultJson = "{\"error\":" + JsonHelper.jsonStr(
@@ -538,7 +539,17 @@ public class DiscoveryAndRafiqService {
                 + "Tell me what kind of cause you’re into - beach cleanups, tree planting, animal shelters, STEM tutoring - "
                 + "and I’ll match you with a verified programme, pre-fill your registration, and get your QR pass ready.";
         }
-        Programme best = findBestMatchForContract(vol, message);
+        // Contract card: attach the programme the agent actually focused on (details/logistics/prep)
+        // so the pre-fill card always matches the reply. Only fall back to keyword guessing when
+        // the agent didn't target a specific programme.
+        Programme best = null;
+        if (!adminMode && focusedProgrammeId[0] != null && !focusedProgrammeId[0].isEmpty()) {
+            Programme focused = fm.findProgrammeById(focusedProgrammeId[0]);
+            if (focused != null && focused.isVerified()) best = focused;
+        }
+        if (best == null && !adminMode) {
+            best = findBestMatchForContract(vol, message);
+        }
 
         return "{"
                 + "\"reply\":" + JsonHelper.jsonStr(finalText) + ","
@@ -793,12 +804,20 @@ public class DiscoveryAndRafiqService {
             + " (d) Keep answers under 120 words, warm tone, bold key facts.";
     }
 
-    /** Dispatches a Gemini function call to the matching local tool. */
-    private String dispatchTool(String functionName, String argsJson, Volunteer vol, String safeUserId) {
+    /** Dispatches a Gemini function call to the matching local tool.
+     *  focusedProgrammeId (length-1 array) receives the programme the agent targeted, if any,
+     *  so the UI contract card always matches what the reply actually describes. */
+    private String dispatchTool(String functionName, String argsJson, Volunteer vol, String safeUserId, String[] focusedProgrammeId) {
         String programmeId = JsonHelper.extractField(argsJson, "programmeId");
         String query = JsonHelper.extractField(argsJson, "query");
         String category = JsonHelper.extractField(argsJson, "category");
         String hub = JsonHelper.extractField(argsJson, "hub");
+        // getProgrammeDetails / getEventLogistics / prepareRegistration all target one programme
+        if (programmeId != null && !programmeId.isEmpty()
+                && ("getProgrammeDetails".equals(functionName) || "getEventLogistics".equals(functionName)
+                    || "prepareRegistration".equals(functionName))) {
+            focusedProgrammeId[0] = programmeId;
+        }
         try {
             if ("getMyRegistrations".equals(functionName)) {
                 return getVolunteerRegistrationsJson(safeUserId);
